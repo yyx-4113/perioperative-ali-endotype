@@ -296,6 +296,7 @@ N=5115（716 病例 / 4399 对照），K=0.1400，α=0.05，target power=0.80。
 | TXNDC5 | 5 | IVW_fixed | 1.118 (0.545–2.292) | 0.762 | 1 | 0.927 | 0.823 |
 
 - **8/8 全部无显著性**：最小 p = 0.116（MMP9），Bonferroni 全为 1，BH-FDR 全为 0.762；IVW_random / MR-Egger / Weighted median / MR-PRESSO 均未改变结论（ENPP2、HMOX1、TXNDC5 无离群；PSME2 仅 2 lead，Egger/median 需 >2 变体，包明确报 `Method requires data on >2 variants`，不伪造）。
+  - **2026-11-07 第三轮注**：上表及本行的 `BH-FDR = 0.762`、`Bonferroni = 1` 均为**修订前 8 蛋白家族的历史值**，逐字保留不改。修订后 7 蛋白 PRIMARY 家族的派生值见 §15（min BH q = 0.761547819140777、min Bonferroni = 0.814278784647664）；引用时不得把本节数字当作修订后家族校正值。
 - **无弱工具、无明显异质性**：所有 clumped `min_F>10`；Q_p 最小 0.137；Egger 截距除 HMOX1 (0.053，边缘、仅 3 lead 不可靠) 外均不显著。
 - **独立重算校验**：Python 从零重算 ENPP2 IVW_fixed → `b=0.171674, se=0.322790, OR=1.1873, p=0.5948, Q=4.8292`，与 R 产物**逐位一致**（非循环验证）。
 - 多重检验汇总：`layer1/decode_mr_primary_summary.tsv`。
@@ -914,7 +915,11 @@ ENPP2 未获独立人群复制、ARDS 结论仍受 716 例样本量限制。
 
 **双轨独立重算**（`config/decode_mr_strict_wald.py` → `layer1/mr_primary_strict_wald.tsv`、`layer1/mr_primary_method_comparison.tsv`）：严格 Wald 版 8/8 null、min p = **0.116326**（MMP9）、min BH q = **0.624339**、无 p<0.05；4/4 单 lead 蛋白与既有 primary 的 OR/p 逐位一致（实现正确性校验）。**两版均无显著性结论变化**，因此修订不是结果驱动的选方法。唯一实质差异：HMOX1 在严格 Wald 下方向翻转（OR 0.789 → 2.081），必须如实披露。
 
-**遗留缺口（如实登记）**：`BH-FDR = 0.762` 是修订前 8 蛋白家族的历史值；PSME2 降级后，7 蛋白主家族的 FDR **未重算**（本轮不静默重跑主分析），稿件只能按历史值引用并注明，或明确写"未重算"，不得编造新 FDR。
+**两项遗留缺口已于第三轮闭环（2026-11-07，均未重跑主分析）**：
+
+① **修订后 7 蛋白主家族多重校正已派生**：`config/recompute_primary_family_correction.py` 从 `layer1/mr_pqtl_ards.tsv` 的 `analysis_role==PRIMARY` 行派生 BH/Bonferroni（**没有任何 β/SE/p/OR 被重算或覆盖**），产物 `layer1/mr_primary_amended_family_correction.tsv` + `_summary.tsv`；`config/verify_amended_family_correction.R` 用 R 原生 `p.adjust(method="BH")` 独立复核 **14/14 PASS**（最大差 1.11e-16）。结果：n_family=7、min p = **0.116326**、min BH q = **0.761547819140777**、min Bonferroni = **0.814278784647664**（MMP9）。**BH q 与历史 8 蛋白值 0.762 数值巧合相同**——BH step-up 取反向累积最小值，最大 p（TXNDC5）仍在家族内且 rank-1 的 n×min(p) 更大，故 n 从 8 降到 7 不改变 min(q)；但这是**数值巧合，不是可以引用历史 8 蛋白派生链的许可**。Bonferroni 确实从 0.930604 变为 0.814279。严格 Wald 并列敏感性轨道按同一 7 蛋白家族得 min BH q = **0.631805**（历史 8 家族 0.624339）、min Bonferroni = 0.814279。所有 7 行仍全 null，无 p/q < 0.05。历史 `p_fdr`/`p_bonferroni` 列在 `mr_pqtl_ards.tsv` 中逐字保留，并在 `transform` 列标注为 historical。
+
+② **面板 112 行 `note` 已原地修正**：`config/materialize_panel_method_labels.py` 按每行自带的 `n_iv` + config 的 `mr_min_iv_for_ivw=3` 重新派生标签，与修订后生成器 `config/decode_mr_panel.py:305-332` 的模板逐字一致（脚本内含模板漂移断言）。**70 行标签改变、0 个非 note 单元格改变**，逐字节对照 tag `v0.2.0-protocol-amendment` PASS；标签分布 55 单 IV Wald / 39 多 IV `IVW_fixed` / 15 `n_iv=2` exploratory / 3 `NO_HARMONISED_IV`。**不需要 live OpenGWAS JWT、不需要重拉关联数据**：修标签是元数据操作，重跑生成器反而会静默替换 112 个已哈希估计，故明确不做。产物：`layer1/decode_mr_panel_note_correction_audit.tsv` + `_summary.tsv`。
 
 **红线不变**：内表型/血细胞阳性不是 ARDS 因果；coloc INDETERMINATE 不写成"无共定位"；Du 2021 不作为可用结局；ARDS 7 步链维持 `PENDING`；稿件 Methods 与 Limitations 必须双处披露本次 post-hoc 修订，否则不得写 "pre-specified primary analysis"。
 

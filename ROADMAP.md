@@ -173,7 +173,7 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 ### 7.2 必须随结果一起披露的边界
 
 - **Gate B PASS ≠ 方法学无瑕疵（已于 2026-11-07 解决，见 §7.5）**：曾查出 ENPP2 / HMOX1 / TXNDC5 / PSME2 的注册主方法为 `IVW_fixed`，而 2026-11-06 版 PROTOCOL §4.2 预注册主分析为单 cis Wald ratio；PSME2 仅 2 个 IV 却用 IVW；Gate B 的精确字符串黑名单匹配不到 `IVW_fixed`，故违规未被捕获。**处置**：修订 PROTOCOL（post-hoc、双轨报告）+ 收紧 Gate B（config 派生 contract、方法族正则、逐行断言）+ PSME2 降级为 `EXPLORATORY_ONLY`。两版估计均 8/8 null，结论无变化。详见 `PROTOCOL_AMENDMENT_2026-11-07.md` 与 §15。
-- **稿件披露义务（新增）**：主方法修订是 post-hoc，稿件 **Methods 与 Limitations 必须双处**披露；`BH-FDR = 0.762` 只能作为修订前 8 蛋白家族的历史值引用，PSME2 降级后的 7 蛋白家族 FDR **未重算、不得编造**。
+- **稿件披露义务（新增）**：主方法修订是 post-hoc，稿件 **Methods 与 Limitations 必须双处**披露；`BH-FDR = 0.762` 只能作为修订前 8 蛋白家族的历史值引用。修订后 **7 蛋白家族已派生**（第三轮，见 §7.7）：min BH q = **0.761547819140777**（与历史值数值巧合相同，但必须走 7 蛋白派生链）、min Bonferroni = **0.814278784647664**；引用须指向 `layer1/mr_primary_amended_family_correction.tsv`，不得把历史 8 蛋白派生链当作修订后家族 FDR。
 - **两臂重叠幅度依赖分析选择**：主 Jaccard 0.2659；**双侧重算时点匹配 0.0741（约 3.6× 下降）**；平台匹配 0.2652、去同源 GSE9368 0.2643。按 PROTOCOL §5.4 必须写"结论依赖分析选择"，不得当作稳定效应估计，更不得称"验证"。
 - **置换 p 处于分辨率下限**：随机等大小基因集几乎不产生 BH 显著 GO term，零分布中位数与 95% CI 全为 0，p = 1/(n_perm+1)。只可写 `p <= 1e-4`，不可当精确 p 或强证据。
 - **六维混杂**（物种 / 组织 / 细胞 / 平台 / 年龄 / 时点）未消除，差异可能是混杂而非生物学。
@@ -189,8 +189,8 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 | MIMIC-IV DUA / BigQuery | 🔒 S3 审核中 | Layer 3 维持 LOCKED，SQL 仅 render + 静态检查，真实 dry-run / counts 未跑 |
 | ARDS 7 步重跑链 | `PENDING` | 阈值 2,185 / 5,852 / 12,885 cases；steps 3–6 全通过前不得宣称 ARDS 结论改变；Du 2021 不触发 |
 | 主方法偏离 / Gate B 漏洞 | ✅ DONE 2026-11-07 | 修订 PROTOCOL §4.2/§9（post-hoc，旧条款逐字保留于 `v0.1.0-w0`）+ config contract 单一真源 + Gate B 收紧（旧 contract 下先 FAIL 留证）+ PSME2 降级；双轨 Wald 并列产物已落盘。见 §7.5 |
-| 修订后主家族 FDR | ⏳ 未重算（如实登记） | PSME2 降级后 7 蛋白家族 BH-FDR 未计算；不静默重跑主分析，稿件只能引用历史 8 蛋白值 0.762 并注明 |
-| 面板/非 UKB 产物方法标签 | ✅ 生成器已修，历史产物保留 | `decode_mr_panel.py` 改为 n_iv 感知标签；因需 live JWT 与网络重拉，112 行历史 `note` 列不重跑，偏差登记于 `config/method_label_errata_20261107.tsv` |
+| 修订后主家族 FDR | ✅ DONE 2026-11-07 第三轮 | 7 蛋白家族 BH/Bonferroni 已由 `config/recompute_primary_family_correction.py` 派生、R `p.adjust` 独立复核 14/14 PASS；min BH q 0.761547819140777（与历史值巧合相同）、min Bonferroni 0.814278784647664；**未重跑任何 MR 估计**。历史列逐字保留并标 historical |
+| 面板/非 UKB 产物方法标签 | ✅ DONE 2026-11-07 第三轮 | `config/materialize_panel_method_labels.py` 原地修正 112 行 `note`：70 标签改变、**0 个非 note 单元格改变**（tag 逐字节对照 PASS）；按每行自带 `n_iv` 派生，无需 live JWT / 网络重拉。生成器模板漂移断言保证未来不发散 |
 | 稿件文件 | ⏳ 尚无 manuscript | 目前只有稿件级陈述文档；新建时文件名须含英文标题前五个实词（kebab-case） |
 
 ### 7.4 本轮**没有**做的事（避免误读）
@@ -212,5 +212,21 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 
 - 改前备份：`C:\Users\Administrator\w0_amendment_backup_20261107\`（8 份原文件）；pre-amendment 协议全文另存于 git tag `v0.1.0-w0`。
 - **零改动清单**：8 个蛋白的 β/SE/p/CI/OR、`decode_mr_primary_summary.tsv`、`decode_mr_estimates.tsv`、coloc / SuSiE / Layer 2 / 非 UKB 复制的全部既有数值；`mr_min_iv_for_ivw=3`、`coloc_pp_h4=0.70`；所有 gate 的显著性中立性。
-- **未解决且必须披露**：修订后 7 蛋白主家族的 BH-FDR 未重算（不静默重跑主分析）；`decode_mr_panel_estimates.tsv` 的 112 行 `note` 列仍是历史标签，生成器已修但产物未重跑（需 live JWT + 网络重拉）。两项均已写入 `config/method_label_errata_20261107.tsv`。
+- **第二轮遗留的两项缺口已于第三轮闭环（见 §7.7）**：修订后 7 蛋白主家族 BH/Bonferroni 已派生且经 R 独立复核；`decode_mr_panel_estimates.tsv` 的 112 行 `note` 已原地修正（数值零改动）。两轮均**未重跑任何主统计**。处置逐项登记于 `config/method_label_errata_20261107.tsv` 与 `PROTOCOL_AMENDMENT_2026-11-07.md` §8。
 - **红线**：内表型/血细胞阳性不是 ARDS 因果；coloc INDETERMINATE 不写"无共定位"；Du 2021 不作可用结局；ARDS 7 步链维持 `PENDING`；Layer 3 维持 LOCKED；稿件 Methods 与 Limitations 双处披露本次 post-hoc 修订，否则不得写 "pre-specified primary analysis"。
+
+### 7.7 2026-11-07 第三轮：两个遗留缺口全链闭环
+
+| 步 | 状态 | 关键产物 / 实测 |
+|---|---|---|
+| 侦察 | ✅ | 面板 112 行**每行自带 `n_iv`**（随 gene×outcome harmonisation 变化，如 TXNDC5 有 5/4/1、PSME2 2/1），故标签可纯元数据派生；无任何下游消费者读取 `note` 列；Gate B 不检查 FDR 家族大小 |
+| 缺口 1：7 蛋白家族校正 | ✅ | `config/recompute_primary_family_correction.py` → `layer1/mr_primary_amended_family_correction.tsv`(14 行 = 7 蛋白 × 2 轨道) + `_summary.tsv`；`config/verify_amended_family_correction.R` 用 R 原生 `p.adjust` 独立复核 **14/14 PASS**（max diff 1.11e-16，p 值零漂移）。现行 primary 轨道 min BH q **0.761547819140777**、min Bonferroni **0.814278784647664**；严格 Wald 并列轨道 min BH q **0.631805350261021**。**BH q 与历史 0.762 数值巧合相同**（BH step-up 反向累积最小值由仍在家族内的最大 p 决定），Bonferroni 从 0.930604 变为 0.814279；7 行全 null、无 p/q<0.05 |
+| 缺口 2：面板标签 | ✅ | `config/materialize_panel_method_labels.py` 原地修正 `note`：**70 行标签改变、0 个非 note 单元格改变**；55 单 IV Wald / 39 多 IV IVW_fixed / 15 `n_iv=2` exploratory / 3 NO_HARMONISED_IV。逐字节对照 tag `v0.2.0-protocol-amendment` **PASS**；审计 `layer1/decode_mr_panel_note_correction_audit.tsv` + `_summary.tsv`。**未使用 JWT、未重拉数据** |
+| 全下游扫描 | ✅ | `central_config.yaml`（primary_multiple_testing + 两处历史状态加注）、两份稿件级陈述、`W0_PROBE_RESULTS` §15、`PROTOCOL_AMENDMENT` §4/§6/新增 §8、`method_label_errata` 两条、`decode_mr.R` 注释、`make_manifest.sh` 登记 |
+| 数值零改动 | ✅ | 8 蛋白 β/SE/p/CI/OR、112 面板估计的全部数值列、coloc / SuSiE / Layer 2 / 非 UKB 复制产物哈希内容均不变；`mr_pqtl_ards.tsv` 仅 `transform` 说明列加 historical 标注（逐列对照 tag：非 transform 单元格改动数 **0**） |
+
+**纠正一处旧判断**：第二轮写"修正面板标签需 live JWT"，是把"修元数据标签"误当成"重跑数值分析"。本轮实测证明不需要 JWT；完整重跑生成器仍需 JWT，但会静默替换 112 个已哈希估计，对标签修正而言既不必要也不安全，故明确不做。
+
+**仍未解决（外部依赖，未擅自推进）**：远端 push / 实名仓库 URL / Zenodo DOI；OpenGWAS JWT **2026-11-20 到期**前重签；MIMIC DUA（Layer 3 LOCKED）；ARDS 7 步链 `PENDING`；尚无 manuscript 文件。
+
+**第三轮封版**：MANIFEST **168 行**，Gate E 独立重算 **168/168 SHA-256 全部匹配且 git-tracked**；Gate B PASS、Gate C 10/10 PASS、R `p.adjust` 家族复核 14/14 PASS；annotated tag `v0.2.1-family-correction-panel-labels`。改前 8 份原文件备份于 `C:\Users\Administrator\w0_panel_labels_backup_20261107\`，旧版另存于 tag `v0.2.0-protocol-amendment`，可一键回退。

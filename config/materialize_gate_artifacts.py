@@ -151,7 +151,10 @@ for i, p in enumerate(primary):
         "source_artifact": "layer1/decode_mr_primary_summary.tsv;layer1/decode_mr_estimates.tsv",
         "source_row": "primary:%d;estimates:%d" % (i + 2, src_row),
         "transform": "verbatim copy; ci_low/ci_high = log(OR_lo/OR_hi), asserted == b +/- 1.96*se; "
-                     "analysis_role derived from config mr_primary_method_contract (no numeric cell altered)",
+                     "analysis_role derived from config mr_primary_method_contract (no numeric cell altered); "
+                     "p_bonferroni/p_fdr are HISTORICAL 8-protein family values kept verbatim; "
+                     "post-amendment 7-protein family corrections are derived separately in "
+                     "layer1/mr_primary_amended_family_correction.tsv",
     })
     checks.append((p["gene"], "CI_SE_consistency", "PASS"))
 

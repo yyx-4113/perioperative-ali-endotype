@@ -104,6 +104,10 @@ CORE=(
   config/decode_mr_strict_wald.py
   config/method_label_errata_20261107.tsv
   gates/gate_b_precheck_fail_20261107.txt
+  # --- 2026-11-07 third round: amended-family correction + panel label fix ---
+  config/recompute_primary_family_correction.py
+  config/verify_amended_family_correction.R
+  config/materialize_panel_method_labels.py
 )
 
 : > MANIFEST

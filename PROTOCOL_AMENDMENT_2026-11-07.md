@@ -104,8 +104,9 @@ is NOT changed to 2.** Resolution: the PSME2 row is labelled `EXPLORATORY_ONLY` 
 `layer1/mr_pqtl_ards.tsv`, excluded from the primary inferential family and its
 multiple-testing interpretation, reported only as an exploratory estimate with an
 explicit reason. Its numeric cells are **unchanged** — no estimate was silently
-re-run. The 112-test mechanism panel has the same `n_iv = 2` situation and is
-annotated in `config/method_label_errata_20261107.tsv`.
+re-run. The 112-test mechanism panel has the same `n_iv = 2` situation; its method
+labels were corrected **in place** in the third round (see section 8) and the
+full disposition is recorded in `config/method_label_errata_20261107.tsv`.
 
 ---
 
@@ -134,9 +135,11 @@ Order of operations, preserved as evidence:
 - `mr_min_iv_for_ivw: 3` was not lowered; `coloc_pp_h4: 0.70` was not changed.
 - No estimator was selected because of its p-value. Both tracks are reported.
 - The 112-test mechanism panel was **not** re-run: its generator requires a live
-  OpenGWAS JWT and re-fetches association data. Its generator's method labels were
-  corrected for future runs, and the historical `note` column imprecision is
-  disclosed in `config/method_label_errata_20261107.tsv`.
+  OpenGWAS JWT and re-fetches association data, which would replace 112 hashed
+  estimates. Its generator's method labels were corrected for future runs, and in
+  the third round the historical `note` column was corrected **in place** with zero
+  non-label changes (section 8). `config/method_label_errata_20261107.tsv`
+  records both the original imprecision and the correction.
 - No ARDS causal claim, no "no colocalisation" claim, no claim that ENPP2 was
   independently replicated. INDETERMINATE coloc results stay INDETERMINATE.
 
@@ -156,3 +159,60 @@ Methods and Limitations:
 > `v0.1.0-w0`. One protein (PSME2, n_iv = 2) is reported as exploratory only.
 
 Without both disclosures the phrase "pre-specified primary analysis" must not be used.
+
+---
+
+## 8. Third-round closure of the two recorded gaps (2026-11-07)
+
+The second round deliberately left two items open rather than silently
+recomputing a primary analysis. Both are now closed by **derivation**, not by
+re-running any estimate. This section is a dated addendum; sections 1–7 are
+unchanged in substance.
+
+**8.1 Amended 7-protein primary family correction.** `config/recompute_primary_family_correction.py`
+takes the `analysis_role == PRIMARY` rows of `layer1/mr_pqtl_ards.tsv`, derives
+BH-FDR and Bonferroni over that family, and writes
+`layer1/mr_primary_amended_family_correction.tsv` (14 rows = 7 proteins x 2
+tracks) plus `layer1/mr_primary_amended_family_summary.tsv`. Role labels and
+`mr_min_iv_for_ivw` are parsed from `central_config.yaml`; the family size is
+**not** hard-coded. `config/verify_amended_family_correction.R` independently
+recomputes the same quantities with base R `p.adjust(method = "BH")` and re-reads
+p values from the original source artifacts: **14/14 PASS**, max absolute
+difference 1.11e-16, and zero p-value drift.
+
+| Track | n | min p | min BH q (amended) | historical 8-family q | min Bonferroni (amended) | historical |
+|---|---|---|---|---|---|---|
+| Amended IVW primary | 7 | 0.116326 | **0.761547819140777** | 0.761547819140777 | **0.814278784647664** | 0.930604325311616 |
+| Strict single-lead Wald sensitivity | 7 | 0.116326 | **0.631805350261021** | 0.624339421945732 | **0.814278784647661** | 0.930604325311612 |
+
+The primary-track BH q is **numerically identical** to the historical value
+because BH step-up takes a reverse cumulative minimum and the largest p (TXNDC5)
+remains in the family. This is a coincidence, **not** a licence to quote the
+historical 8-protein derivation; the corrected value must be cited from the new
+artifact. Bonferroni changes on both tracks. All 7 primary proteins remain null,
+no p or q < 0.05, so no significance or ARDS conclusion changes. Historical
+`p_fdr` / `p_bonferroni` columns stay verbatim in `mr_pqtl_ards.tsv` and are now
+flagged as historical in its `transform` provenance column.
+
+**8.2 Panel method labels.** `config/materialize_panel_method_labels.py` rewrites
+only the `note` column of all 112 `decode_mr_panel_estimates.tsv` rows, applying
+the **same templates** as `config/decode_mr_panel.py` lines 305–332 (asserted
+against the generator source so the two cannot drift). Labels are derived **per
+row from that row's own `n_iv`**, which varies by gene x outcome — a per-gene
+lookup would be wrong. Result: 70 labels changed (55 single-IV Wald, 15 `n_iv=2`
+exploratory, 39 multi-IV `IVW_fixed`, 3 `NO_HARMONISED_IV` unchanged), **0
+non-note cells changed**, verified byte-for-byte against tag
+`v0.2.0-protocol-amendment` (PASS) and recorded in
+`layer1/decode_mr_panel_note_correction_audit.tsv` + `_summary.tsv`.
+
+**Correction of an earlier statement in this project:** the second round said
+fixing these labels "requires a live OpenGWAS JWT". That was wrong — it conflated
+*correcting a metadata label* with *re-running the analysis*. No JWT and no
+network access were used in this round. A full generator re-run still needs a
+live JWT, would re-fetch association rows and could silently replace 112 hashed
+estimates; it was therefore deliberately **not** performed.
+
+**Still out of scope:** remote push / named repository URL / Zenodo DOI; MIMIC-IV
+DUA (Layer 3 LOCKED); the ARDS 7-step re-run chain remains `PENDING`; no
+manuscript file exists yet. Endophenotype / blood-cell findings are still not
+ARDS causal evidence, and INDETERMINATE coloc is still not "no colocalisation".

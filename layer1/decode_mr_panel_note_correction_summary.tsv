@@ -1,0 +1,12 @@
+metric	value	detail
+panel_tests	112	8 genes x 14 outcomes; all rows reported
+note_cells_changed	70	only the note column was rewritten
+non_note_cells_changed	0	b/se/p/Q/effect/CI/all p_BH_*/p_Bonf_* preserved byte-for-byte
+git_tag_crosscheck	PASS	compared against tag v0.2.0-protocol-amendment
+jwt_or_network_required	NO	correcting a metadata label does not re-fetch association rows; a full generator re-run WOULD require a live OpenGWAS JWT and was deliberately NOT performed
+rule_below_min_iv_exploratory	15	label derived per row from n_iv and mr_min_iv_for_ivw=3
+rule_multi_iv_primary_label	39	label derived per row from n_iv and mr_min_iv_for_ivw=3
+rule_no_harmonised_iv	3	label derived per row from n_iv and mr_min_iv_for_ivw=3
+rule_single_instrument_wald	55	label derived per row from n_iv and mr_min_iv_for_ivw=3
+label_changed_NO	42	old note vs corrected note
+label_changed_YES	70	old note vs corrected note

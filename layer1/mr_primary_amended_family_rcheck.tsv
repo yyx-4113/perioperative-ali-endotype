@@ -1,0 +1,15 @@
+track	protein	n_family	p	r_bh	python_bh	abs_diff_bh	r_bonferroni	python_bonferroni	abs_diff_bonferroni	p_source_artifact	max_abs_p_diff_vs_source	status
+amended_ivw_primary	ANXA1	7	0.502333330082741	0.76154781914077696	0.76154781914077696	0	1	1	0	layer1/mr_pqtl_ards.tsv	0	PASS
+amended_ivw_primary	CXCL8	7	0.23292163017563	0.76154781914077696	0.76154781914077696	0	1	1	0	layer1/mr_pqtl_ards.tsv	0	PASS
+amended_ivw_primary	ENPP2	7	0.594833235533974	0.76154781914077696	0.76154781914077696	0	1	1	0	layer1/mr_pqtl_ards.tsv	0	PASS
+amended_ivw_primary	HMOX1	7	0.736372796597265	0.76154781914077696	0.76154781914077696	0	1	1	0	layer1/mr_pqtl_ards.tsv	0	PASS
+amended_ivw_primary	MMP9	7	0.116325540663952	0.76154781914077696	0.76154781914077696	0	0.81427878464766401	0.81427878464766401	0	layer1/mr_pqtl_ards.tsv	0	PASS
+amended_ivw_primary	TLR2	7	0.444996750271953	0.76154781914077696	0.76154781914077696	0	1	1	0	layer1/mr_pqtl_ards.tsv	0	PASS
+amended_ivw_primary	TXNDC5	7	0.761547819140777	0.76154781914077696	0.76154781914077696	0	1	1	0	layer1/mr_pqtl_ards.tsv	0	PASS
+strict_wald_sensitivity	ANXA1	7	0.502333330082741	0.63180535026102125	0.63180535026102114	1.11e-16	1	1	0	layer1/mr_primary_strict_wald.tsv	0	PASS
+strict_wald_sensitivity	CXCL8	7	0.23292163017563	0.63180535026102125	0.63180535026102114	1.11e-16	1	1	0	layer1/mr_primary_strict_wald.tsv	0	PASS
+strict_wald_sensitivity	ENPP2	7	0.541547443080875	0.63180535026102125	0.63180535026102114	1.11e-16	1	1	0	layer1/mr_primary_strict_wald.tsv	0	PASS
+strict_wald_sensitivity	HMOX1	7	0.408122160379912	0.63180535026102125	0.63180535026102114	1.11e-16	1	1	0	layer1/mr_primary_strict_wald.tsv	0	PASS
+strict_wald_sensitivity	MMP9	7	0.116325540663952	0.63180535026102125	0.63180535026102114	1.11e-16	0.81427878464766057	0.81427878464766057	0	layer1/mr_primary_strict_wald.tsv	0	PASS
+strict_wald_sensitivity	TLR2	7	0.444996750271953	0.63180535026102125	0.63180535026102114	1.11e-16	1	1	0	layer1/mr_primary_strict_wald.tsv	0	PASS
+strict_wald_sensitivity	TXNDC5	7	0.777883339351561	0.7778833393515614	0.7778833393515614	0	1	1	0	layer1/mr_primary_strict_wald.tsv	0	PASS

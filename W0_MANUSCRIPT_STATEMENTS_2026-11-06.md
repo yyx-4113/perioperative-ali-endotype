@@ -785,15 +785,28 @@ under the old contract to produce a documented FAIL
 > conclusion changes. The pre-amendment protocol is preserved at git tag
 > `v0.1.0-w0`. One protein (PSME2, n_iv = 2) is reported as exploratory only.
 
-**How to cite the A2.2 numbers.** `p >= 0.116`, `Bonferroni = 1` and
-`BH-FDR = 0.762` are the results of the **original run over the 8-protein family**
-and remain factually correct. They must be labelled as the historical run: after
-the amendment PSME2 is excluded from the primary family, so 0.762 is **not** the
-amended family FDR. No estimates were re-run, therefore a corrected 7-protein
-family FDR has **not** been computed; do not invent one. The parallel strict
-single-lead Wald track (`layer1/mr_primary_strict_wald.tsv`) gives min p =
-0.116326, min BH q = 0.624339 and is likewise 8/8 null. Both tracks must be
-reported; neither may silently replace the other.
+**How to cite the A2.2 numbers (updated 2026-11-07, third round).** There are
+now THREE distinct, explicitly labelled sets of numbers; never mix them.
+
+- **Historical 8-protein family** (original run, still factually correct for that
+  run): `p >= 0.116`, `Bonferroni = 1`, `BH-FDR = 0.762`. Label as *historical*.
+- **Amended 7-protein PRIMARY family** (PSME2 excluded as `EXPLORATORY_ONLY`),
+  derived **without re-running any estimate** in
+  `layer1/mr_primary_amended_family_correction.tsv` +
+  `layer1/mr_primary_amended_family_summary.tsv`, independently verified against
+  R `p.adjust` (`config/verify_amended_family_correction.R`, 14/14 PASS, max
+  absolute difference 1.11e-16): min p = **0.116326** (MMP9), min BH q =
+  **0.761547819140777**, min Bonferroni = **0.814278784647664** (MMP9). The BH q
+  is **numerically identical** to the historical 0.762 because BH step-up takes a
+  reverse cumulative minimum and the largest p (TXNDC5) remains in the family;
+  this is a coincidence, **not** permission to quote the historical derivation.
+  Bonferroni genuinely changes (0.930604 → 0.814279). All 7 remain null; no
+  p or q < 0.05.
+- **Parallel strict single-lead Wald sensitivity track** (NOT the primary
+  family): 8/8 null, min p = 0.116326, min BH q = 0.624339 for the 8-protein
+  run; restricted to the same amended 7-protein family its min BH q =
+  **0.631805** and min Bonferroni = **0.814279**. Both tracks must be reported;
+  neither may silently replace the other.
 
 **Disclose the sensitivity.** Under the strict single-lead rule HMOX1 changes
 direction (OR 0.789 under IVW → 2.081 under the strongest single lead). This is
@@ -805,5 +818,19 @@ used for the comparison is a temporary outcome-blind sensitivity rule.
 analysis" / "as pre-registered" describing the estimator; calling the amendment
 prospective; reporting only one of the two tracks; writing that the amendment
 changed any ARDS conclusion; describing INDETERMINATE coloc as "no colocalisation".
+
+**Third-round closure (2026-11-07): both recorded gaps are now closed.**
+(1) The amended 7-protein family correction was derived reproducibly (above) and
+verified independently in R; no MR estimate was re-run. (2) The 112-row mechanism
+panel `note` column was corrected **in place** by
+`config/materialize_panel_method_labels.py`: 70 labels changed (55 single-IV Wald,
+15 `n_iv = 2` exploratory, 39 multi-IV `IVW_fixed`, 3 `NO_HARMONISED_IV`
+unchanged), **0 non-note cells changed** (byte-level cross-check against tag
+`v0.2.0-protocol-amendment` PASS; audit in
+`layer1/decode_mr_panel_note_correction_audit.tsv` + `_summary.tsv`). No live
+OpenGWAS JWT and no re-fetch were needed, because each row already carries its
+own harmonised `n_iv`; a full generator re-run would have replaced 112 hashed
+estimates and was deliberately avoided. Neither closure changes any p value,
+effect size, significance verdict or ARDS conclusion.
 
 

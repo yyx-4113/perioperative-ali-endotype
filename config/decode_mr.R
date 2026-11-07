@@ -192,6 +192,11 @@ mr_dt <- rbindlist(mr_rows)
 #   central_config.yaml:thresholds.mr_primary_method_contract instead of this
 #   hard-coded vector, and must exclude EXPLORATORY_ONLY rows from the primary
 #   multiple-testing family. No estimate was silently recomputed.
+#   3rd round 2026-11-07: the amended 7-protein family BH/Bonferroni IS now
+#   derived (NOT by re-running this script) in
+#   config/recompute_primary_family_correction.py and independently checked
+#   against R p.adjust in config/verify_amended_family_correction.R. This
+#   script's own output remains the historical 8-protein run.
 primary <- mr_dt[method %in% c("IVW_fixed", "Wald")]
 primary[, p_bonferroni := pmin(1, p * .N)]
 primary[, p_fdr := p.adjust(p, method = "BH")]
