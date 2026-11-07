@@ -282,7 +282,7 @@ N=5115（716 病例 / 4399 对照），K=0.1400，α=0.05，target power=0.80。
 
 - **方法**：`MendelianRandomization` 包（本地 S4 对象，无网络）IVW fixed/random、MR-Egger、Weighted median；单 lead 基因用 Wald ratio。≥3 lead 的基因另做 **MR-PRESSO 风格离群检测**（加权 Egger 残差 studentize + Bonferroni 临界 + global F 检验）。
 - **暴露** = deCODE pQTL `beta_exposure_harmonised`（每 1 SD 蛋白）；**结局** = ARDS `beta_outcome`（ln-OR）；OR = `exp(b)` = 每 1 SD 蛋白升高的 ARDS 优势比。
-- **结果（primary = IVW_fixed / Wald）**：
+- **结果（primary = IVW_fixed / Wald）**〔2026-11-07 注：此处 "primary" 指当次运行所用的主估计；PROTOCOL §4.2 已于 2026-11-07 作 post-hoc 修订，见 §15 与 `PROTOCOL_AMENDMENT_2026-11-07.md`。下表所有数字保持原样、未重算〕：
 
 | 基因 | n_lead | 方法 | OR (95% CI) | p | p_Bonferroni | Q_p | Egger 截距 p |
 |---|---|---|---|---|---|---|---|
@@ -896,5 +896,27 @@ variants"（SUPERSEDED-IN-PART）/ "a larger ARDS GWAS is available" /
 把内表型结论写成 ARDS 结论。允许且必须写清：单因果模型下 H3、SuSiE-style 拆解后
 CXCL8 区域出现一对共享 `rs72652916` 的 CS、结论依赖多信号建模假设、
 ENPP2 未获独立人群复制、ARDS 结论仍受 716 例样本量限制。
+
+---
+
+## 15. 2026-11-07 主分析估计量修订（post-hoc，与 §12 并列阅读）
+
+**§12 的表格与数字全部保留不改**，但 §12 把 `IVW_fixed`（多 lead）/ `Wald`（单 lead）称为 primary，与 2026-11-06 版 PROTOCOL §4.2「主分析 = 单 cis 工具 Wald ratio」不符。该偏离由 `gates/gate_b_semantic_audit.tsv` 审出，并经 `gates/gate_b_precheck_fail_20261107.txt` 在收紧后的 Gate B 下复现为 FAIL。
+
+**处置**：修订 PROTOCOL（不是把主分析改回 Wald 重跑）。理由、原/新条款逐字对照、双轨影响评估见 `PROTOCOL_AMENDMENT_2026-11-07.md`；历史产物标签与主家族偏差逐项登记于 `config/method_label_errata_20261107.tsv`；方法规则的单一真源为 `config/central_config.yaml: thresholds.mr_primary_method_contract`。
+
+| 项 | 修订后状态 |
+|---|---|
+| `n_iv == 1` | Wald ratio（未变） |
+| `n_iv >= 3` | IVW_fixed 为 **修订后** primary（ENPP2 / HMOX1 / TXNDC5，子集大小 = 3），严格单 lead Wald 并列报告 |
+| `n_iv == 2` | PSME2 → `EXPLORATORY_ONLY`，不进入主分析推断与多重校正家族；`mr_min_iv_for_ivw = 3` **未下调** |
+| Gate B | 方法族正则判定 + 逐行断言 `method × n_iv × analysis_role`，期望值全部由 config 派生；旧 contract 下先 FAIL 留证，修订后 PASS |
+
+**双轨独立重算**（`config/decode_mr_strict_wald.py` → `layer1/mr_primary_strict_wald.tsv`、`layer1/mr_primary_method_comparison.tsv`）：严格 Wald 版 8/8 null、min p = **0.116326**（MMP9）、min BH q = **0.624339**、无 p<0.05；4/4 单 lead 蛋白与既有 primary 的 OR/p 逐位一致（实现正确性校验）。**两版均无显著性结论变化**，因此修订不是结果驱动的选方法。唯一实质差异：HMOX1 在严格 Wald 下方向翻转（OR 0.789 → 2.081），必须如实披露。
+
+**遗留缺口（如实登记）**：`BH-FDR = 0.762` 是修订前 8 蛋白家族的历史值；PSME2 降级后，7 蛋白主家族的 FDR **未重算**（本轮不静默重跑主分析），稿件只能按历史值引用并注明，或明确写"未重算"，不得编造新 FDR。
+
+**红线不变**：内表型/血细胞阳性不是 ARDS 因果；coloc INDETERMINATE 不写成"无共定位"；Du 2021 不作为可用结局；ARDS 7 步链维持 `PENDING`；稿件 Methods 与 Limitations 必须双处披露本次 post-hoc 修订，否则不得写 "pre-specified primary analysis"。
+
 
 

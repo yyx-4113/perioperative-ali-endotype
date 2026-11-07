@@ -267,6 +267,9 @@ ratio. Heterogeneity was quantified by Cochran's Q and directional pleiotropy by
 MR-Egger intercept; a distortion test with Bonferroni-corrected studentised residuals and a
 global F test (MR-PRESSO-style) was applied to proteins with ≥3 instruments. Primary
 p-values were corrected for 8 proteins by Bonferroni and Benjamini–Hochberg procedures.
+**AMENDMENT NOTE (2026-11-07, see Addendum 5):** the estimator described here was
+amended *after* these results were seen; Methods and Limitations must both disclose
+this, and this paragraph must not be labelled "pre-specified" without them.
 
 For colocalisation we used **all** variants within ±1 Mb of each gene's transcription start
 site that carried summary statistics for both traits (n = 3,935–5,873 per region; 43,379
@@ -282,6 +285,10 @@ p12 = 1e-5). We additionally evaluated a prior-sensitivity grid (p1 = p2 ∈ {1e
 1e-3}; p12 ∈ {1e-6, 1e-5, 1e-4, 1e-3}).
 
 ### A2.2 Results (quotable)
+
+> **AMENDMENT NOTE (2026-11-07):** the numbers below are from the original run and
+> remain correct, but the BH-FDR value refers to the historical 8-protein family.
+> See Addendum 5 before quoting them in a manuscript.
 
 > Genetically predicted circulating levels of none of the eight evaluable proteins were
 > associated with ARDS risk (all IVW or Wald p ≥ 0.116; Bonferroni-adjusted p = 1;
@@ -746,4 +753,57 @@ regions showed "no colocalisation" (they lacked a credible set on one trait, and
 for CD163 this reflects external-LD coverage, not evidence of absence); that the
 0.0042 CXCL8 difference is a general error bound; that the 1000G EUR panel is
 in-sample LD; or that official verification changes any ARDS conclusion.
+
+---
+
+## Addendum 5 — post-hoc amendment to the primary MR estimator (2026-11-07)
+
+**Scope.** Applies to A2.1 (Methods), A2.2 (Results) and to any sentence describing
+the analysis as "pre-specified primary analysis". Full rationale, verbatim
+before/after clauses and impact assessment: `PROTOCOL_AMENDMENT_2026-11-07.md`.
+The pre-amendment protocol is preserved at git tag `v0.1.0-w0`.
+
+**What happened.** The IVW / Wald stratification described in A2.1 did not match the
+2026-11-06 PROTOCOL section 4.2, which registered a *single cis-instrument Wald
+ratio* as the only primary estimator. The W0 probe measured 19 independent
+LD-clumped cis leads across 8 deCODE proteins, invalidating the Sun 2018 premise
+("mean <1 instrument per protein") on which that clause was written. On
+2026-11-07 section 4.2 was amended **after the results had been seen**:
+`n_iv == 1` → Wald ratio; `n_iv >= 3` → fixed-effect IVW; `2 <= n_iv < 3`
+(PSME2 only) → `EXPLORATORY_ONLY`, excluded from the primary inferential family.
+`mr_min_iv_for_ivw = 3` was **not** lowered. Gate B was tightened first and run
+under the old contract to produce a documented FAIL
+(`gates/gate_b_precheck_fail_20261107.txt`) before the amendment was applied.
+
+**Required quotable text (put in BOTH Methods and Limitations):**
+
+> The primary estimator was amended on 2026-11-07 after the W0 instrument-count
+> probe showed that deCODE yields multiple independent cis leads per protein,
+> invalidating the original single-instrument premise. Both the amended IVW
+> primary and the strict single-lead Wald ratio are reported; all eight proteins
+> remain null under both (minimum p = 0.116), and no significance or causal
+> conclusion changes. The pre-amendment protocol is preserved at git tag
+> `v0.1.0-w0`. One protein (PSME2, n_iv = 2) is reported as exploratory only.
+
+**How to cite the A2.2 numbers.** `p >= 0.116`, `Bonferroni = 1` and
+`BH-FDR = 0.762` are the results of the **original run over the 8-protein family**
+and remain factually correct. They must be labelled as the historical run: after
+the amendment PSME2 is excluded from the primary family, so 0.762 is **not** the
+amended family FDR. No estimates were re-run, therefore a corrected 7-protein
+family FDR has **not** been computed; do not invent one. The parallel strict
+single-lead Wald track (`layer1/mr_primary_strict_wald.tsv`) gives min p =
+0.116326, min BH q = 0.624339 and is likewise 8/8 null. Both tracks must be
+reported; neither may silently replace the other.
+
+**Disclose the sensitivity.** Under the strict single-lead rule HMOX1 changes
+direction (OR 0.789 under IVW → 2.081 under the strongest single lead). This is
+not a significance change but must not be hidden; PROTOCOL 4.2 never specified how
+to choose one lead when several exist, and the exposure-side strongest-lead rule
+used for the comparison is a temporary outcome-blind sensitivity rule.
+
+**Forbidden before both disclosures are in place:** "pre-specified primary
+analysis" / "as pre-registered" describing the estimator; calling the amendment
+prospective; reporting only one of the two tracks; writing that the amendment
+changed any ARDS conclusion; describing INDETERMINATE coloc as "no colocalisation".
+
 

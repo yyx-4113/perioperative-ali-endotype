@@ -172,7 +172,8 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 
 ### 7.2 必须随结果一起披露的边界
 
-- **Gate B PASS ≠ 方法学无瑕疵**：ENPP2 / HMOX1 / TXNDC5 / PSME2 的注册**主方法**为 `IVW_fixed`，而 PROTOCOL §4.2 预注册主分析为单 cis Wald ratio；PSME2 仅 **2 个 IV** 却用 IVW（低于 `mr_min_iv_for_ivw=3`）。Gate B 的禁用方法字符串列表为 `IVW / MR Egger / Weighted median / MR-PRESSO`，**匹配不到 `IVW_fixed`**，故该违规未被捕获。已登记为**待用户决策**项，未擅自改 gate 逻辑、未重跑主分析。
+- **Gate B PASS ≠ 方法学无瑕疵（已于 2026-11-07 解决，见 §7.5）**：曾查出 ENPP2 / HMOX1 / TXNDC5 / PSME2 的注册主方法为 `IVW_fixed`，而 2026-11-06 版 PROTOCOL §4.2 预注册主分析为单 cis Wald ratio；PSME2 仅 2 个 IV 却用 IVW；Gate B 的精确字符串黑名单匹配不到 `IVW_fixed`，故违规未被捕获。**处置**：修订 PROTOCOL（post-hoc、双轨报告）+ 收紧 Gate B（config 派生 contract、方法族正则、逐行断言）+ PSME2 降级为 `EXPLORATORY_ONLY`。两版估计均 8/8 null，结论无变化。详见 `PROTOCOL_AMENDMENT_2026-11-07.md` 与 §15。
+- **稿件披露义务（新增）**：主方法修订是 post-hoc，稿件 **Methods 与 Limitations 必须双处**披露；`BH-FDR = 0.762` 只能作为修订前 8 蛋白家族的历史值引用，PSME2 降级后的 7 蛋白家族 FDR **未重算、不得编造**。
 - **两臂重叠幅度依赖分析选择**：主 Jaccard 0.2659；**双侧重算时点匹配 0.0741（约 3.6× 下降）**；平台匹配 0.2652、去同源 GSE9368 0.2643。按 PROTOCOL §5.4 必须写"结论依赖分析选择"，不得当作稳定效应估计，更不得称"验证"。
 - **置换 p 处于分辨率下限**：随机等大小基因集几乎不产生 BH 显著 GO term，零分布中位数与 95% CI 全为 0，p = 1/(n_perm+1)。只可写 `p <= 1e-4`，不可当精确 p 或强证据。
 - **六维混杂**（物种 / 组织 / 细胞 / 平台 / 年龄 / 时点）未消除，差异可能是混杂而非生物学。
@@ -187,9 +188,29 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 | OpenGWAS JWT **2026-11-20 到期** | ⚠ 时间敏感 | 到期前重签，否则 LD clumping / eQTL 链路中断；与 MIMIC 审核预计出结果同日 |
 | MIMIC-IV DUA / BigQuery | 🔒 S3 审核中 | Layer 3 维持 LOCKED，SQL 仅 render + 静态检查，真实 dry-run / counts 未跑 |
 | ARDS 7 步重跑链 | `PENDING` | 阈值 2,185 / 5,852 / 12,885 cases；steps 3–6 全通过前不得宣称 ARDS 结论改变；Du 2021 不触发 |
-| 主方法偏离 / Gate B 漏洞 | ⏳ 待用户决策 | 二选一：主分析改回最强 lead Wald ratio 重跑，或修订 PROTOCOL/config 并说明理由；同时收紧 Gate B 的模式匹配 |
+| 主方法偏离 / Gate B 漏洞 | ✅ DONE 2026-11-07 | 修订 PROTOCOL §4.2/§9（post-hoc，旧条款逐字保留于 `v0.1.0-w0`）+ config contract 单一真源 + Gate B 收紧（旧 contract 下先 FAIL 留证）+ PSME2 降级；双轨 Wald 并列产物已落盘。见 §7.5 |
+| 修订后主家族 FDR | ⏳ 未重算（如实登记） | PSME2 降级后 7 蛋白家族 BH-FDR 未计算；不静默重跑主分析，稿件只能引用历史 8 蛋白值 0.762 并注明 |
+| 面板/非 UKB 产物方法标签 | ✅ 生成器已修，历史产物保留 | `decode_mr_panel.py` 改为 n_iv 感知标签；因需 live JWT 与网络重拉，112 行历史 `note` 列不重跑，偏差登记于 `config/method_label_errata_20261107.tsv` |
 | 稿件文件 | ⏳ 尚无 manuscript | 目前只有稿件级陈述文档；新建时文件名须含英文标题前五个实词（kebab-case） |
 
 ### 7.4 本轮**没有**做的事（避免误读）
 
-未重跑任何 MR / coloc 统计；未改任何 gate 的判定逻辑或阈值；未把 Du 2021 当成可用 ARDS 结局；未把 ICD 编码表型冒充临床 ARDS；未做 outcome shopping；未触碰 Layer 3；未编造任何缺失数据或敏感性结果。
+未重跑或覆盖任何 MR / coloc 主统计产物（§7.1 轮次）；未把 Du 2021 当成可用 ARDS 结局；未把 ICD 编码表型冒充临床 ARDS；未做 outcome shopping；未触碰 Layer 3；未编造任何缺失数据或敏感性结果。**§7.5 轮次补充说明**：该轮按用户授权改写了 Gate B 判定逻辑，但顺序是"先在旧 contract 下跑出 FAIL 并留证 → 再修订协议与配置 → 最后 PASS"，**未为过门而改 gate**；该轮同样未重跑任何主统计。
+
+### 7.5 2026-11-07 第二轮：主方法修订全链（0→5）
+
+| 步 | 状态 | 关键产物 / 实测 |
+|---|---|---|
+| 0 | ✅ | `PROTOCOL_AMENDMENT_2026-11-07.md`：显式 post-hoc、原/新条款对照、影响评估、稿件双处披露要求 |
+| 1 | ✅ | `config/central_config.yaml: mr_primary_method_contract` 成为方法规则单一真源；重写 `gates/gate_b_mr_quality.R`；旧 contract 下 **FAIL（exit 1）**，抓到 4 行主方法偏离 + PSME2，证据 `gates/gate_b_precheck_fail_20261107.txt` |
+| 2 | ✅ | `PROTOCOL.md` §4.2 / §9 修订（SUPERSEDED 保留原文）、contract 切到修订值、三处实现标签同步、`config/method_label_errata_20261107.tsv` 登记 6 类历史偏差；`mr_min_iv_for_ivw=3` 未动 |
+| 3 | ✅ | `config/decode_mr_strict_wald.py` → `layer1/mr_primary_strict_wald.tsv` + `mr_primary_method_comparison.tsv`；4/4 单 lead 逐位自校验通过；min p=0.116326、min q=0.624339、HMOX1 方向翻转；`mr_pqtl_ards.tsv` 加 `analysis_role`，PSME2=`EXPLORATORY_ONLY`，数值零改动 |
+| 4 | ✅ | 全下游扫描：两份稿件级陈述加 AMENDMENT NOTE + Addendum 5、`W0_PROBE_RESULTS` §15、`ROADMAP` §7.2–7.4、MANIFEST 登记、旧数字指纹核对；未发现孤立旧声明 |
+| 5 | ✅ | MANIFEST **160 行**，Gate E 独立重算 **160/160 SHA-256 全部匹配且 git-tracked**；Gate B PASS、Gate C **10/10 PASS**；annotated tag `v0.2.0-protocol-amendment` |
+
+### 7.6 第二轮封版记录与遗留缺口
+
+- 改前备份：`C:\Users\Administrator\w0_amendment_backup_20261107\`（8 份原文件）；pre-amendment 协议全文另存于 git tag `v0.1.0-w0`。
+- **零改动清单**：8 个蛋白的 β/SE/p/CI/OR、`decode_mr_primary_summary.tsv`、`decode_mr_estimates.tsv`、coloc / SuSiE / Layer 2 / 非 UKB 复制的全部既有数值；`mr_min_iv_for_ivw=3`、`coloc_pp_h4=0.70`；所有 gate 的显著性中立性。
+- **未解决且必须披露**：修订后 7 蛋白主家族的 BH-FDR 未重算（不静默重跑主分析）；`decode_mr_panel_estimates.tsv` 的 112 行 `note` 列仍是历史标签，生成器已修但产物未重跑（需 live JWT + 网络重拉）。两项均已写入 `config/method_label_errata_20261107.tsv`。
+- **红线**：内表型/血细胞阳性不是 ARDS 因果；coloc INDETERMINATE 不写"无共定位"；Du 2021 不作可用结局；ARDS 7 步链维持 `PENDING`；Layer 3 维持 LOCKED；稿件 Methods 与 Limitations 双处披露本次 post-hoc 修订，否则不得写 "pre-specified primary analysis"。

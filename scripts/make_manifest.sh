@@ -99,6 +99,11 @@ CORE=(
   # Deterministic semantic-audit artifact (NOT a gate report: it is written by
   # materialize_gate_artifacts.py, not by a gate run, so it is reproducible).
   gates/gate_b_semantic_audit.tsv
+  # --- 2026-11-07: post-hoc primary-estimator amendment (ROADMAP section 7.5) ---
+  PROTOCOL_AMENDMENT_2026-11-07.md
+  config/decode_mr_strict_wald.py
+  config/method_label_errata_20261107.tsv
+  gates/gate_b_precheck_fail_20261107.txt
 )
 
 : > MANIFEST

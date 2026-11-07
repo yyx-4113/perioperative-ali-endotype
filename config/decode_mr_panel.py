@@ -48,6 +48,7 @@ import csv
 import json
 import math
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -278,6 +279,19 @@ def main():
         w.writeheader()
         w.writerows(assoc_rows)
 
+    # ---- method labels derived from the single source of truth -------------
+    # 2026-11-07: the historical artifact labelled EVERY row "IVW_fixed", which
+    # is imprecise for n_iv==1 (IVW degenerates to a Wald ratio) and misleading
+    # for n_iv<mr_min_iv_for_ivw (must be EXPLORATORY_ONLY after the amendment).
+    # The generator is fixed here; the historical artifact is NOT re-run because
+    # this script requires a live OpenGWAS JWT and re-fetches association data.
+    with open(os.path.join(root, "config", "central_config.yaml"), encoding="utf-8") as fh:
+        cfg_txt = fh.read()
+    mm = re.search(r"^\s*mr_min_iv_for_ivw:\s*(\d+)", cfg_txt, re.M)
+    if not mm:
+        raise SystemExit("FATAL: cannot parse mr_min_iv_for_ivw from central_config.yaml")
+    min_iv = int(mm.group(1))
+
     # ---- per gene x outcome IVW ----
     est = []
     for gid, lab, tier, N, nc, nct, scale in PANEL:
@@ -309,6 +323,13 @@ def main():
                 eff, elo, ehi = math.exp(b), math.exp(lo), math.exp(hi)
             else:
                 eff, elo, ehi = b, lo, hi   # SD units, NOT an odds ratio
+            if k == 1:
+                method_note = "Wald_ratio (fixed-effect IVW degenerates to single-instrument Wald ratio)"
+            elif k < min_iv:
+                method_note = ("IVW_fixed_EXPLORATORY_ONLY (n_iv=%d < mr_min_iv_for_ivw=%d)"
+                               % (k, min_iv))
+            else:
+                method_note = "IVW_fixed"
             est.append(dict(gene=gene, outcome_id=gid, outcome_label=lab, tier=tier,
                             n_iv=k, n=N, ncase=nc or "", scale=scale,
                             b="%.6f" % b, se="%.6f" % se, p="%.6g" % p,
@@ -316,7 +337,7 @@ def main():
                             Q_p="%.6g" % Qp if k > 1 else "",
                             effect="%.6f" % eff, effect_lo="%.6f" % elo,
                             effect_hi="%.6f" % ehi,
-                            note="IVW_fixed"))
+                            note=method_note))
 
     # ---- multiple testing: WITHIN tier, all tests reported ----
     for tier in sorted({e["tier"] for e in est}):

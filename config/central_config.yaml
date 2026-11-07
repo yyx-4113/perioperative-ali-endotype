@@ -117,8 +117,8 @@ data_ids:
     ukbppp_host: "Synapse syn51364943 (DOI 10.7303/syn51364943) / AWS Open Data; licence CC BY; local anonymous S3 ListBucket returned 403 on 2026-11-06"
     misattribution_warning: "GCST90085490 is Backman 2021 RA gene-based burden (PMID 34662886), NOT a deCODE pQTL accession; a secondary publication cited it wrongly"
     legacy_prefix: "prot-a-"      # ID PREFIX ONLY - one ID per protein; 'prot-a' is NOT a callable dataset
-    primary_method: "single cis-instrument Wald ratio + colocalisation"
-    multi_iv_sensitivity: "IVW / Cochran Q / MR-Egger / MR-PRESSO only for the subset with >=3 usable instruments; report that subset size explicitly"
+    primary_method: "AMENDED 2026-11-07 (post-hoc, see PROTOCOL_AMENDMENT_2026-11-07.md): n_iv==1 single-cis Wald ratio; n_iv>=3 fixed-effect IVW over LD-clumped independent cis leads; 2<=n_iv<3 EXPLORATORY_ONLY. Single source of truth = thresholds.mr_primary_method_contract. Strict single-lead Wald ratio reported in parallel as sensitivity."
+    multi_iv_sensitivity: "AMENDED 2026-11-07: IVW / Cochran Q / MR-Egger / MR-PRESSO / LOO only for the subset with >=3 usable instruments; report that subset size explicitly (3 proteins). n_iv<3 must not execute or claim these tests. mr_min_iv_for_ivw=3 must NOT be lowered."
     no_jwt_alternative: "GWAS Catalog FTP outcome (CC0) + directly downloaded deCODE/UKB-PPP pQTL summary stats + local TwoSampleMR::read_exposure_data(); OpenGWAS JWT then only needed for eQTL coloc and FinnGen sensitivity"
   eqtl:
     prefix: "eqtl-a-ENSG..."      # ID PREFIX ONLY - Vosa 2018, one ID per gene
@@ -167,10 +167,25 @@ thresholds:
   # PRE-REGISTERED DESIGN THRESHOLDS (not empirically measured values)
   overlap_permutation_n: 10000
   cluster_min_silhouette: 0.25
+  # --- PRIMARY-METHOD CONTRACT (single source of truth for Gate B) -----------
+  # AMENDED 2026-11-07 (post-hoc; see PROTOCOL_AMENDMENT_2026-11-07.md).
+  # The pre-amendment values (all "Wald", exploratory_iv_role PRIMARY) were run
+  # first and produced the documented FAIL in
+  # gates/gate_b_precheck_fail_20261107.txt, proving the tightened gate detects
+  # deviations. Gate B MUST derive every expectation from here; never hardcode.
+  # mr_min_iv_for_ivw stays 3 — PSME2 (n_iv=2) is DEMOTED, not accommodated.
+  mr_primary_method_contract:
+    single_iv_method: "Wald"                 # n_iv == 1
+    multi_iv_method: "IVW_fixed"             # n_iv >= mr_min_iv_for_ivw
+    exploratory_iv_method: "IVW_fixed"      # 2 <= n_iv < mr_min_iv_for_ivw
+    exploratory_iv_role: "EXPLORATORY_ONLY" # demoted out of the primary family
+    exploratory_role_label: "EXPLORATORY_ONLY"
+    primary_role_label: "PRIMARY"
+    multi_iv_family_regex: "^IVW|MR_Egger|MR Egger|Weighted_median|Weighted median|MR_PRESSO|MR-PRESSO"
   cluster_bootstrap_n: 1000
   cluster_min_ari: 0.50
   cluster_outcome_alpha: 0.05
-  primary_multiple_testing: "BH-FDR over the pre-specified primary protein set (single pre-registered rule)"
+  primary_multiple_testing: "BH-FDR over the pre-specified primary protein set (single pre-registered rule). NOTE 2026-11-07: the historical 8-protein family value 0.762 predates the post-hoc amendment; PSME2 is now EXPLORATORY_ONLY and a corrected 7-protein family FDR has NOT been recomputed (no silent re-run). Never quote 0.762 as the amended family FDR."
   exploratory_testing: "BH-FDR over all proteins, explicitly labelled exploratory; Bonferroni reported as sensitivity only"
   pqtl_instrument_p: 5.0e-8
   pqtl_cis_window_bp: 1000000

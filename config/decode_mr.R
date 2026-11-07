@@ -180,6 +180,18 @@ for (g in genes) {
 
 mr_dt <- rbindlist(mr_rows)
 # Multiple-testing: 8 proteins, primary = IVW_fixed (or Wald for single-SNP genes).
+#
+# HISTORICAL OUTPUT NOTICE (2026-11-07, PROTOCOL_AMENDMENT_2026-11-07.md):
+#   The primary estimator was amended AFTER this run. The hard-coded selector
+#   below and the resulting family-level BH/Bonferroni correction still include
+#   PSME2 (n_iv=2, IVW_fixed), which the amended protocol demotes to
+#   EXPLORATORY_ONLY. The historical artifacts are intentionally NOT re-run or
+#   overwritten; the canonical view layer1/mr_pqtl_ards.tsv carries an explicit
+#   analysis_role column and config/method_label_errata_20261107.tsv records the
+#   mismatch. FUTURE RUNS MUST derive the selector and the role assignment from
+#   central_config.yaml:thresholds.mr_primary_method_contract instead of this
+#   hard-coded vector, and must exclude EXPLORATORY_ONLY rows from the primary
+#   multiple-testing family. No estimate was silently recomputed.
 primary <- mr_dt[method %in% c("IVW_fixed", "Wald")]
 primary[, p_bonferroni := pmin(1, p * .N)]
 primary[, p_fdr := p.adjust(p, method = "BH")]

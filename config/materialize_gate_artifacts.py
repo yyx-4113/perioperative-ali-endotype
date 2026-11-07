@@ -26,8 +26,8 @@
 #   layer1/decode_mr_estimates.tsv        18 rows, per-method beta/se/sensitivity
 #   layer1/decode_coloc.tsv               8 rows, regional coloc PP.H0..H4
 #   config/decode_coloc_abf.R             default priors (parsed, never hardcoded)
-#   config/central_config.yaml            mr_min_iv_for_ivw (parsed, never hardcoded)
-#   gates/gate_b_mr_quality.R             multi-IV method blacklist (parsed)
+#   config/central_config.yaml            mr_min_iv_for_ivw + mr_primary_method_contract
+#                                        (parsed, never hardcoded)
 #
 # Outputs
 #   layer1/mr_pqtl_ards.tsv               canonical Gate B/C MR artifact
@@ -87,9 +87,21 @@ if not m2:
     raise SystemExit("FATAL: cannot parse mr_min_iv_for_ivw from central_config.yaml")
 MIN_IV = int(m2.group(1))
 
-gateb_src = (GATES / "gate_b_mr_quality.R").read_text(encoding="utf-8")
-m3 = re.search(r'method\s*%in%\s*c\(([^)]*)\)', gateb_src)
-BLACKLIST = re.findall(r'"([^"]+)"', m3.group(1)) if m3 else []
+# 2026-11-07: the tightened Gate B no longer carries a hard-coded blacklist.
+# The method-family regex and the primary-method contract are read from the
+# single source of truth in central_config.yaml.
+def cfg_str(key: str) -> str:
+    m = re.search(r'^\s*%s:\s*"([^"]*)"' % re.escape(key), cfg_src, re.M)
+    if not m:
+        raise SystemExit("FATAL: cannot parse %s from central_config.yaml" % key)
+    return m.group(1)
+
+
+CONTRACT = {k: cfg_str(k) for k in (
+    "single_iv_method", "multi_iv_method", "exploratory_iv_method",
+    "exploratory_iv_role", "exploratory_role_label", "primary_role_label",
+    "multi_iv_family_regex")}
+FAMILY = [x.strip().lstrip("^") for x in CONTRACT["multi_iv_family_regex"].split("|") if x.strip()]
 
 # ---------------------------------------------------------------------------
 # 2. MR view: one row per protein, PRIMARY method, verbatim source cells
@@ -104,6 +116,10 @@ for i, p in enumerate(primary):
     if key not in est_idx:
         raise SystemExit("FATAL: primary row %s not found in decode_mr_estimates.tsv" % (key,))
     src_row, e = est_idx[key]
+    n_iv = int(p["n_iv"])
+    # analysis_role is derived from the config contract, never from the data.
+    analysis_role = (CONTRACT["primary_role_label"] if n_iv == 1 or n_iv >= MIN_IV
+                     else CONTRACT["exploratory_iv_role"])
 
     beta, se = e["b"], e["se"]
     ci_low, ci_high = fmt(math.log(num(p["OR_lo"]))), fmt(math.log(num(p["OR_hi"])))
@@ -118,6 +134,7 @@ for i, p in enumerate(primary):
         "protein": p["gene"],
         "method": p["method"],
         "n_iv": p["n_iv"],
+        "analysis_role": analysis_role,
         "beta": beta,
         "se": se,
         "p": p["p"],
@@ -133,11 +150,13 @@ for i, p in enumerate(primary):
         "mrpresso_outlier": e["mr_presso_outliers"],
         "source_artifact": "layer1/decode_mr_primary_summary.tsv;layer1/decode_mr_estimates.tsv",
         "source_row": "primary:%d;estimates:%d" % (i + 2, src_row),
-        "transform": "verbatim copy; ci_low/ci_high = log(OR_lo/OR_hi), asserted == b +/- 1.96*se",
+        "transform": "verbatim copy; ci_low/ci_high = log(OR_lo/OR_hi), asserted == b +/- 1.96*se; "
+                     "analysis_role derived from config mr_primary_method_contract (no numeric cell altered)",
     })
     checks.append((p["gene"], "CI_SE_consistency", "PASS"))
 
-MR_COLS = ["protein", "method", "n_iv", "beta", "se", "p", "ci_low", "ci_high",
+MR_COLS = ["protein", "method", "n_iv", "analysis_role",
+           "beta", "se", "p", "ci_low", "ci_high",
            "OR", "OR_lo", "OR_hi", "p_bonferroni", "p_fdr",
            "q_p", "egger_int_p", "mrpresso_outlier",
            "source_artifact", "source_row", "transform"]
@@ -175,42 +194,50 @@ CC_COLS = ["protein", "n_snp", "PP.H0", "PP.H1", "PP.H2", "PP.H3", "PP.H4",
            "top_snp", "priors", "assay", "source_artifact", "source_row", "transform"]
 
 # ---------------------------------------------------------------------------
-# 4. Semantic audit: expose what Gate B's string matching cannot detect
+# 4. Semantic audit: state of the method contract AFTER the 2026-11-07 amendment
 # ---------------------------------------------------------------------------
-MULTI_FAMILY = ("IVW", "MR_Egger", "MR Egger", "Weighted_median", "Weighted median", "MR_PRESSO", "MR-PRESSO")
+MULTI_FAMILY = tuple(FAMILY)
 audit = []
 for r in mr_rows:
-    n_iv, method = int(r["n_iv"]), r["method"]
+    n_iv, method, role = int(r["n_iv"]), r["method"], r["analysis_role"]
     is_multi = any(method.startswith(x) or method == x for x in MULTI_FAMILY)
-    gateb_would_flag = method in BLACKLIST
+    # The tightened Gate B detects method FAMILIES by the config regex, so it
+    # now sees every multi-IV row. The pre-amendment FAIL proves this.
+    gateb_would_flag = is_multi
 
     if n_iv < MIN_IV and is_multi:
         audit.append({
             "protein": r["protein"], "n_iv": n_iv, "method": method,
             "check": "multi_IV_method_below_min_iv",
-            "status": "DEVIATION",
-            "detail": "n_iv=%d < mr_min_iv_for_ivw=%d while primary method is %s; "
-                      "PROTOCOL 4.2 registers multi-IV methods as SENSITIVITY for the n_iv>=3 subset only"
-                      % (n_iv, MIN_IV, method),
+            "status": "EXPLORATORY_ONLY" if role == CONTRACT["exploratory_role_label"] else "UNRESOLVED_DEVIATION",
+            "detail": "n_iv=%d < mr_min_iv_for_ivw=%d with method %s; the amended protocol "
+                      "DEMOTES this row to %s (excluded from the primary inferential family). "
+                      "mr_min_iv_for_ivw was NOT lowered. Numeric estimate unchanged."
+                      % (n_iv, MIN_IV, method, CONTRACT["exploratory_role_label"]),
             "gate_b_catches": str(gateb_would_flag).upper(),
-            "action": "Open item: either re-run primary as strongest-lead Wald ratio, or amend PROTOCOL/config with justification. NOT auto-fixed.",
+            "action": "See PROTOCOL_AMENDMENT_2026-11-07.md section 4 and "
+                      "config/method_label_errata_20261107.tsv. Report as exploratory only; "
+                      "do not quote its family-level FDR as amended primary inference.",
         })
     elif n_iv >= MIN_IV and is_multi:
         audit.append({
             "protein": r["protein"], "n_iv": n_iv, "method": method,
-            "check": "primary_method_vs_protocol_4_2",
-            "status": "PROTOCOL_DEVIATION",
-            "detail": "PROTOCOL 4.2 declares the primary analysis = single-cis Wald ratio; "
-                      "this protein's registered PRIMARY method is %s" % method,
-            "gate_b_catches": "NOT_CHECKED",
-            "action": "Open item: confirm whether deCODE multi-lead proteins justify an IVW primary; document amendment before submission.",
+            "check": "primary_method_vs_protocol_4_2_amended",
+            "status": "COMPLIANT_POST_AMENDMENT",
+            "detail": "n_iv=%d >= %d: %s is the AMENDED primary estimator (2026-11-07). "
+                      "The strict single-lead Wald ratio is reported in parallel in "
+                      "layer1/mr_primary_method_comparison.tsv; both tracks stay null."
+                      % (n_iv, MIN_IV, method),
+            "gate_b_catches": str(gateb_would_flag).upper(),
+            "action": "Disclose the post-hoc amendment in Methods AND Limitations; "
+                      "never write 'pre-specified primary analysis' without both disclosures.",
         })
     else:
         audit.append({
             "protein": r["protein"], "n_iv": n_iv, "method": method,
-            "check": "primary_method_vs_protocol_4_2",
+            "check": "primary_method_vs_protocol_4_2_amended",
             "status": "CONSISTENT",
-            "detail": "single-lead Wald ratio, matches PROTOCOL 4.2",
+            "detail": "single-lead Wald ratio, consistent with both the original and amended section 4.2",
             "gate_b_catches": "NOT_APPLICABLE",
             "action": "",
         })
@@ -229,13 +256,15 @@ for r in mr_rows:
 
 audit.append({
     "protein": "__GATE_B_IMPLEMENTATION__", "n_iv": "", "method": "",
-    "check": "gate_b_single_iv_method_blacklist",
-    "status": "GATE_IMPLEMENTATION_GAP",
-    "detail": "gate_b_mr_quality.R blacklist = [%s]; actual method labels are "
-              "'IVW_fixed'/'IVW_random'/'MR_Egger'/'Weighted_median', so string matching "
-              "cannot flag a multi-IV method applied below min_iv" % ", ".join(BLACKLIST),
-    "gate_b_catches": "FALSE",
-    "action": "Open item: tighten Gate B to pattern-based detection (NOT done here: gate logic must not be edited to force a pass).",
+    "check": "gate_b_method_family_detection",
+    "status": "RESOLVED_POST_AMENDMENT",
+    "detail": "Gate B was rewritten on 2026-11-07: method families detected by regex [%s] "
+              "derived from central_config.yaml, and method x n_iv x analysis_role asserted "
+              "on EVERY row. With the pre-amendment contract it FAILED and caught all 4 "
+              "deviations plus PSME2 (evidence: gates/gate_b_precheck_fail_20261107.txt). "
+              "No gate logic was edited to force a pass." % ", ".join(FAMILY),
+    "gate_b_catches": "YES (verified by precheck FAIL)",
+    "action": "Keep the precheck FAIL artifact in the release; it is the proof of detection.",
 })
 
 AUDIT_COLS = ["protein", "n_iv", "method", "check", "status", "detail",
@@ -253,9 +282,16 @@ print("  priors (parsed from decode_coloc_abf.R) = %s" % PRIORS)
 print("  mr_min_iv_for_ivw (parsed from central_config.yaml) = %d" % MIN_IV)
 print("  numeric assertions: %d/%d CI-vs-SE consistency PASS, beta=log(OR) PASS, sum(PP)=1 PASS" %
       (len(checks), len(checks)))
-print("  semantic audit rows = %d; DEVIATION/PROTOCOL_DEVIATION = %d; GATE_IMPLEMENTATION_GAP = %d" %
+print("  contract: 1->%s, >=%d->%s, 2..%d->%s; roles: %s" %
+      (CONTRACT["single_iv_method"], MIN_IV, CONTRACT["multi_iv_method"],
+       MIN_IV - 1, CONTRACT["exploratory_iv_method"],
+       dict((r["protein"], r["analysis_role"]) for r in mr_rows)))
+print("  semantic audit rows = %d; COMPLIANT_POST_AMENDMENT = %d; EXPLORATORY_ONLY = %d; "
+      "UNRESOLVED_DEVIATION = %d; GATE_RESOLVED = %d" %
       (len(audit),
-       sum(1 for a in audit if a["status"] in ("DEVIATION", "PROTOCOL_DEVIATION")),
-       sum(1 for a in audit if a["status"] == "GATE_IMPLEMENTATION_GAP")))
+       sum(1 for a in audit if a["status"] == "COMPLIANT_POST_AMENDMENT"),
+       sum(1 for a in audit if a["status"] == "EXPLORATORY_ONLY"),
+       sum(1 for a in audit if a["status"] == "UNRESOLVED_DEVIATION"),
+       sum(1 for a in audit if a["status"] == "RESOLVED_POST_AMENDMENT")))
 print("  NOTE: filename 'coloc_eqtl_ards.tsv' is retained from the pre-registered inventory,")
 print("        but assay column records the TRUTH: pQTL x ARDS, NOT eQTL. Naming debt logged.")

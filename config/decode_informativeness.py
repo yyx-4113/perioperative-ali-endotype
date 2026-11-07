@@ -59,7 +59,11 @@ def main():
 
     out = []
 
-    # ---- 1) ARDS MR (primary method per gene: IVW_fixed if available else Wald) ----
+    # ---- 1) ARDS MR (AMENDED 2026-11-07 primary: n_iv>=3 IVW_fixed, ------
+    #        n_iv==1 Wald; n_iv==2 IVW_fixed is EXPLORATORY_ONLY and is kept
+    #        here ONLY as a Bayes-factor informativeness input, NOT as a
+    #        primary causal estimate. See PROTOCOL_AMENDMENT_2026-11-07.md
+    #        and config/method_label_errata_20261107.tsv. No estimate changed.)
     mr_ards = rd("decode_mr_estimates.tsv")
     best = {}
     for r in mr_ards:

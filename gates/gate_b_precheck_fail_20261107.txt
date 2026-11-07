@@ -1,0 +1,30 @@
+# Gate B PRE-AMENDMENT PRECHECK — 2026-11-07
+# EXPECTED FAILURE, preserved as evidence that the tightened gate detects the deviations.
+# At this moment config/central_config.yaml holds the PRE-AMENDMENT contract:
+#   single_iv_method=Wald, multi_iv_method=Wald, exploratory_iv_method=Wald,
+#   exploratory_iv_role=PRIMARY (original PROTOCOL 4.2 / section 9).
+# layer1/mr_pqtl_ards.tsv has no analysis_role column yet -> all rows PRIMARY.
+# Command: Rscript gates/gate_b_mr_quality.R
+# See PROTOCOL_AMENDMENT_2026-11-07.md section 5.
+--- captured stdout / stderr ---
+During startup - Warning messages:
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+Error: Gate B FAILED:
+  - primary method contract violation (4 rows): ENPP2[n_iv=5] method=IVW_fixed expected=Wald; HMOX1[n_iv=3] method=IVW_fixed expected=Wald; PSME2[n_iv=2] method=IVW_fixed expected=Wald; TXNDC5[n_iv=5] method=IVW_fixed expected=Wald
+  - multi-IV method applied below min_iv=3 without exploratory demotion: PSME2
+Execution halted
+--- EXIT_STATUS=1 (non-zero EXPECTED) ---
+--- gate_b_report.tsv written by the FAILED run ---
+check	value	note
+n_iv	8	all proteins
+effect_size_ci	8	complete rows
+multi_iv_sensitivity	3	subset eligible for IVW/Q/Egger/PRESSO (min_iv=3)
+single_iv_methods	5	rows below min_iv
+primary_method_contract	4	contract: 1->Wald, >=3->Wald, 2..2->Wald (all from config)
+method_family_detection	4	regex-derived multi-IV family, not an exact-string blacklist
+analysis_role	ABSENT -> all PRIMARY	PRIMARY / EXPLORATORY_ONLY; ABSENT -> all PRIMARY
+coloc	present	PP.H4 threshold 0.7 from config (never a pass condition)
+significance_gate	NOT APPLICABLE — significance is never a gate condition	review F5
