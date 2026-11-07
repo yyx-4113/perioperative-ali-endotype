@@ -1,0 +1,5 @@
+tag	npz	p_snp	diag_min	diag_max	max_abs_asymmetry	min_eigenvalue	max_eigenvalue	n_negative_eigenvalues	n_negative_gt_1e_4	psd	note
+CD163_Monocyte_count	susie_CD163_Monocyte_count.npz	487	1	1	0	-9.295871e-06	67.825383	37	0	NEAR_PSD_blockwise	external 1000G EUR LD, blockwise 300-SNP requests; susie_rss uses R directly (no Cholesky), so tiny negative eigenvalues are tolerated but disclosed
+CXCL8_Neutrophil_count	susie_CXCL8_Neutrophil_count.npz	864	1	1	0	-1.2451035e-05	103.38683	56	0	NEAR_PSD_blockwise	external 1000G EUR LD, blockwise 300-SNP requests; susie_rss uses R directly (no Cholesky), so tiny negative eigenvalues are tolerated but disclosed
+ENPP2_CRP	susie_ENPP2_CRP.npz	1588	1	1	0	-3.640989e-05	303.04626	114	0	NEAR_PSD_blockwise	external 1000G EUR LD, blockwise 300-SNP requests; susie_rss uses R directly (no Cholesky), so tiny negative eigenvalues are tolerated but disclosed
+ENPP2_Platelet_count	susie_ENPP2_Platelet_count.npz	2030	1	1	0	-4.0342103e-05	304.47775	168	0	NEAR_PSD_blockwise	external 1000G EUR LD, blockwise 300-SNP requests; susie_rss uses R directly (no Cholesky), so tiny negative eigenvalues are tolerated but disclosed

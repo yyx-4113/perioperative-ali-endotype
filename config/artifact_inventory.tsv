@@ -1,0 +1,24 @@
+﻿artifact	layer	required_when	description
+config/gwas_metadata_YYYYMMDD.csv	L1	always	OpenGWAS v4 /gwasinfo host-verification artifact (date-stamped); 2026-11-06 file VERIFIED
+layer1/mr_pqtl_ards.tsv	L1	always	Per-protein MR results: beta/se/p, 95% CI, n_iv, method, sensitivity columns
+layer1/mr_power.tsv	L1	always	Minimum detectable OR for the real case count and ACTUAL instrument count
+layer1/coloc_eqtl_ards.tsv	L1	always	Locus-level coloc PP.H0-H4 + priors
+layer2/endotype_signature_cpb.tsv	L2	always	CPB-arm signature (patient-level analysis, pseudobulk for single-cell)
+layer2/endotype_signature_olv.tsv	L2	always	OLV/VILI-arm signature (within-dataset effect sizes)
+layer2/overlap_permutation.tsv	L2	always	Pre-registered two-arm overlap statistic + permutation null (review M7)
+layer3/cohort_summary.tsv	L3	post-DUA	MIMIC subcohort aggregate sizes, P/F coverage, exclusions (counts only, zero retention)
+layer3/endotype_clusters.tsv	L3	post-DUA	Cluster assignments + stability metrics (PAC/silhouette/bootstrap)
+layer3/caps_direction_check.tsv	L3	post-DUA	Directional consistency of CAPS-reported risk factors (NOT external validation)
+gates/gate_a_report.tsv	gate	always	Gate A audit output
+gates/gate_b_report.tsv	gate	always	Gate B audit output
+gates/gate_e_report.tsv	gate	always	Gate E audit output
+config/opengwas_api_contract.json	W0	post-W0	VERIFIED 2026-11-06 with a valid JWT: accepted shapes ieugwasr + swagger (default ieugwasr), rejected legacy-list (HTTP 500); unknown id returns 200 + [] 
+config/opengwas_all_datasets_20261106.tsv	W0	post-W0	Full 50066-ID OpenGWAS catalog enumeration (id/trait/sample_size), GET /gwasinfo 2026-11-06
+config/opengwas_catalog_subset_20261106.csv	W0	post-W0	Full host metadata for every concrete ID named in gwas_id_registry.tsv, incl. catalog_found=NO evidence
+config/opengwas_ids_prot_a.tsv	W0	post-W0	3282 concrete prot-a-* protein dataset IDs (host-verified existence only)
+config/opengwas_ids_eqtl_a_ENSG.tsv	W0	post-W0	19935 concrete eqtl-a-ENSG* gene-level dataset IDs
+config/pqtl_instrument_counts.tsv	W0	post-W0	Measured per-protein significant / cis instrument counts (never invented)
+layer1/iv_count_probe.tsv	W0	post-W0	Harmonised exposure-outcome instrument table; REQUIRED input of layer1/02_power_probe.R
+config/mimic_itemid_map.tsv	L3	post-DUA	PO2/FIO2/PEEP itemids resolved from d_labitems / d_items (never hardcoded)
+config/mimic_icd_codebook.tsv	L3	post-DUA	Final ICD-9/ICD-10-PCS code list checked against d_icd_procedures.long_title
+layer3/dryrun_report.tsv	L3	post-DUA	Per-statement BigQuery dry-run validation + total_bytes_processed

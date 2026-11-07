@@ -1,0 +1,45 @@
+# new_ards_outcome.yaml
+# ---------------------------------------------------------------------------
+# Trigger configuration for re-running the WHOLE project chain on a LARGER
+# ARDS GWAS. ERRATUM 2026-11-07: a larger GWAS DOES exist (Du 2021,
+# GCST012418, 1,637 cases / 1,970 controls, PMID 34032881), but its full
+# genome-wide summary statistics are NOT publicly downloadable (Catalog has
+# only 3 top SNPs; full stats "available on request to the authors"); it also
+# differs in phenotype, case fraction and possible cohort overlap, and is
+# still below the 2,185-case trigger. The largest DIRECTLY USABLE outcome
+# remains Guillen-Guio 2025 (GCST90700332; 716 cases / 4,399 controls).
+# FinnGen R12 (431) / DF13 (486) and UKB WGS 2025 (408) are all smaller.
+#
+# HOW TO ACTIVATE WHEN A NEW GWAS APPEARS
+#   1. Set status: READY
+#   2. Fill path (TSV/TSV.GZ), ncase, ncontrol, build, gwas_id, citation
+#   3. Check ncase >= min_cases_needed in
+#      layer1/decode_ards_trigger_thresholds.tsv for the target OR
+#      (both BEST_ENPP2 and MEDIAN instrument bases are tabulated)
+#   4. VERIFY resolution before running anything:
+#      python3 config/outcome_registry.py --root <ROOT>
+#      A READY trigger overrides data_ids/active_ards_outcome. A READY trigger
+#      pointing at a missing file is a HARD FAIL, never a silent fallback to
+#      the old 716-case GWAS.
+#   5. Run the 7-step chain in layer1/decode_ards_reanalysis_readiness.tsv.
+#      ALL outcome-consuming W0 scripts resolve the path through
+#      config/outcome_registry.py, so NO script edits are needed.
+#   6. Regenerate MANIFEST (bash scripts/make_manifest.sh) and run gate E
+#   7. NEVER claim the ARDS conclusions changed until steps 3-6 all pass
+#
+# REQUIRED COLUMNS (tab-separated, header row, rs-prefixed IDs; .tsv or .tsv.gz)
+#   rsid  effect_allele  other_allele  beta  standard_error  p_value
+#   effect_allele_frequency
+# Optional: chromosome  base_pair_location  n  info
+# beta MUST be on the ln-OR (logistic) scale for a binary outcome.
+# ---------------------------------------------------------------------------
+status: PENDING
+path:
+ncase:
+ncontrol:
+build: GRCh38
+gwas_id:
+citation:
+accession:
+population: European
+notes: "ERRATUM 2026-11-07: Du 2021 GCST012418 has MORE cases (1637) but NO public full summary statistics; largest DIRECTLY USABLE outcome remains GCST90700332 (716 cases). status stays PENDING."

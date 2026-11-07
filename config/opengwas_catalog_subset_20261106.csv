@@ -1,0 +1,11 @@
+requested_id	catalog_found	note	ncase	mr	group_name	year	author	consortium	sex	priority	population	unit	nsnp	build	ncontrol	trait	id	category	subcategory	ontology	sample_size	is_nc
+GCST90700332	NO																					
+finn-b-J10_ARDS	YES	J10_ARDS	165	1	public	2021	NA	NA	Males and Females	0	European	NA	16380461	HG19/GRCh37	216363	Adult respiratory distress syndrome	finn-b-J10_ARDS	Binary	NA	NA		
+prot-a	NO																					
+eqtl-a	NO																					
+ieu-b-4982	YES	HES coded only (secondary care). Performed using regenie v2.2.4, adjusted for age, sex, chip, and the first 10 PCAs	1380	1	public	2021	Hamilton F	UK Biobank	Males and Females	0	European	NA	12243372	HG19/GRCh37	429985	Sepsis (critical care)	ieu-b-4982	Disease	NA	HP:0100806	431365	1
+Olink_IEU_new	NO																					
+deCODE_Ferkingstad2021	NO																					
+UKB-PPP	NO																					
+Pietzner2021	NO																					
+GCST90085490_DO_NOT_USE	NO																					

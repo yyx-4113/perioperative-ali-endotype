@@ -1,0 +1,22 @@
+outcome_id	outcome_label	tier	N	ncase	ncontrol	K	R2_assumed	min_OR_mRnd_singleSNP	vs_ARDS_case_count
+GCST90700332	ARDS_sepsis_associated	ARDS	5115	716	4399	0.139980	0.01	2.2326	1.0x
+GCST90700332	ARDS_sepsis_associated	ARDS	5115	716	4399	0.139980	0.02	1.8622	1.0x
+ieu-b-4980	Sepsis	DISEASE	486484	11643	474841	0.023933	0.01	1.2643	16.3x
+ieu-b-4980	Sepsis	DISEASE	486484	11643	474841	0.023933	0.02	1.1866	16.3x
+ieu-b-4976	Pneumonia	DISEASE	486484	22567	463917	0.046388	0.01	1.1925	31.5x
+ieu-b-4976	Pneumonia	DISEASE	486484	22567	463917	0.046388	0.02	1.1358	31.5x
+ieu-b-69	Sepsis_2020	DISEASE	462918	10154	454764	0.021935	0.01	1.2826	14.2x
+ieu-b-69	Sepsis_2020	DISEASE	462918	10154	454764	0.021935	0.02	1.1996	14.2x
+ebi-a-GCST90018901	Pneumonia_Sakaue	DISEASE	480299	16887	463412	0.035159	0.01	1.2210	23.6x
+ebi-a-GCST90018901	Pneumonia_Sakaue	DISEASE	480299	16887	463412	0.035159	0.02	1.1560	23.6x
+ieu-b-4982	Sepsis_critical_care	DISEASE	431365	1380	429985	0.003199	0.01	1.7565	1.9x
+ieu-b-4982	Sepsis_critical_care	DISEASE	431365	1380	429985	0.003199	0.02	1.5348	1.9x
+ieu-b-34	Neutrophil_count	CELL	563946						quantitative: no binary-case bound
+ieu-b-31	Monocyte_count	CELL	563946						quantitative: no binary-case bound
+ieu-b-32	Lymphocyte_count	CELL	563946						quantitative: no binary-case bound
+ieu-b-30	White_blood_cell_count	CELL	563946						quantitative: no binary-case bound
+ebi-a-GCST90028999	Platelet_count	CELL	600968						quantitative: no binary-case bound
+ebi-a-GCST90018950	CRP	INFLAMM	353466						quantitative: no binary-case bound
+ebi-a-GCST90092821	GlycA	INFLAMM	115082						quantitative: no binary-case bound
+ebi-a-GCST90025973	Bilirubin	METAB	436055						quantitative: no binary-case bound
+ieu-b-5115	Ferritin	METAB	246139						quantitative: no binary-case bound

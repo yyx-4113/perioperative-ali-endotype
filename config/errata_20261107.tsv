@@ -1,0 +1,14 @@
+file	reason	old_sha256	new_sha256	old_chars	new_chars	status	erratum_date
+W0_PROBE_RESULTS_2026-11-06.md	section heading / add erratum banner	9305abf691a5edb6	1cd8142a39c29e96	46	215	APPLIED	2026-11-07
+W0_PROBE_RESULTS_2026-11-06.md	qualify 'largest' as publicly usable	b55c6c8942ef5d28	e728f2c37dd6dee4	85	139	APPLIED	2026-11-07
+W0_PROBE_RESULTS_2026-11-06.md	replace the false blanket claim with the verified landscape	53967ab067d9e916	5b79210fcfd9c6d8	117	1064	APPLIED	2026-11-07
+W0_MANUSCRIPT_STATEMENTS_2026-11-06.md	A4.3 heading + erratum banner	a53ed99d00ec150b	547425605d8a517b	83	347	APPLIED	2026-11-07
+W0_MANUSCRIPT_STATEMENTS_2026-11-06.md	A4.3 body: corrected landscape, unchanged numbers	b4b718031c37b1c8	2d384a0537d57f73	483	1562	APPLIED	2026-11-07
+W0_MANUSCRIPT_STATEMENTS_2026-11-06.md	A4.3 claim boundaries	e36f98f896c409b7	af9b3193467c5706	156	244	APPLIED	2026-11-07
+W0_MANUSCRIPT_STATEMENTS_2026-11-06.md	A4.7 prohibited-phrasing list	0d63cfb05af1fc9a	dc1b7bda3111a8f0	77	119	APPLIED	2026-11-07
+config/new_ards_outcome.yaml	trigger header comment	8c065e006033a6a5	ee0fa17be937115a	221	587	APPLIED	2026-11-07
+config/new_ards_outcome.yaml	trigger notes field	5f960276938dab97	a66424433822d9e5	65	196	APPLIED	2026-11-07
+config/central_config.yaml	central config status	5ad59fcb167c350f	4cb3014575c044f4	81	199	APPLIED	2026-11-07
+config/central_config.yaml	central config 9_three_followups long description	12544d432ae4bc42	acda85c99f3c6da3	94	372	APPLIED	2026-11-07
+config/central_config.yaml	central config hard-boundary wording	26922810362977a8	d88000077f27117c	34	46	APPLIED	2026-11-07
+config/decode_ards_power_forecast.py	forecast script -> regenerated readiness artifact	5b434f1b04502c91	f034d189dd0742aa	91	181	APPLIED	2026-11-07

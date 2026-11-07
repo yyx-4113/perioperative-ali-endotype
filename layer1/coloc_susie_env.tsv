@@ -1,0 +1,17 @@
+check	value
+R_version	R version 4.4.3 (2025-02-28 ucrt)
+platform	x86_64-w64-mingw32
+library_path	C:/Users/Administrator/w0_rlib/lib
+coloc_version	5.2.3
+susieR_version	0.14.2
+install_source	CRAN Windows binary / bin/windows/contrib/4.4
+compiler_required	NO
+zips_sha256_verified	5/5
+coloc_susie_exported	OK
+coloc_abf_exported	OK
+coloc_bf_bf_exported	OK
+runsusie_present	OK
+combine_abf_present	OK
+susie_rss_exported	OK
+susie_get_cs	OK
+coloc_abf_smoke_sum_PP	1

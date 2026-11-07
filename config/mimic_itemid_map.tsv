@@ -1,0 +1,5 @@
+﻿concept	itemid	label	source_table	status	verified_on	evidence
+PO2	UNRESOLVED	UNRESOLVED	mimiciv_hosp.d_labitems	UNRESOLVED	NA	Fill from step-0 dictionary query AFTER DUA; never hardcode remembered itemids
+FIO2	UNRESOLVED	UNRESOLVED	mimiciv_icu.d_items	UNRESOLVED	NA	Fill from step-0 dictionary query AFTER DUA
+PEEP	UNRESOLVED	UNRESOLVED	mimiciv_icu.d_items	UNRESOLVED	NA	Optional flag; fill AFTER DUA
+TIDAL_VOLUME	UNRESOLVED	UNRESOLVED	mimiciv_icu.d_items	UNRESOLVED	NA	Optional covariate; fill AFTER DUA

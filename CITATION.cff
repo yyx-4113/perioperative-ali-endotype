@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "Contrasting perioperative acute lung injury endotypes: CPB-ARDS vs one-lung ventilation lung injury — reproducible analysis package"
+message: "If you use this software, please cite it as below. Repository creation is pending; do not cite a GitHub URL until it exists."
+type: software
+authors:
+  - given-names: Yongxin
+    family-names: Yang
+    orcid: "https://orcid.org/0009-0004-9698-6552"
+    affiliation: "The Second Affiliated Hospital of Fujian University of Traditional Chinese Medicine"
+# repository-code is PLANNED, not live (2026-11-06): this repository has NOT yet
+# been created under yyx-4113. Citing a non-existent URL would falsify the data
+# availability statement. Enable the line below ONLY after git init + push.
+# repository-code: "https://github.com/yyx-4113/perioperative-ali-endotype"
+license: MIT
+version: 0.2.0
+date-released: 2026-11-06
+keywords:
+  - perioperative acute lung injury
+  - ARDS
+  - endotype
+  - Mendelian randomization
+  - pQTL
+  - transcriptomics
+  - MIMIC-IV

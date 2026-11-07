@@ -1,0 +1,65 @@
+{
+  "verified_on": "2026-11-06",
+  "probe_id": "ieu-b-4982",
+  "api_root": "https://api.opengwas.io/api",
+  "endpoint": "/gwasinfo",
+  "official_swagger_declaration": {
+    "source": "https://api.opengwas.io/api/swagger.json (swagger 2.0)",
+    "parameter": "id, in=query, type=array, collectionFormat=multi",
+    "implied_shape": "POST /gwasinfo?id=A&id=B",
+    "verdict": "VALID but incomplete: documents only the query form"
+  },
+  "ieugwasr_declaration": {
+    "source": "MRCIEU/ieugwasr R/query.R (gwasinfo -> api_query -> httr::POST encode=json)",
+    "implied_shape": "POST /gwasinfo with JSON body {\"id\": [\"A\",\"B\"]}",
+    "verdict": "VALID; used by the official R client"
+  },
+  "probe_results": {
+    "ieugwasr": {
+      "status": 200,
+      "json_parseable": true,
+      "returned_probe_id": true,
+      "response_excerpt": "[{\"id\": \"ieu-b-4982\", \"trait\": \"Sepsis (critical care)\", \"build\": \"HG19/GRCh37\", \"group_name\": \"public\", \"category\": \"Disease\", \"subcategory\": \"NA\", \"population\": \"European\", \"sex\": \"Males and Females\", \"author\": \"Hamilt"
+    },
+    "swagger": {
+      "status": 200,
+      "json_parseable": true,
+      "returned_probe_id": true,
+      "response_excerpt": "[{\"id\": \"ieu-b-4982\", \"trait\": \"Sepsis (critical care)\", \"build\": \"HG19/GRCh37\", \"group_name\": \"public\", \"category\": \"Disease\", \"subcategory\": \"NA\", \"population\": \"European\", \"sex\": \"Males and Females\", \"author\": \"Hamilt"
+    },
+    "legacy-list": {
+      "status": 500,
+      "json_parseable": true,
+      "returned_probe_id": false,
+      "response_excerpt": "{\"message\": \"Internal Server Error\"} "
+    }
+  },
+  "accepted_shapes": [
+    "ieugwasr",
+    "swagger"
+  ],
+  "rejected_shapes": [
+    "legacy-list"
+  ],
+  "behaviour_checks": {
+    "no_args_returns_full_catalog": {
+      "status": 200,
+      "bytes": 20917306,
+      "starts_with_object": true
+    },
+    "unknown_id": {
+      "status": 200,
+      "body_excerpt": "[]\n"
+    },
+    "json_body_two_ids": {
+      "status": 200,
+      "returned_ids": [
+        "ieu-b-4982",
+        "finn-b-J10_ARDS"
+      ]
+    }
+  },
+  "winning_shape": "ieugwasr",
+  "status": "VERIFIED",
+  "note": "Both query-multi and JSON-body forms work; winning_shape is only the DEFAULT used by later calls. Swagger is incomplete, not wrong. An empty 200 response for an unknown id is NOT a verification pass."
+}

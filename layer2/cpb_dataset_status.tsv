@@ -1,0 +1,4 @@
+dataset	status	reason	n_patients	n_samples
+GSE143780	INCLUDED	""	5	10
+GSE297377	EXCLUDED	GEO RAW.tar (45 MB) download truncated by repeated server timeouts; no paired count matrix available locally. NOT imputed.		
+GSE262146	NOT_EXECUTABLE	snRNA+snATAC requires Seurat/Signac (not installed) and an independent annotation/DEG split to avoid double-dipping		

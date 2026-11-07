@@ -1,0 +1,203 @@
+# Central configuration - perioperative-ali-endotype
+# Single source of truth for software versions, data IDs, thresholds, and gate policy.
+# Gate scripts read this file; do NOT hardcode values in gate assertions.
+# Reconciled 2026-11-06 after REVIEW_PROTOCOL_v1.0_2026-11-06.md (hard-fix pass),
+# after the W0 host-verification pass (W0_OPS_MANUAL_2026-11-06.md), and after
+# the 2026-11-06 LIVE OpenGWAS v4 verification with a valid regenerated JWT.
+# DISCIPLINE: every ID and every number here must carry a verification date + evidence source.
+# NOTE: this file is intentionally ASCII-only (Windows R yaml::read_yaml under a
+# non-UTF-8 locale silently truncates non-ASCII lines; see config/read_config.R).
+
+project:
+  name: perioperative-ali-endotype
+  author: Yongxin Yang
+  orcid: "0009-0004-9698-6552"
+  affiliation: "The Second Affiliated Hospital of Fujian University of Traditional Chinese Medicine"
+  version: 0.3.0
+  protocol_version: "1.1"
+  host_verification_date: "2026-11-06"
+  repository_status: "planned"   # NOT yet git-init / pushed to yyx-4113; do not cite a live URL
+
+software:
+  r_version: "4.4.3"
+  packages:
+    mr: [TwoSampleMR, MRPRESSO, coloc, ieugwasr]
+    transcriptomics: [limma, edgeR, clusterProfiler, Seurat, Signac, GSVA]
+    clustering: [ConsensusClusterPlus, NMF]
+    ml: [glmnet]
+    io: [data.table, yaml, digest]
+  python: "3.x (OpenGWAS v4 verification, pQTL W0 probe, MIMIC BigQuery dry-run orchestration)"
+  bigquery_client: "google-cloud-bigquery (install only after DUA; QueryJobConfig(dry_run=True))"
+
+api:
+  # OpenGWAS v4: EVERY read endpoint except /status and /batches requires a JWT.
+  # Set it in the environment; NEVER commit a token (.gitignore excludes *JWT*).
+  opengwas_api_root: "https://api.opengwas.io/api"
+  opengwas_api_version: "4.0.0"   # verified 2026-11-06 via GET /status (API__VERSION)
+  opengwas_jwt_env: "OPENGWAS_JWT"
+  opengwas_jwt_status: "VALID as of 2026-11-06 03:05 UTC: regenerated token iat 2026-11-06T03:03:52Z exp 2026-11-20T03:03:52Z (14-day lifetime); GET /user returned HTTP 200. Token exists ONLY in the environment."
+  opengwas_verify_endpoint: "/gwasinfo"
+  opengwas_gwasinfo_contract: "VERIFIED 2026-11-06 - config/opengwas_api_contract.json"
+  # LIVE PROBE RESULT 2026-11-06 (valid JWT, probe id ieu-b-4982):
+  #   POST /gwasinfo JSON body {"id":["A","B"]}   -> 200, returns BOTH ids (ieugwasr)
+  #   POST /gwasinfo?id=A&id=B (query, no body)   -> 200, returns BOTH ids (swagger)
+  #   POST /gwasinfo bare JSON array ["A","B"]    -> 500 Internal Server Error
+  #   POST /gwasinfo with NO args                 -> 200, FULL 50066-dataset KEYED DICT (20.9 MB)
+  #   POST /gwasinfo with UNKNOWN id              -> 200 + [] (NOT 404): 2xx alone is NOT proof
+  # => BOTH documented forms work. Swagger is INCOMPLETE (documents only one form), NOT wrong.
+  #    winning_shape in the contract is the DEFAULT, not the only acceptable shape.
+  opengwas_default_request_shape: "ieugwasr"
+  opengwas_accepted_shapes: ["ieugwasr", "swagger"]
+  opengwas_rejected_shape: "legacy-list (bare JSON array) -> HTTP 500"
+  opengwas_catalog_size: 50066
+  opengwas_catalog_artifact: "config/opengwas_all_datasets_20261106.tsv"
+  opengwas_contract_probe_script: "config/opengwas_verify.py --probe-contract --probe-id <real_id>"
+  # Verified 2026-11-06: legacy EBI GWAS Catalog REST (ebi.ac.uk/gwas/rest/api/studies/...)
+  # is retired ("legacy REST API no longer available, v2 migration"). Use the official
+  # study page + FTP full summary statistics instead; the v2 base URL is NOT yet verified.
+  gwas_catalog_study_page: "https://www.ebi.ac.uk/gwas/studies/GCST90700332"
+  gwas_catalog_v2_api_root: "UNVERIFIED - do not call until confirmed"
+  mimic_bigquery_shared_project: "physionet-data"   # verified 2026-11-06, MIMIC official BigQuery docs
+  mimic_bigquery_datasets: ["mimiciv_hosp", "mimiciv_icu", "mimiciv_derived"]
+  mimic_billing_project: "UNSET - fill with YOUR OWN GCP project after DUA (compute is billed there)"
+  mimic_bigquery_dry_run: "bq query --dry_run / configuration.query.dryRun / QueryJobConfig(dry_run=True, use_query_cache=False)"
+
+data_ids:
+  ards_gwas_primary:
+    id: "GCST90700332"
+    pmid: "41033104"
+    journal: "EBioMedicine 2025"
+    verified: "2026-11-06"
+    discovery_cases: 716          # 395 European + 321 multi-ancestry
+    discovery_controls: 4399      # 1150 European + 3249 multi-ancestry
+    replication_cases: 430
+    replication_controls: 1398
+    ancestry: "multi-ancestry; stratify / adjust in sensitivity analysis"
+    control_definition: "critically ill AT-RISK patients who did not develop ARDS - NOT general population"
+    full_summary_stats: "FTP download, CC0 (GWAS Catalog official study page)"
+    local_file: ""                  # path to the downloaded summary stats; REQUIRED before the MR run
+    local_column_map: "UNSET - MUST be specified explicitly when the local file is used; never assume TwoSampleMR defaults"
+    sample_overlap: "CONFIRMED 2026-11-06: discovery cohorts include UK Biobank (PMID 41033104 Fig 1/2). Quantify overlap with BOTH UKB-PPP and ieu-b-4982 (both UKBB-derived) exposures; prefer deCODE (Icelandic) as primary exposure or flag UKBB-derived exposures as overlap-affected sensitivity."
+  # W0 re-analysis switchboard (added 2026-11-06). EVERY W0 script that reads
+  # ARDS summary stats resolves the file via config/outcome_registry.py -> this
+  # block, or via config/new_ards_outcome.yaml when that trigger is status: READY.
+  # These values MUST equal ards_gwas_primary; outcome_registry.py enforces the
+  # equality at runtime and aborts on drift (prevents silent double sources).
+  active_ards_outcome:
+    id: "GCST90700332"
+    path: "data/outcome/GCST90700332.h.tsv.gz"
+    ncase: 716
+    ncontrol: 4399
+    build: "GRCh38"
+    citation: "Guillen-Guio et al. 2025 EBioMedicine, DOI 10.1016/j.ebiom.2025.105951"
+    status: "ACTIVE - ERRATUM 2026-11-07: a larger ARDS GWAS exists (Du 2021, 1637 cases) but has NO public full summary statistics; largest DIRECTLY USABLE outcome is still GCST90700332 (716 cases)"
+  ards_gwas_sens:
+    id: "finn-b-J10_ARDS"
+    host: "OpenGWAS / FinnGen EARLY release (year 2021)"
+    verified: "2026-11-06: GET /gwasinfo full enumeration + POST /gwasinfo HTTP 200 returning this id"
+    trait: "Adult respiratory distress syndrome"
+    cases: 165
+    controls: 216363
+    nsnp: 16380461
+    population: "European"
+    build: "HG19/GRCh37"
+    artifact: "config/gwas_metadata_20261106.csv ; config/opengwas_catalog_subset_20261106.csv"
+    version_warning: "FinnGen R12 J10_ARDS (431 cases / 493301 controls) is a DIFFERENT RELEASE and is NOT in the OpenGWAS 50066-ID catalog (full scan 2026-11-06). To use R12, download summary stats from FinnGen directly (NOT done). NEVER write 431 next to finn-b-J10_ARDS."
+  pqtl:
+    status: "MEASURED 2026-11-06 (deCODE Ferkingstad 2021, REAL modern source): 15/19 H1 anchors present in the deCODE panel (NPC2/PPARG/EGR1/CCR1 absent); 9/15 of those have cis instruments (RAW, pre-LD-clump) - ENPP2 2174, CD163 529, TXNDC5 494, ANXA1 294, PSME2 266, HMOX1 132, TLR2 47, CXCL8 22, MMP9 19 raw cis; 6/15 in-panel have 0 cis (CCL2/IL10/IL1B/IL6/IL36G/CTSL, all trans). EUR 1000G LD-CLUMP DONE 2026-11-06 (api.opengwas.io, ieugwasr::ld_clump segfaults on Windows): 1966 harmonised IVs (POST-Excluded; pre-Excluded 1971) -> 19 independent leads across 8 proteins (ENPP2 5, TXNDC5 5, HMOX1 3, PSME2 2, ANXA1 1, CXCL8 1, MMP9 1, TLR2 1); CD163 EXCLUDED - all 304 cis SNPs (POST-Excluded) absent from 1000G EUR LD panel (Iceland-specific variants). POST-CLUMP power: all 8 eligible proteins matched ARDS outcome, all clumped min_F>10 (non-weak); empirical single-SNP min_detectable_OR 2.90-69.58, mRnd 2.11-4.34, combined IVW 1.89-69.58 (empirical)/1.89-4.17 (mRnd). Bottleneck is the 716-case ARDS outcome, NOT instruments. Excluded variants (52 MB) APPLIED 2026-11-06 (link download.decode.is/file/081e6f34-d422-4f66-b376-0f1ab6cf5079; assocvariants.excluded.txt.gz 53.55 MB / 3,725,210 variants; harmonised 1971->1966, CD163 309->304, other 8 unchanged). OpenGWAS prot-a (Sun 2018) remains the measured fallback/control (only MMP9 had 1 cis IV - proves prot-a insufficient, NOT a biological fact). See W0_PROBE_RESULTS_2026-11-06.md."
+    negative_finding_2026_11_06: "Sun 2018 prot-a: 2995 proteins / 1927 pQTL / N=3301 (<1 instrument per protein on average) - NOT an 'IV-rich, high-power' backbone. REVERSED by deCODE: candidate proteins DO have abundant cis instruments."
+    deCODE_measured_2026_11_06: "deCODE Ferkingstad 2021: 15 candidate files downloaded (14.30 GB, byte-verified) + Extra annotation (effectAlleleFreq, 441.7 MB). 9/15 H1 anchors in-panel have cis tools. RAW cis (pre-clump); LD-CLUMP DONE 2026-11-06; Excluded-variants APPLIED 2026-11-06; full harmonisation DONE 2026-11-06; MR + coloc DONE 2026-11-06 (see w0.7_mr_and_coloc)."
+    mr_coloc_2026_11_06: "MR: 8/8 proteins null (min p=0.116, Bonferroni=1, FDR=0.762), OR 0.245-3.179, all CI include 1, no outliers/heterogeneity/pleiotropy, independent Python cross-check matched. COLOC: full cis regional (43379 two-trait SNPs), verbatim coloc.abf from official source; PP.H4 0.018-0.103 but ARDS-side sum lABF ~ log(n) (global null) and PP.H4 prior-sensitivity spans 1e-4-0.99 => INDETERMINATE, NOT NEGATIVE. NEVER claim 'no colocalisation'. Bottleneck = 716 ARDS cases."
+    legacy_enumerated_ids: 3282
+    legacy_id_list: "config/opengwas_ids_prot_a.tsv"
+    legacy_id_verified: "2026-11-06 GET /gwasinfo full enumeration; EXISTENCE only, instrument counts NOT measured"
+    candidates: ["deCODE_Ferkingstad2021", "UKB-PPP_Sun2023"]   # Pietzner 2021 EXCLUDED: reuses Sun 2018, not an independent pQTL source
+    source_registry: "config/pqtl_source_registry.tsv (host, licence, association counts, overlap risk, verified_on)"
+    deCODE_host: "https://www.decode.com/summarydata/ ; download.decode.is/form/folder/proteomics (SPA/form); licence NOT stated on page"
+    ukbppp_host: "Synapse syn51364943 (DOI 10.7303/syn51364943) / AWS Open Data; licence CC BY; local anonymous S3 ListBucket returned 403 on 2026-11-06"
+    misattribution_warning: "GCST90085490 is Backman 2021 RA gene-based burden (PMID 34662886), NOT a deCODE pQTL accession; a secondary publication cited it wrongly"
+    legacy_prefix: "prot-a-"      # ID PREFIX ONLY - one ID per protein; 'prot-a' is NOT a callable dataset
+    primary_method: "single cis-instrument Wald ratio + colocalisation"
+    multi_iv_sensitivity: "IVW / Cochran Q / MR-Egger / MR-PRESSO only for the subset with >=3 usable instruments; report that subset size explicitly"
+    no_jwt_alternative: "GWAS Catalog FTP outcome (CC0) + directly downloaded deCODE/UKB-PPP pQTL summary stats + local TwoSampleMR::read_exposure_data(); OpenGWAS JWT then only needed for eQTL coloc and FinnGen sensitivity"
+  eqtl:
+    prefix: "eqtl-a-ENSG..."      # ID PREFIX ONLY - Vosa 2018, one ID per gene
+    enumerated_ids: 19935
+    id_list: "config/opengwas_ids_eqtl_a_ENSG.tsv"
+    verified: "2026-11-06 GET /gwasinfo full enumeration; EXISTENCE only"
+    coloc_scope: "candidate loci only (H1 anchor genes); NOT the whole-blood cis/trans whole-set"
+  exposure_sepsis:
+    id: "ieu-b-4982"
+    trait: "Sepsis (critical care)"
+    verified: "2026-11-06 GET /gwasinfo full enumeration + POST /gwasinfo HTTP 200"
+    cases: 1380
+    controls: 429985
+    nsnp: 12243372
+    author: "Hamilton F 2021 (UK Biobank)"
+    note: "HES-coded secondary care only; regenie v2.2.4 adjusted for age/sex/chip/10 PCs. UKBB source -> overlap with GCST90700332 MUST be quantified if used as exposure."
+  olink_pqtl_new: "UNVERIFIED - no concrete ID in the literature chain and absent from the 50066-ID catalog; Gate A blocks until an ID is verified"
+  cpb_geo: ["GSE143780", "GSE262146", "GSE297377"]
+  olv_vili_mouse: ["GSE9314", "GSE9368", "GSE11434", "GSE11662", "GSE18341", "GSE85269", "GSE86229"]
+  olv_vili_mouse_meta: "Cureus2026_7ds"   # VERIFIED 2026-11-06: Cureus 18(7):e112627, DOI 10.7759/cureus.112627; 7 GSE listed above
+  bristol_lfv_multiomic: "literature-anchor"   # PMID 32223963: NO public deposition; not downloadable
+  human_olv_transcriptome: "NO-GO (2026-11-06 E-utilities gds/sra search: 0 records; no host transcriptome available)"
+  mimic_version: "3.1"
+
+# Gate A controlled vocabulary - the ONLY allowed status strings in data_manifest.tsv.
+# Any new status must be added here first (single source of truth), never hardcoded in a gate.
+status_vocabulary:
+  verified-public: "host-rechecked, publicly downloadable, may enter analysis"
+  literature-anchor: "host-rechecked, NO public deposition; publication findings citable, raw data NOT usable"
+  credentialed-pending: "application under review; MUST NOT enter analysis"
+  credentialed-active: "DUA signed + access granted; may enter analysis under zero-retention rules"
+  unverified: "no host verification yet; MUST NOT enter analysis"
+
+gate_a:
+  allowed_statuses: ["verified-public"]
+  require_verification_date: true
+  require_evidence_source: true
+  mimic_hard_gate: "credentialed-active"   # MIMIC rows are checked against this, independently of allowed_statuses
+
+thresholds:
+  mr_min_iv_for_ivw: 3            # only for the multi-IV subset; NOT a filter that discards all single-cis proteins
+  coloc_pp_h4: 0.70
+  deg_adj_p: 0.05
+  deg_log2fc: 0.50
+  cluster_k_range: [2, 4]
+  # PRE-REGISTERED DESIGN THRESHOLDS (not empirically measured values)
+  overlap_permutation_n: 10000
+  cluster_min_silhouette: 0.25
+  cluster_bootstrap_n: 1000
+  cluster_min_ari: 0.50
+  cluster_outcome_alpha: 0.05
+  primary_multiple_testing: "BH-FDR over the pre-specified primary protein set (single pre-registered rule)"
+  exploratory_testing: "BH-FDR over all proteins, explicitly labelled exploratory; Bonferroni reported as sensitivity only"
+  pqtl_instrument_p: 5.0e-8
+  pqtl_cis_window_bp: 1000000
+  power:
+    tool: "mRnd / TwoSampleMR power utilities"
+    alpha: 0.05
+    required_output: "minimum detectable OR for the real 716 cases and the ACTUAL usable instrument count"
+
+w0:
+  # W0 hard prerequisites - see W0_OPS_MANUAL_2026-11-06.md for the executable SOP.
+  manual: "W0_OPS_MANUAL_2026-11-06.md"
+  1_jwt: "DONE 2026-11-06: valid regenerated JWT (exp 2026-11-20); OPENGWAS_JWT env var only"
+  2_gwasinfo_shape: "DONE 2026-11-06: VERIFIED in config/opengwas_api_contract.json; ieugwasr + swagger both accepted (default ieugwasr); legacy-list HTTP 500; unknown id returns 200 + []"
+  3_concrete_ids: "DONE 2026-11-06: 50066-dataset catalog enumerated; finn-b-J10_ARDS (165/216363) and ieu-b-4982 (Sepsis critical care, 1380/429985) host-verified; 3282 prot-a-* and 19935 eqtl-a-ENSG* concrete IDs listed"
+  4_pqtl_probe: "COMPLETE 2026-11-06: per-protein cis instrument counts MEASURED from deCODE Ferkingstad 2021 (REAL modern source) for 15/19 H1 anchors downloaded (14.30 GB, byte-verified) + Extra annotation (effectAlleleFreq). 9/15 in-panel anchors have cis instruments (RAW pre-clump): ENPP2 2174, CD163 529, TXNDC5 494, ANXA1 294, PSME2 266, HMOX1 132, TLR2 47, CXCL8 22, MMP9 19. 6/15 in-panel anchors have 0 cis (all trans). 4/19 (NPC2/PPARG/EGR1/CCR1) absent from deCODE. FULL DIRECTION HARMONISATION DONE 2026-11-06 (config/decode_harmonise.py): 2386 outcome-matched cis IVs -> 1971 harmonised (dropped palindromic=324 + allele-mismatch=88), using annotation-corrected effectAllele/effectAlleleFreq (NOT ImpMAF, NOT per-protein multiallelic-bug version). mRnd BINARY power recalc DONE 2026-11-06 (config/decode_power_mrnd.R): empirical single-SNP min_detectable_OR 2.90-27.96 (uses real logistic SE = accurate post-hoc bound), mRnd closed-form cross-check 2.11-4.34, combined IVW OR PRE-CLUMP/INFLATED (ENPP2 R2_combined>1 = LD inflation) NOT quotable. LD-clumping (EUR 1000G) DONE 2026-11-06 via direct api.opengwas.io/api/ld/clump + Bearer JWT (ieugwasr::ld_clump segfaults on Windows R-4.4.3; gwas-api.mrcieu.ac.uk unreachable HTTP000 in sandbox): 1966 harmonised IVs (POST-Excluded; pre-Excluded 1971) -> 19 independent leads (8 proteins); CD163 EXCLUDED (all 304 cis SNPs (POST-Excluded) absent from 1000G EUR panel, ld/reflookup empty - Iceland-specific variants). Excluded-variants (52 MB) APPLIED 2026-11-06 (dedicated link download.decode.is/file/081e6f34-d422-4f66-b376-0f1ab6cf5079; assocvariants.excluded.txt.gz 53.55 MB / 3,725,210 variants; harmonised 1971->1966, CD163 309->304). POST-CLUMP mRnd binary power recalc DONE 2026-11-06 (config/decode_power_mrnd_clumped.R): empirical single-SNP min_detectable_OR 2.90-69.58, mRnd 2.11-4.34, combined IVW 1.89-69.58 (empirical)/1.89-4.17 (mRnd), all clumped min_F>10. CD163 has zero independent instruments. See W0_PROBE_RESULTS_2026-11-06.md section 11. See config/decode_pqtl_counts.tsv + layer1/decode_cis_instruments.tsv + layer1/decode_cis_instruments_harmonised.tsv + layer1/decode_mr_power.tsv + layer1/decode_mr_power_mrnd.tsv + W0_PROBE_RESULTS_2026-11-06.md + W0_MANUSCRIPT_STATEMENTS_2026-11-06.md."
+  5_sql_dry_run: "NOT RUN: DUA not signed; render + static check verified 2026-11-06, real dry-run and aggregate counts POST-DUA"
+  6_finn_release_decision: "RESOLVED 2026-11-06: default Plan A = OpenGWAS finn-b-J10_ARDS (165 cases / 216363 controls, early FinnGen release, VERIFIED, zero extra download, consistent with the OpenGWAS stack). Plan B (FinnGen R12 J10_ARDS, 431 cases / 493301 controls) only if the extra 266 cases are explicitly needed; R12 is NOT in OpenGWAS and must be downloaded from FinnGen directly and flagged 'NOT OpenGWAS'. Never conflate the two releases. See W0_DECISION_2026-11-06.md section A."
+  7_mr_and_coloc: "COMPLETE 2026-11-06 (W0_PROBE_RESULTS section 12; W0_MANUSCRIPT_STATEMENTS Addendum 2). MR: config/decode_mr.R uses MendelianRandomization S4 objects (IVW fixed/random, MR-Egger, weighted median), Wald for single-lead genes, manual MR-PRESSO-style distortion/global test for >=3 leads. 19 independent leads -> 8 proteins; ALL NULL: IVW/Wald OR per 1 SD 0.245-3.179, all 95% CI include 1, min p=0.116 (MMP9), Bonferroni p=1 for all 8, BH-FDR=0.762; no outliers, no heterogeneity (min Q_p=0.137), no reliable Egger pleiotropy, all min_F>10. Independent Python recomputation of ENPP2 IVW matched R to 6 decimals. COLOC: config/decode_coloc_region.py builds FULL cis +/-1Mb regional SNP sets (NOT p<5e-8-only, which would be ascertainment bias) from local 30.8M-variant per-protein files -> 192401 cis variants -> 43379 two-trait harmonised SNPs (3935-5873/gene). config/decode_coloc_abf.R reproduces coloc.abf VERBATIM from chr1swallace/coloc R/claudia.R because the coloc package cannot be installed (CRAN index unreachable, no Rtools): natural-log lABF=0.5*(log(1-r)+r*z^2), sd.prior=0.15*sdY (quant, sdY=1)/0.2 (cc), logsum/logdiff enumeration, p1=p2=1e-4 p12=1e-5. Independent Python recomputation of ENPP2 PP matched R to 3.33e-16. RESULT: PP.H4=0.018-0.103, PP.H1=0.401-0.723, BUT sum_lABF_trait2=8.03-9.58 ~= log(n)=8.28-8.68 (global-null expectation) => NO detectable ARDS-side signal; prior-sensitivity grid PP.H4 spans 1e-4-0.99 => posterior is PRIOR-DRIVEN. COLOC IS INDETERMINATE, NOT NEGATIVE. NEVER write 'no colocalisation'. Bottleneck remains 716 ARDS cases, consistent with mRnd min detectable OR 2.11-4.34. LD-pruning of regional SNPs not possible (Iceland-specific variants absent from 1000G EUR panel) - does not affect the conclusion. Artifacts: layer1/decode_mr_estimates.tsv, decode_mr_primary_summary.tsv, decode_coloc_regions.tsv, decode_coloc.tsv, decode_coloc_sensitivity.tsv."
+  8_information_escalation: "COMPLETE 2026-11-06 (W0_PROBE_RESULTS section 13; W0_MANUSCRIPT_STATEMENTS Addendum 3). User requested a design/data change that can yield a positive finding; NOT estimator shopping. (a) PROOF that changing estimators cannot help: ARDS outcome-side mean Z2 0.809-1.446 (null=1), max|Z| 2.91-4.44 (null-expected max 4.21-4.30), sum_lABF-log(n) -0.33..+0.90 => 9/9 NO_OUTCOME_SIGNAL; Wakefield BF for the 8 MR effects 0.884-1.035 => 8/8 UNINFORMATIVE (not evidence of absence). (b) INFORMATION GAIN: mRnd min detectable OR (R2=0.01) 2.2326 (ARDS 716 cases) -> 1.2643 (ieu-b-4980 Sepsis 11643 cases) / 1.1925 (ieu-b-4976 Pneumonia 22567 cases); all N/ncase verified live from api.opengwas.io/api/gwasinfo (50066 datasets) 2026-11-06. (c) PRE-SPECIFIED 14-outcome x 8-gene panel (config/decode_mr_panel.py, proxies=0, self-harmonised): 249/266 coverage; 112 tests ALL reported; 13 nominal p<0.05 vs 5.5 expected (2.4x enrichment) BUT global BH(112) min q=0.1055 -> NO FDR significance; all 40 DISEASE-tier tests null. Independent R mr_ivw matched Python to 6 decimals. (d) REPLICATION source audit: 4 of 8 replication GWAS are BYTE-IDENTICAL re-uploads in OpenGWAS (ieu-b-30=ebi-a-GCST90002374, ieu-b-34=ebi-a-GCST90002351, ieu-b-32=ebi-a-GCST90002316, 100% identical beta/se) -> reclassified DUPLICATE_SOURCE_NOT_A_REPLICATION, withdrawn. 12 targets -> 5 distinct-source -> 2 nominal replications: ENPP2-platelet (disc p=0.00225, repl p=2.59e-07, Q_p=0.273) and ENPP2-GlycA (p=0.00435 / 0.00773). UKB sample OVERLAP => technical replication, NOT independent-sample; min BH(64) among distinct-source=0.208. (e) HYPOTHESIS-GENERATING POSITIVE: genetically predicted ENPP2/autotaxin inversely associated with platelet count and GlycA in two distinct-source GWAS; ATX->LPA->platelet/IL-8/endothelial permeability/pulmonary oedema (Front Med 2018 doi 10.3389/fmed.2018.00180). Online check: bilirubin GWAS dominant locus is UGT1A1 NOT HMOX1 (PMID 22085899) -> never claim HMOX1 is a classic bilirubin locus. (f) COLOC ON LARGE OUTCOMES (config/decode_coloc_panel.py, 8 pre-specified pairs, full +-1Mb regional SNPs, verbatim coloc.abf, 27-point prior grid, parallel API + incremental flush): outcome-side signal now PRESENT in 4/8 pairs (sum lABF-log n +5.36..+659.0) vs 0/9 for ARDS. THREE PRIOR-ROBUST DECIDABLE H3 (NOT shared causal variant): CXCL8-neutrophil PP.H3=0.9993 PP.H4=2.0e-5 (PP.H4<=0.019 over priors); ENPP2-platelet PP.H3=1.0000 PP.H4=1.1e-5 (<=0.011); CD163-monocyte PP.H3=0.9964 PP.H4=3.5e-5 (<=0.033). FIVE INDETERMINATE: ENPP2-CRP (default PP.H3=0.937 LOOKS decisive but PP.H4 rises to 0.981 over prior grid -> SELF-CORRECTION, do NOT write 'no colocalisation'), MMP9-neutrophil, HMOX1-ferritin, HMOX1-bilirubin (only 9.9% API coverage), PSME2-critical-care-sepsis. Independent R recomputation of ENPP2-platelet PP matched Python (max abs diff 4.49e-7). CRITICAL CROSS-CHECK: ENPP2-platelet is BOTH the strongest replicated MR hit (p=2.59e-07) AND prior-robust H3 => the MR signal is more likely distinct-but-linked cis variants / horizontal pleiotropy / neighbouring-gene effect, NOT a single variant acting through ENPP2. NEVER upgrade the ENPP2 MR hit to a molecular causal claim or 'coloc-supported'. MANDATORY CAVEAT: coloc.abf assumes ONE causal variant per region; these blood-trait regions have multiple independent signals which inflate H3 -> wording must be 'under a single-causal-variant model, colocalisation was not supported'; SuSiE/coloc.susie decomposition REQUIRED and NOT performed (coloc package uninstallable here). Regional SNPs not LD-pruned (Iceland-specific variants lack 1000G EUR panel). (g) HARD BOUNDARIES: these are sepsis/pneumonia/blood-endophenotype associations, NOT ARDS; pair prioritisation was informed by the exploratory panel => hypothesis-generating only; global FDR NOT crossed; NEVER write 'identified causal ARDS proteins', 'independent replication', or 'ARDS colocalisation confirmed'. Artifacts: layer1/decode_mr_panel_*.tsv, decode_null_informativeness.tsv, decode_outcome_signal_diagnostics.tsv, decode_mr_replication.tsv, decode_coloc_panel_*.tsv (31096 per-SNP rows + 8 pairs + 216 prior grids + 8 diagnostics). [SUPERSEDED-IN-PART 2026-11-06: the blanket 'THREE PRIOR-ROBUST DECIDABLE H3' and 'SuSiE NOT performed' statements are qualified/updated by 9_three_followups; CXCL8-neutrophil has a SuSiE-style shared-signal credible-set pair. Do NOT quote this string without Addendum 4.]"
+  9_three_followups: "COMPLETE 2026-11-06 (W0_PROBE_RESULTS section 14; W0_MANUSCRIPT_STATEMENTS Addendum 4). (1) SUSIE-STYLE MULTI-SIGNAL DECOMPOSITION: coloc/susieR uninstallable (CRAN unreachable, no Rtools) -> reproduced from OFFICIAL chr1swallace/coloc v5.2.3 R/susie.R + R/claudia.R + susieR gaussian_ser_lbf; NOT an official coloc.susie run; 5 explicit deviations (fixed tau2=W_prior/median(varbeta) instead of EM, NULL_WEIGHT=0.5, no trim_by_posterior, no null-column rescaling, external 1000G EUR LD). Inputs layer1/susie_*.npz p=487/864/1588/2030 built by config/decode_susie_prep.py (ld/reflookup + blockwise ld/matrix 300x300, <=600 SNP per call; 1200 times out). RESULTS: CXCL8-neutrophil nCS=2/9 PP.H4_susie_max=0.963915 (coloc.abf PP.H4=2.0e-5, PP.H3=0.9993) -> H4_SUPPORTED_by_SuSiE, and pQTL CS1 + outcome CS5 SHARE rs72652916 (independently verified); ENPP2-platelet nCS=10/2 PP.H3=0.999252 PP.H4_max=1.64e-4 -> H3_SUPPORTED_but_multi_signal_caveat; ENPP2-CRP and CD163-monocyte INDETERMINATE_no_credible_set (CD163 1000G EUR LD-panel coverage 13.2%/21.6%). Prior sensitivity CXCL8 tau2 x0.25/x4 -> 0.96635/0.957598. INDEPENDENT VERIFICATION: layer1/decode_susie_lbf.tsv (38 CS pairs, exact %.17g lbf vectors) re-analysed by config/decode_susie_verify.R using VERBATIM official combine.abf/logsum/logdiff (config/coloc_official_combine.R; source claudia.R sha256 cf6af362...): max |official - python| = 4.94e-13 PASS; an initial 4.94e-7 mismatch was traced to %.6g DISK ROUNDING and fixed by %.12g, NOT by relaxing the threshold. => Addendum 3 'three prior-robust H3 pairs all distinct' is SUPERSEDED-IN-PART; H3 is single-causal-model-dependent. (2) NON-UKB REPLICATION: online-verified tiers - Vuckovic 2020 = 408112 UKB + 154973 BCX (NOT pure non-UKB); Astle 2016 Cell = UKB + INTERVAL (UKB-containing); Gieger 2011 Nature N=66867 13-country pre-UKB = TRUE INDEPENDENT_NON_UKB; BBJ/Sakaue/Chen EAS = cross-ancestry. Pre-specified 20 GWAS x 13 discovery nominal targets = 34 tests, ALL reported, global BH; empirical source-duplication audit 0/20 duplicate uploads. 7 nominal p<0.05 but ALL are UKB_CONTAINING_DISTINCT (4) / UNVERIFIED_NON_UKB_CLAIM (1) / CROSS_ANCESTRY_EAS (2); min global BH=0.000209 (ENPP2 PLT_Astle2016 p=6.5241e-06). TRUE independent tier: ENPP2 PLT_Gieger2011 n_iv=3 p=0.949776 NOT_replicated; HMOX1/TLR2 FER_Benyamin2014 n_iv=0 NO_INSTRUMENT_COVERAGE. => ENPP2 NOT independently replicated; NEVER write 'independently replicated'. CODE FIX: decode_mr_nonukb.py had a NO-OP direction check (same_dir = b*(1 if disc_p else 1)); now reads discovery_beta from decode_mr_panel_estimates.tsv, requires p<0.05 AND concordant sign, and adds discovery_beta/direction_consistent columns; all 7 nominal are TRUE so NO verdict changed. (3) LARGER ARDS GWAS: online-verified 2026-11-06, ERRATUM 2026-11-07 - a LARGER GWAS does exist (Du 2021 GCST012418, 1637 cases / 1970 controls, PMID 34032881) but its full genome-wide summary statistics are NOT public (Catalog has 3 top SNPs only; available on request), so it is NOT directly usable; the largest DIRECTLY USABLE outcome remains GCST90700332 (716 cases / 4399 at-risk controls). FinnGen R12 J10_ARDS 431 cases / 493301 controls has FEWER cases and WORSE mRnd min OR 1.9896 vs 1.8947. Suarez-Pajes 2026 medRxiv is biomarker-pQTL / WES, NOT a larger case-control GWAS. mRnd trigger thresholds (K=0.1400 fixed, 80% power, R2 from decode_mr_power_mrnd_clumped.tsv; independent reproduction max abs diff 3.11e-15): OR<=1.5/1.3/1.2 -> 2185/5852/12885 cases (BEST_ENPP2 R2=0.018628) or 7918/21206/46694 (MEDIAN R2=0.005140). CODE AUDIT FIX: the original decode_ards_reanalysis_readiness.tsv mislabelled 3 MEDIAN rows as best_instrument, reversed the detail wording, and FALSELY claimed all scripts read the outcome path from central_config.yaml (decode_harmonise.py / decode_coloc_region.py hardcoded GCST90700332.h.tsv.gz). Now config/outcome_registry.py is the single source of truth; central_config.yaml has data_ids/active_ards_outcome cross-checked against ards_gwas_primary (drift aborts); both consumers call get_outcome(ROOT)['path']; decode_ards_power_forecast.py reads ncase/ncontrol/K dynamically (no hardcoded 716/4399/0.14); readiness labels carry instrument_basis; chain is 7 steps; config/new_ards_outcome.yaml status=READY activates the switch with HARD failure on a missing file (NEVER a silent fallback). VERIFIED: outcome_registry_selftest.py 5/5 PASS; old/new OUTCOME string EXACT_EQUAL; upstream reruns byte-identical (decode_cis_instruments_harmonised.tsv c5801689..., decode_coloc_regions.tsv d447a19f...). HARD BOUNDARIES: endophenotype findings are NOT ARDS findings; ARDS conclusions unchanged; never claim an official coloc.susie run, colocalisation confirmed, independent replication, or that a larger ARDS GWAS is publicly usable. [UPDATED 2026-11-07: the blanket 'never claim an official coloc.susie run' and 'CRAN unreachable, no Rtools' statements are superseded for CXCL8 ONLY by 10_official_coloc_susie_env; all other regions remain re-implementation-only. Do NOT quote this string without A4.6.] [SECOND UPDATE 2026-11-07: 11_official_coloc_susie_all_regions extends official verification to all four high-signal regions; the 're-implementation-only' qualifier is now historical for all four. Do NOT quote this string without A4.7.]"
+  10_official_coloc_susie_env: "COMPLETE 2026-11-07 (W0_PROBE_RESULTS section 14.1.1; W0_MANUSCRIPT_STATEMENTS A4.6). User asked how to obtain a real susieR/coloc environment. RE-PROBE OVERTURNED TWO 11-06 SNAPSHOTS: CRAN Windows 4.4 PACKAGES index reachable (main / TUNA / USTC HTTP 200; cloud 502); Rtools44 present at D:/rtools44 with gcc/g++/gfortran. Windows BINARY zips need NO compiler. Installed coloc 5.2.3 + susieR 0.14.2 + mixsqp 0.3-54 + reshape 0.8.10 + viridis 0.6.5 from CRAN bin/windows/contrib/4.4 into the ISOLATED library C:/Users/Administrator/w0_rlib/lib (5/5 SHA256 verified; 7/7 functional checks; coloc.abf smoke sum(PP.H0..H4)=1). WINDOWS PATH TRAP: C:/Users/Administrator/pa is a junction; R .libPaths() normalizes it back to the Chinese real path and breaks ALL package lookup (digest installed yet requireNamespace FALSE) -> the R library MUST live in a real ASCII directory, NEVER inside the junction. Scripts: config/fetch_coloc_susie_bins.py, install_coloc_susie.R, export_official_susie_input.py, verify_official_coloc_susie.R. RESULTS: (A) official coloc:::combine.abf vs python on 38 CS pairs max |diff| 4.94e-13 PASS; (B) official coloc.susie on CXCL8 x Neutrophil_count with the same 864-SNP 1000G EUR LD gave 2/9 credible sets (identical to the re-implementation), 18/18 CS pairs aligned with identical top hits, max PP.H4 0.968145 vs 0.963915 (diff 0.00423), and the best CS pair shares rs72652916 in the official run too; both runsusie fits converged. => CXCL8 H4 IS CONFIRMED BY THE OFFICIAL PACKAGE; the five disclosed deviations are QUANTIFIED at 0.0042 for this region. HARD BOUNDARY (SNAPSHOT at the 1-region stage): official verification covered CXCL8 ONLY; ENPP2-platelet / ENPP2-CRP / CD163-monocyte were SuSiE-style only. [UPDATED 2026-11-07 by 11_official_coloc_susie_all_regions: all four high-signal regions now have official runs; no conclusion reversed.] STILL IN FORCE: do not extrapolate 0.0042 to other regions; 1000G EUR LD is still external not in-sample; this is an immune-endophenotype finding, NOT an ARDS finding. Artifacts: layer1/coloc_susie_env.tsv, official_susie_CXCL8_data.tsv, official_susie_CXCL8_LD.bin, coloc_susie_official_verify.tsv, coloc_susie_official_cxcl8.tsv, coloc_susie_official_pairdiff.tsv, coloc_susie_official_cs.tsv, coloc_susie_official_vs_style.tsv."
+  11_official_coloc_susie_all_regions: "COMPLETE 2026-11-07 (W0_PROBE_RESULTS section 14.1.2; W0_MANUSCRIPT_STATEMENTS A4.7). User asked to export LD and run official verification for the remaining 3 regions ('script already parameterised, just change --npz'). CODE AUDIT CORRECTED THE PREMISE: export_official_susie_input.py IS parameterised, but verify_official_coloc_susie.R HARD-CODES CXCL8 (prefix, 4 output filenames, gene=='CXCL8' filter, '2 / 9' reference) -> wrote genuinely parameterised config/verify_official_coloc_susie_all.R with CXCL8 as a POSITIVE CONTROL; the old single-region script and its artifacts are left untouched. Exported 3 new data.tsv + LD.bin (ENPP2_CRP p=1588 20MB; ENPP2_Platelet_count p=2030 33MB; CD163_Monocyte_count p=487 1.9MB). config/check_official_susie_ld.py -> layer1/official_susie_ld_diagnostics.tsv: all 4 LD matrices symmetric, diag=1, NEAR-PSD (minEig -9.296e-06/-1.245e-05/-3.641e-05/-4.034e-05; 37/56/114/168 tiny negative eigenvalues, none < -1e-4) because of 300-SNP blockwise ld/matrix assembly; susie_rss uses R directly (no Cholesky) so this is tolerable but DISCLOSED. 8/8 runsusie fits converged. RESULTS (layer1/coloc_susie_official_all_regions.tsv): CXCL8 2/9 CS max PP.H4=0.9681449918 (vs style 0.963915), reproduces the A4.6 single-region run to 5.55e-16, 18/18 pairs aligned, best pair shares rs72652916 -> H4_CONFIRMED_by_official; ENPP2-platelet 10/2 CS max PP.H4=2.511e-4 vs style 1.635e-4, max PP.H3=0.999824, 20/20 pairs aligned, max |dH4|=8.76e-5, best pair has NO shared SNP -> H3_CONFIRMED_by_official_no_H4; ENPP2-CRP official 9/0 CS (style 10/0) -> INDETERMINATE_no_credible_set_official (outcome side has no CS); CD163-monocyte official 0/2 CS (style 0/2) -> INDETERMINATE_no_credible_set_official (pQTL side has no CS). NO conclusion reversal; 10/10 gate assertions PASS (coloc 5.2.3 / susieR 0.14.2 / 4 regions / CXCL8 control <1e-9 / CXCL8 hit labels all match / max pair |dH4|=0.00423<0.01 / no H4 reversal / 4 rows / no run errors). TWO REAL FINDINGS: (1) coloc's 'minimum p value is: 0.00020747' warning was traced by independent Python erfc recomputation to the CD163 pQTL side (max|z|=3.710 over 487 EUR-panel SNPs; outcome side max|z|=6.000 p=1.98e-9) -> the indeterminate result is caused by the 13.2% 1000G EUR coverage of Icelandic cis variants, NOT evidence of absence; never write 'no colocalisation'. (2) The two implementations NUMBER CREDIBLE SETS DIFFERENTLY: a fixed official_cs_index=style_effect_index+1 mapping gave 10/20 mismatched hit1 labels and 5 DISJOINT CS for ENPP2-platelet; config/verify_official_cs_overlap.py one-to-one max-Jaccard matching over retained_signal=TRUE sets gives 35 CS rows = 31 SAME_SIGNAL / 3 PARTIAL_OVERLAP / 1 UNMATCHED_STYLE_CS (ENPP2-CRP's 10th pQTL CS), with ENPP2-platelet 12/12 matched (8 with Jaccard=1.0) but only 7/12 agreeing with the naive index map => CS INDEX ROTATION + different within-set lead labelling, NOT different signals. The R artifact column was renamed hit_labels_match_by_index so it cannot be mistaken for a signal-equivalence assertion. HARD BOUNDARIES: official verification now covers 4/4 high-signal ENDOPHENOTYPE regions, still NOT ARDS; external near-PSD 1000G EUR LD, not in-sample; CXCL8's 0.00423 is NOT a general error bound; the two INDETERMINATE regions must not be phrased as negative; ENPP2 MR hits must not be upgraded to molecular causal claims. Artifacts: layer1/official_susie_*_data.tsv + *_LD.bin (4 pairs), official_susie_ld_diagnostics.tsv, coloc_susie_official_all_{regions,pairs,cs,gate}.tsv, coloc_susie_official_cs_overlap.tsv; scripts config/{check_official_susie_ld.py,verify_official_coloc_susie_all.R,verify_official_cs_overlap.py}."
+
+compliance:
+  mimic_zero_retention: true
+  mimic_ext_suffix: "Ext"
+  no_individual_level_pub: true
+  no_cloud_llm_on_mimic: true
+  opengwas_jwt_never_committed: true
+  layer3_generated_sql_never_committed: true   # contains the researcher's GCP billing project id

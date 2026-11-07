@@ -1,0 +1,4 @@
+# Byte-for-byte reproducibility: MANIFEST stores SHA-256 of the exact working-tree
+# bytes. Any CRLF/LF conversion on checkout would invalidate every hash in
+# gates/gate_e_repro.R. Disable all text normalisation for this repository.
+* -text

@@ -1,0 +1,4 @@
+platform	status	source_file	n_probes_with_symbol
+GPL1261	OK	GPL1261.annot.gz	39860
+GPL6246	OK	GPL6246.annot.gz	25023
+GPL16570	UNAVAILABLE		0

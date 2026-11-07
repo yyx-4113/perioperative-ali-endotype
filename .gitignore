@@ -1,0 +1,66 @@
+# NEVER commit credentials or restricted data
+*JWT*
+*.jwt
+*token*
+.Renviron
+.env
+*.env
+google-application-credentials*.json
+
+# Python / R build caches
+__pycache__/
+*.pyc
+.Rhistory
+.Rproj.userdata/
+
+# Rendered MIMIC BigQuery SQL contains the researcher's GCP project id.
+# It is a local, post-DUA derivative, NOT a release artifact.
+layer3/generated/
+
+# W0 local probe outputs (date-stamped, regenerated locally).
+# EXCEPTION: the 2026-11-06 host-verification artifacts ARE release evidence
+# (Gate A / layer1 read them) and MUST be tracked + listed in MANIFEST.
+# Only FUTURE / locally regenerated files are ignored.
+config/opengwas_all_datasets_*.tsv
+!config/opengwas_all_datasets_20261106.tsv
+config/opengwas_ids_*.tsv
+!config/opengwas_ids_prot_a.tsv
+!config/opengwas_ids_eqtl_a_ENSG.tsv
+!config/opengwas_ids_finn_b_J10_ARDS.tsv
+!config/opengwas_ids_ieu_b_4982.tsv
+config/gwas_metadata_*.csv
+!config/gwas_metadata_20261106.csv
+config/pqtl_instrument_counts.tsv
+config/pqtl_probe_report.tsv
+config/pqtl_probe_status.txt
+layer1/iv_count_probe.tsv
+layer1/mr_power.tsv
+layer3/dryrun_report.tsv
+layer3/cohort_summary.tsv
+
+# Raw / credentialed data never enter this repository
+data/
+*.csv.gz
+*.tsv.gz
+*.vcf.gz
+
+# Transient working files from earlier W0 sessions (may contain download
+# links / SPA payloads). NEVER commit.
+.tmp_*
+
+# Layer 2 execution log is regenerated on every run (not a release artifact).
+# The reproducible scripts + TSV outputs ARE tracked and MANIFEST-listed.
+layer2/run_log.txt
+
+# Gate reports are regenerated on every gate run; they are deliberately NOT
+# listed in MANIFEST (scripts/make_manifest.sh) and not committed either.
+# NOTE: gates/gate_b_semantic_audit.tsv is NOT a gate report -- it is a
+# deterministic product of config/materialize_gate_artifacts.py and IS tracked.
+gates/gate_a_report.tsv
+gates/gate_b_report.tsv
+gates/gate_c_report.tsv
+gates/gate_e_report.tsv
+
+# Incomplete GEO downloads / intermediate probe maps (under data/, already
+# ignored) and transient extraction directories.
+layer2/GSE297377_extracted/

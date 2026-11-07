@@ -1,0 +1,195 @@
+# 围术期急性肺损伤比较框架：CPB-ARDS vs OLV 肺损伤两种 Endotype
+
+> 项目路线图 v0.1 · 起草 2026-11-05 · **2026-11-06 复核后修订**（数据矩阵、Gate、设计图与风险表已按 `REVIEW_PROTOCOL_v1.0_2026-11-06.md` 更新；正式方案见 `PROTOCOL.md` v1.1） · 单作者 Yongxin Yang
+> 定位：公共数据库整合分析（因果遗传 + 转录组 + 蛋白组），非前瞻性临床采集
+> 说明：本文所有"公开/可复现"结论均经 2026-11-05 联网核实；标注【待核】项须在动工前用 geo-eutils / 各宿主接口复核，禁止凭记忆。
+
+---
+
+## 0. 创新性定位声明（Innovation Positioning Statement）
+
+**空白在哪（先验文献已核实 2026-11-05）：**
+- ARDS 的 MR 在 2024–2025 已扎堆：菌群→ARDS、197 个 IL/受体→ARDS、吸烟→ARDS、Treg→ARDS、NETs→ARDS、肥胖→ARDS、MR-pheWAS+转录组+小鼠+列线图（PMC11167213）。
+- GEO hub-gene 生信筛查 ALI/ARDS 已极度饱和（铁死亡、PANoptosis、Ⅱ型肺泡上皮、LPS、脓毒症→ARDS、VILI…）。
+- ARDS endotype 已有（Samanta Cambridge 2021；Calfee 高炎/低炎；2025 JCI 多组学炎症表型）。
+- **直接概念竞品已出现且持续活跃**：中国临床试验注册中心 **ChiCTR 315873**（赣南医科大学第一附属医院麻醉手术中心，围术期 ALI + MR + 单细胞转录组 + 氧化应激/免疫，已获伦理批准；**2026-11-06 官网核验真实存在**：`https://www.chictr.org.cn/showprojEN.html?proj=315873`）。另有更新注册 **ChiCTR2600133336**（2026-09-24 公示，前瞻性，目标入组 30 例肺叶切除患者，MR+单细胞+预警模型）与 **ChiCTR2500115627**（赣南医大）。→ 竞品在推前瞻性临床，本项目须以"对比 CPB 与 OLV 两术式 + 公共数据 + 因果遗传 + endotype 发现"硬差异化（见 Gate D）。
+
+**本项目的差异化贡献（为什么不是"又一篇"）：**
+1. **围术期特异锚定**：不以 generic ARDS 为模糊对象，而以两种定义清晰的围术期暴露（CPB、OLV）为锚。
+2. **首次对比两种 perioperative ALI endotype**：CPB-ARDS（全身炎症 + 缺血再灌注 + 输血/内皮驱动）vs OLV 肺损伤（机械牵张 + 局部 I/R + 中性粒/NET 驱动）——直接呼应"ARDS 高度异质、不是一种病"的文献缺口。
+3. **分层证据拼图（非闭环互证）**：共享因果背景层（对两术式无鉴别力）+ 转录组对比层（假设生成，显式披露六维混杂）+ 临床层（待授权）。三层各司其职，**不声称互为验证**，避免过度声称（2026-11-06 复核后修订）。
+4. **可复现性（分层）**：因果遗传与转录组层基于公共 GWAS / GEO，可由第三方重算；临床层为**受控库**（MIMIC-IV，需各自 credentialed，DUA 未签）。实名仓库 URL + 版本 tag + MANIFEST 校验和**在仓库真实创建后**写入（当前 `status: planned`）。
+
+**与最近先验的边界（避免切片/重复）：**
+- vs PMC11167213（generic MR-pheWAS + 转录组 + 小鼠）：本项目为**围术期亚型特异且对比式**，非全体表型扫描。
+- vs ChiCTR 315873（围术期 ALI MR + scRNA 前瞻临床）：本项目**对比 CPB 与 OLV 两个术式**且**用公共数据**而非前瞻性单细胞采集，方法学与数据来源均不同。
+- vs 姚尚龙组 CAPS（Int J Surg 2023，CPB-ARDS 蛋白预测模型 TXNDC5/CTSL/NPC2）：CAPS 是单中心预测模型（内部 + 初步外部验证）。本项目**不重复其预测模型、不声称外部验证**（原始蛋白矩阵无公开沉积、MIMIC 无这三个蛋白测量），仅以文献 anchor 与**风险因子方向性一致性检验**作差异化，补因果背景与候选 endotype 刻画。
+
+---
+
+## 1. 数据可得性矩阵（verified 2026-11-05）
+
+### 1.1 因果遗传层（MR / pQTL / eQTL）—— **2026-11-06 复核 + 有效 JWT 宿主实测后修订**（F2/F3/M1/M2/G6/G7）
+| 数据 | ID / 来源 | 类型 | 可得性 | 备注 |
+|---|---|---|---|---|
+| ARDS GWAS（主结局） | `GCST90700332`（GWAS Catalog, Guillen-Guio, *EBioMedicine* 2025, **PMID 41033104**） | 汇总统计 | ✅ 官方 study 页 + **FTP full stats（CC0）** | discovery **716 病例 / 4,399 高危对照**（395 欧洲 + 321 多祖先病例），replication 430/1,398；对照为**未发生 ARDS 的危重高危患者**非一般人群；多祖先须分层；含 UKB 参与者须量化样本重叠（UKB-PPP 与 `ieu-b-4982` 皆为 UKBB 来源）；本地文件须显式列映射。**旧稿"~395"是把欧洲亚组病例当总数，已作废** |
+| ARDS GWAS（敏感性） | OpenGWAS `finn-b-J10_ARDS`（**FinnGen 早期 release，year 2021**） | 汇总统计 | ✅ **2026-11-06 宿主实测**：全量枚举（50,066）+ `POST /gwasinfo` 200 返回该 ID | trait "Adult respiratory distress syndrome"、**165 病例 / 216,363 对照 / 16,380,461 SNP**、欧洲、HG19/GRCh37。⚠️ **版本错配已查明**：旧稿 **431 病例 / 493,301 对照属 FinnGen R12** 官方 endpoint；OpenGWAS 全库**无 R12 ARDS 数据集**。要用 R12 须从 FinnGen 官方另行下载（**未做**）。严禁把 431 与 `finn-b-J10_ARDS` 并列 |
+| 蛋白 QTL | Sun 2018 `prot-a-*`（**ID 前缀**）；现代源见 `config/pqtl_source_registry.tsv` | 汇总统计 | ✅ **3,282 个具体 ID 已全量枚举并核实存在性**（`config/opengwas_ids_prot_a.tsv`，抽检 `prot-a-1` 返回 200）；OpenGWAS v4 JWT 有效至 **2026-11-20** | 实证 **2,995 蛋白 / 1,927 pQTL / N=3,301（平均 <1 工具/蛋白）** → **"工具变量多、效力高、主阳性主干"已被推翻**；主分析改单 cis Wald ratio + 共定位。⚠️ **枚举只证实 ID 存在，每蛋白工具数仍待 W0 实测**。现代候选 **deCODE**（4,907 aptamers / 18,084 关联，冰岛队列、许可未明示）与 **UKB-PPP**（2,923 蛋白 / 14,287 primary 关联，CC BY、与含 UKBB 的结局 GWAS 样本重叠）的**宿主/许可/规模已于 2026-11-06 联网核实**；`Pietzner 2021` 已剔除（复用 Sun 2018），`GCST90085490` 为二手文献误引。SOP 见 `W0_OPS_MANUAL_2026-11-06.md` |
+| 表达 QTL | Vosa 2018 `eqtl-a-ENSG*`（**ID 前缀**） | 汇总统计 | ✅ **19,935 个基因级 ID 已枚举**（`config/opengwas_ids_eqtl_a_ENSG.tsv`，抽检返回 200） | coloc 仅对预设 H1 锚点基因座，不做全血 cis/trans 全集 |
+| 暴露：肥胖/吸烟/脓毒症 | `ieu-b-4982` + FinnGen | 汇总统计 | ✅ `ieu-b-4982` **trait 已确认 = "Sepsis (critical care)"**（Hamilton F 2021 UK Biobank；1,380 病例 / 429,985 对照 / 12,243,372 SNP） | HES 二级编码、regenie v2.2.4；⚠️ UKBB 来源 → 与含 UKBB 的结局 GWAS **样本重叠须量化** |
+| 暴露：炎症蛋白 | "Olink pQTL（IEU 新版）" | 汇总统计 | ❌ **无具体 ID、50,066 全库亦无记录** | 不得写成可用数据 |
+
+> 逐 ID 台账 `config/gwas_id_registry.tsv`；核实脚本 `config/opengwas_verify.py`（`OPENGWAS_JWT` 环境变量，token 绝不入仓库）。**2026-11-06 有效 JWT 实测结论**：`/gwasinfo` 的 JSON body 与 query multi **两形状均可用**（默认 ieugwasr），裸数组 body 500；无参数 POST 返回 **50,066 条 keyed-dict 全量目录**；**未知 ID 返回 200 + `[]`，2xx 不等于存在**。产物：`config/opengwas_api_contract.json`（`VERIFIED`）、`config/opengwas_all_datasets_20261106.tsv`、`config/opengwas_catalog_subset_20261106.csv`、`config/gwas_metadata_20261106.csv`（5/5 逐 ID 返回）。**旧 EBI GWAS Catalog REST 已下线**；旧稿"全部公开 ✅、无需授权"及"431 病例 = `finn-b-J10_ARDS`"的表述已作废。
+
+### 1.2 CPB 特异组学（公开，无需 MIMIC）✅
+| 数据 | 来源 | 类型 | 可得性 | 备注 |
+|---|---|---|---|---|
+| CPB 肺活检多组学（37 例 CABG，术前/CPB 后肺活检+血） | Bristol/Imperial/Durham-Heesom，Int J Cardiol 2020（PMID 32223963） | 转录组+蛋白组+脂质组 | **公开沉积【未找到 ✗】** | **2026-11-06 核实：GEO / SRA / ArrayExpress / ProteomeXchange 均无 accession；仅论文 + QMRO 补充材料（处理结果 PDF）。不可下载原始数据 → 仅作文献 anchor**，Layer 2 不依赖此源，以小儿 CPB 三个 GEO 为主干（见下）。可引用的结论：塌陷肺 vs LFV 的 30/80/26 基因集、IL6/IL8/HIF1A/IER3/FOS、缺血为主驱动 |
+| 小儿 CPB-ALI 多组学（人类，已核实 GEO 公开 ✅ 2026-11-06） | 多团队 GEO 沉积（原始：UCSD Tu/Benner；Seattle Children's Li；Boston Children's Yuki） | 多组学 | **公开 ✅** | Layer 2 的 CPB 人类主干，见下三行 |
+| ├ GSE143780 | 新生儿 CPB 循环白细胞 bulk RNA-seq | RNA-seq | ✅ 35 样本（5 患者×7 时点） | JCI Insight 2021 (PMID 33232305)；IL8/TNFα/necroptosis 轴 |
+| ├ GSE262146 | 新生儿 CPB PBMC snRNA + snATAC（10X Multiome） | 单细胞+ATAC | ✅ 48 样本（4 时点：pre/end/8h/24h） | Cell Rep 2026 (PMID 41579376)；经典单核细胞激活（SPTAN1/RAF1/STIM1/ORAI1） |
+| └ GSE297377 | 小儿心脏手术中性粒 bulk RNA-seq | RNA-seq | ✅ 10 样本 | Boston Children's Yuki；中性粒特异视角，样本量小 |
+| ※ 整合签名参考 | Liu et al., ResearchSquare `rs-8751380`（preprint, 2026） | 多组学整合 | 公开（复用上述 GEO） | 三基因签名 **CD163/IL10/PPARG**（跨数据集整合+临床 qPCR 验证）；本项目作 CPB 人类 anchor 候选，**须独立复算**，不可直接引用其数值 |
+
+### 1.3 OLV / VILI 组学（公开，多为小鼠）⚠️ — 七数据集已于 2026-11-06 全量核实 ✅
+**Cureus 2026 七数据集全貌已锁定**（Liu W, Liu Y, Zeng Z, *Cureus* 18(7):e112627, DOI 10.7759/cureus.112627, 2026-07-13；方法正文 + 表 1 明确列出 7 个 GEO accession：GSE9314, GSE9368, GSE11434, GSE11662, **GSE18341, GSE85269**, GSE86229）。Gate A（VILI/小鼠臂）前置条件**已满足**。其中 GSE18341、GSE85269 为本轮新增核实（旧 ROADMAP 未记录）。
+
+| # | GEO | 平台 | GEO 总样本 | Cureus 入组 (对照/VILI) | VILI 模型 | 来源 / PMID | 关键注意 |
+|---|---|---|---|---|---|---|---|
+| 1 | **GSE9314** | GPL1261 (Mouse430_2) | 14 | 4 / 4 | VT 30 mL/kg, 4 h；含 rhPBEF 臂（未入组） | Hong 2008, PMID 18658108 | 与 #2 同属 PBEF 研究，注意相关性与重复加权 |
+| 2 | **GSE9368** | GPL1261 | 12 | 3 / 3 | 同上（age 8–12 wk 队列） | 同上 | 与 #1 同源 |
+| 3 | **GSE11434** | GPL1261 | 10 | 5 / 5 | driving pressure 20 cmH₂O, 3 h | Wray/Frank 2009, PMID 19447895 | 全量可用 |
+| 4 | **GSE11662** | GPL1261 | 12 | 3 / 3 | VT 30 mL/kg, 4 h；含 GADD45a-KO 臂（未入组） | Meyer 2009, PMID 19124556 | — |
+| 5 | **GSE18341** | GPL1261 | 30 | 4 / 4 | VT 15 mL/kg, 2 h；**含 LPS（LPS+MV 协同研究）** | Smith/Gharib 2010, PMID 19901347 | 非纯机械 VILI；取 MV-alone vs 自发呼吸更干净 |
+| 6 | **GSE85269** | GPL16570 (MoGene-2_0-st) | 12 | 3 / 3 | PIP 15 cmH₂O, ZEEP, 100/min, 2.5 h；含 Zmpste24-KO 臂（未入组） | López-Alonso/Albaiceta 2018, PMID 30158154 | Cureus 表1 误标 GPL16750，以 GEO 的 GPL16570 为准 |
+| 7 | **GSE86229** | GPL6246 (MoGene-1_0-st) | 35 | 5 / 10 | VT 35 mL/kg, 3 h；低牵张 + 高碳酸血臂（未入组） | Otulakowski/Kavanagh 2017, PMID 28159772 | 高牵张 VILI 主干之一 |
+
+**方法学纪律（动工前必读）：**
+- **GEO 总样本 ≠ 入组 N**：每个 GEO 系列都含修饰臂（rhPBEF / GADD45a-KO / 高碳酸血 / Zmpste24-KO / LPS），Cureus 仅抽对照 vs VILI 两臂。本项目须**自行明确定义入排标准**（control = 自发呼吸/未通气/低牵张；VILI = 损伤性高牵张通气），不可直接抄 Cureus 的对照/VILI 划分而不审视修饰臂。
+- **平台异质性**：#1–5 在 GPL1261（3′-biased 旧阵列），#6 在 GPL16570、#7 在 GPL6246（gene-level ST）。跨平台须统一注释到 gene symbol + 跨平台校正（ComBat / removeBatchEffect / z-score），禁止直接合并探针。
+- **GSE9314 与 GSE9368 同源**（同一 PBEF 研究的两个年龄队列）→ meta 分析须防相关性与双重加权（建议合并为一个研究或留一法敏感）。
+- **GSE18341 含 LPS** → 若需"纯机械牵张"VILI 签名，应取 MV-alone vs 自发呼吸，剔除 LPS 臂；或明确作为"LPS+MV 协同"亚型单独分析。
+- hub 基因锚（Ccr1/Mmp9/Il36g，单核/巨噬相关；Cureus ROC AUC Ccr1 0.987 / Il36g 0.891 / Mmp9 0.883）须**独立复算**，不可直接引用 Cureus 数值；本项目以 OLV/机械牵张 endotype 候选对待。
+- 旧 ROADMAP 的 VILI hub（Tlr2, Hmox1, Serpine1, Mmp9, Il6, Il1b, Ptgs2, Fos, Atf3，源自 Zhao Li Biosci Rep 2021）与 Cureus 七数据集存在样本重叠，整合时去重。
+
+### 1.3b 人类 OLV / 胸科公开转录组检索（**2026-11-06，Go/No-Go = No-Go**）
+
+> 检索式与逐条核验见 `PROTOCOL.md` §3.3b；此处只记结论。
+
+- NCBI E-utilities `esearch`：`db=gds` 中 `"one lung ventilation"` = **0**、`"one-lung ventilation" AND Homo sapiens` = **0**、`"atelectasis" AND Homo sapiens` = **0**；`db=sra` 中 OLV 两种写法 = **0**。
+- 宽泛词命中但**不等于 OLV 暴露配对设计**：`lung resection AND Homo sapiens` = 347（抽查 `GSE300685` 为 NSCLC 肿瘤 scRNA）、`cardiopulmonary bypass AND lung AND Homo sapiens` = 222、`mechanical ventilation AND lung AND Homo sapiens` = 177；`lung resection AND (ischemia|reperfusion|ventilation) AND Homo sapiens` = **1**（`GSE75100`，机械牵张 AEII 细胞 miRNA 芯片，混合物种 / 6 样本，非患者肺组织转录组）；`postoperative lung injury` = 3（小鼠 LPS-ALI、小鼠肝 I/R 远端肺损伤、GPL 平台记录）。
+- **唯一人类 OLV 配对研究**：Zhang R et al., *Sci Rep* 2025;15:4937（DOI 10.1038/s41598-025-89233-4, PMID 39929955, PMC11811219），49 例 / 98 份配对 BALF（OLV 前后），**16S rRNA 微生物组 + ELISA**，无宿主转录组；Data availability 仅 "All data generated or analysed during this study are included in this published article"，**无任何公共仓储 accession** → 仅文献 anchor（IL-1β / TNF-α 升高、与 *Ralstonia* 正相关），原始数据不可下载。
+
+| 数据 | 来源 | 类型 | 可得性 | 备注 |
+|---|---|---|---|---|
+| **人 OLV 蛋白组**（ENPP2/PSME2/ANXA1/PEBP1） | Manitoba 硕士论文 2026 | 蛋白组 | **非公开 ✗** | 仅学位论文，无公开 bulk；人类 OLV 证据薄弱 |
+| 人 OLV 配对 BALF（49 例 / 98 份） | Sci Rep 2025, PMID 39929955 | 16S 微生物组 + ELISA | **无公共沉积 ✗** | 仅论文内数据；无宿主转录组；文献 anchor |
+| 人 OLV / 胸科配对**转录组** | 全库检索 | RNA-seq / 芯片 | **未找到 ✗** | Go/No-Go = **No-Go**，F1 六维混杂无法用同物种同组织数据消除 |
+
+> **方案后果（已写入 PROTOCOL §1.2 / §5.4 / §5.5）**：H1 由"验证两种 endotype"降为"**提出并初步刻画两种候选 endotype（假设生成级）**"；两臂只做相对效应方向比较 + 四项匹配敏感性分析；不得使用"证实 / 验证 / 闭环互证"措辞。若日后出现新的人类数据集，须重跑检索并更新本节判定（记录日期与检索式）。
+
+### 1.4 围术期临床队列（比较框架的"王冠"层）⚠️ 授权门控
+| 数据 | 版本/来源 | 类型 | 可得性 | 备注 |
+|---|---|---|---|---|
+| **MIMIC-IV** | v3.1（2024-10, PhysioNet） | ICU 临床 | **CREDENTIALED ACCESS** | 需 CITI"Data or Specimens Only Research"培训 + credentialing + DUA；审批 1–2 周；免费 |
+| eICU-CRD | PhysioNet | ICU 临床 | CREDENTIALED ACCESS | 同上 |
+| CAPS 蛋白预测模型（CPB-ARDS） | Wang/Yao, Int J Surg 2023;109(9):2561-2573, PMID 37528797, DOI 10.1097/JS9.0000000000000434 | 蛋白 marker | **marker 列表公开 ✅；原始蛋白 ProteomeXchange 沉积【未找到】** | 单中心前瞻性嵌套队列（武汉协和 Union Hospital）；TXNDC5/CTSL/NPC2 + CPB time + 大量输血为预测因子；**无原始蛋白矩阵可用 → 本项目不做外部验证、不声称 AUC 复现**，仅作文献 anchor（三蛋白签名）与风险因子方向性一致性检验 |
+
+---
+
+## 2. 设计：分层证据拼图（**非闭环互证**；2026-11-06 复核后修订）
+
+```
+Layer 1  共享因果背景 / 靶点筛选（公开）
+        pQTL/eQTL → generic ARDS GWAS
+        └─ 两臂共用，对 H1【零鉴别力】，不进入 H1 验证链（F4）
+
+Layer 2  对比层（公开，假设生成级）
+        CPB 人类 3 GEO vs VILI/OLV 小鼠 7 GSE
+        ⚠ 六维混杂 → Jaccard + 10,000 次置换检验 + 四项匹配敏感性
+        不作"通路互不重叠 / 验证两种 endotype"的验证性结论（F1/M7）
+
+Layer 3  临床层（待授权，Go/No-Go G2）
+        心脏手术 vs 胸科肺切除亚群 → P/F 低氧血症表型
+        聚类稳定性 + CAPS 报告风险因子的方向性一致性检验（非外部验证）
+```
+
+**合成产物（claim 已降级）**：提出并初步刻画两种**候选** endotype（CPB 型 / OLV 型），生成可供后续同物种同组织研究检验的假设。
+
+---
+
+## 3. 证据级别闸门（Evidence-Level Gates）—— 继承既往审核纪律
+
+- **Gate A（数据可得性）**：受控状态词表（`verified-public` / `literature-anchor` / `credentialed-pending` / `credentialed-active` / `unverified`），allowed 集由 `config/central_config.yaml` 派生；每条分析可用数据须有宿主核实日期 + 证据来源；**MIMIC 独立硬门控**：仅 `credentialed-active`（DUA 已签 + 访问开通）解锁，审核中一律禁止进入分析。
+- **Gate B（因果推断质量）**：主分析为**单 cis 工具 Wald ratio**（Sun 2018 平均 <1 工具/蛋白，不因 IV<3 丢弃蛋白）；IVW / Cochran's Q / MR-Egger / MR-PRESSO / LOO **仅对 n_iv≥3 子集**执行并报告子集大小；共定位仅候选基因座、PP.H4 > 0.7 且记录先验；阈值由 config 派生。
+- **Gate C（分析完整性 / 中立性，2026-11-06 修订 F5）**：断言**分析已完整执行 + 产物齐全 + 所有结果（阳性、零、阴性）无论方向与显著性均写入 + 效应量/95% CI/power/多重校正齐备 + 数字可追溯**。**绝不把"必须含显著结果 / 阳性主干非空"作为通过条件**——原写法与预注册中立性冲突，会鼓励 p-hacking / HARKing。用户既有纪律"连续 all-negative 不得以 null 了结"属**设计层要求**（W0 主动设计并核实 adequate power 的独立分析），**不是预设结论**；两者不冲突。脚本 `gates/gate_c_analysis_completeness.R`。
+- **Gate D（去重/新颖性）**：动工前用 iThenticate + 文献复核，确认与 PMC11167213、ChiCTR 315873 / 2600133336 / 2500115627、CAPS、Cureus 2026 的差异化表述；每篇须含 **surgery-specific primary data**；已否决表述（外部验证 / AUC 复现 / Berlin ARDS / 三层闭环互证）不得出现。清单 `gates/gate_d_novelty_check.md`。
+- **Gate E（复现/审计）**：**独立重算 SHA-256 并与 MANIFEST 比对**（`gates/gate_e_repro.R`），检查 MANIFEST 是否被 git 跟踪；所有数字须可追溯至产物文件；MANIFEST 由 `scripts/make_manifest.sh` 统一生成（无星号格式，本地与 CI 共用）；仓库实名 URL + 版本 tag **仅在仓库真实创建后**写入；gate 期望值由 config/权威产物动态生成，禁止硬编码。
+
+---
+
+## 4. 关键风险与缓解
+
+| 风险 | 影响 | 缓解 |
+|---|---|---|
+| R1 MIMIC 未获授权 | 临床对比层缺失 | 按 `PROTOCOL.md` §5.5 的 G2 降级为公开 CPB/OLV 组学机制对比 + 文献 anchor 方向性检验；Layer 1/2 仍独立成立（但须先完成 W0 硬前置） |
+| R2 ARDS GWAS 效力有限 | MR 主分析可能弱/阴性 | **不预设阳性**：W0 用真实 716 病例 / 4,399 高危对照与**实测**工具数算可检测效应量下限；主分析单 cis Wald ratio + 共定位；无论方向报告效应量 / 95% CI / power（Gate C 为完整性门，非阳性门） |
+| R3 与姚尚龙组/CAPS 赛道近 | 被质疑重复 | 以"共享因果背景 + 候选 endotype 假设生成 + 方向性一致性检验"差异化；**不重复其预测模型、不声称外部验证** |
+| R4 VILI 多为小鼠 / 无人类 OLV 组学 | 人类 OLV 证据弱；两臂跨物种跨组织不可比，H1 原 claim 无效 | **2026-11-06 Go/No-Go = No-Go**：未找到可下载的人类 OLV 配对转录组 → H1 降级为假设生成级；只做相对效应方向比较 + 组织/物种/时点/平台四项匹配敏感性分析；预注册 Jaccard + 置换检验取代"通路互不重叠"；局限中显式披露六维混杂 |
+
+---
+
+## 5. 下一步（顺序执行）
+
+1. ✅ **MIMIC-IV credentialing 已推进至 S3 审核中**（2026-11-06 提交申请 + 绑 ORCID/机构邮箱，详见 `MIMIC-IV_CREDENTIALING.md` §13）；剩余 S4 签 DUA、S5 开通 BigQuery（预计 ~2026-11-20）。
+2. **geo-eutils 复核【待核】项（动工前 Gate A 强制）**：
+   - ✅ **已完成 2026-11-06**：小鼠 VILI 七数据集（GSE9314/9368/11434/11662/**GSE18341**/**GSE85269**/86229）真实 accession 与样本量已由 GEO 页面 + Cureus 全文（DOI 10.7759/cureus.112627）双重核实，见 §1.3；Gate A（VILI/小鼠臂）前置条件已满足。
+   - ✅ **已核实 2026-11-06**：Bristol/Durham-Heesom 低频通气多组学（PMID 32223963）**无 GEO/SRA/ArrayExpress/ProteomeXchange 任何公开沉积**（PubMed/Europe PMC 全文/QMRO/Bristol·Southampton 机构库/Elsevier 全文/ArrayExpress·ProteomeXchange 专项检索均无 accession；仅 QMRO 附补充材料 PDF）。→ 确认作**文献 anchor**，Layer 2 不依赖，以小儿 CPB 三个 GEO 为主干。**至此所有【待核】数据项已清零。**
+   - ✅ **已核实 2026-11-06（Go/No-Go = No-Go）**：人类 OLV / 胸科配对转录组全库检索（E-utils `gds`/`sra` + PMC 全文）未找到可下载数据；唯一人类 OLV 配对研究为 16S 微生物组 + ELISA 且无公共沉积。详见 §1.3b / `PROTOCOL.md` §3.3b。→ 触发 H1 降级与四项匹配敏感性分析。
+3. ✅ **已完成 2026-11-06**：CAPS 原始蛋白无公开沉积（仅 marker 列表）；ChiCTR 315873 官网核实真实存在，竞品 ChiCTR2600133336 / ChiCTR2500115627 已入差异化台账（§0、Gate D 清单）。
+4. ✅ **已完成 2026-11-06**：项目仓库骨架（README / CITATION.cff / LICENSE / 中文 SOP / author statement / central config / 分层脚本 / gates / MANIFEST）；**`git init` + 推送 `yyx-4113` 仍待执行**（CITATION 的 repository-code 已注释标 planned）。
+5. **W0 硬前置（Layer 1 动工前）**：✅ JWT 重签与逐 ID `/gwasinfo` 核实已于 **2026-11-06 完成**（50,066 目录、5/5 元数据、形状 `VERIFIED`、FinnGen release 错配查明）；⏳ **仍待** `config/pqtl_probe.py` 实测每蛋白工具数 + `layer1/02_power_probe.R` 用真实 716/4,399 与实测 IV 数算**可检测效应量下限**；据此决定 Layer 1 是主分析还是降为靶点筛选/描述性。**不得把"必须产阳性"写成通过条件**（见 §3 Gate C）。
+
+---
+
+## 6. 一句话判断
+
+两术式对比框架仍有差异化空间；但 **2026-11-06 彻底复核后，"对比 endotype"只能作为假设生成级 claim**——人类 OLV 数据 Go/No-Go = No-Go、Layer 2 两臂六维混杂、Layer 1 对两术式零鉴别力。能否升级为验证级，取决于日后能否获得同物种同组织的人类 OLV 数据与 MIMIC 授权。授权前 Layer 1/2 可独立推进（**W0 的 ID 核实 + power 探针为硬前置**），但不得预设阳性信号、不得声称三层闭环互证。
+
+---
+
+## 7. 进度快照（2026-11-07；append-only，上文 §5 为历史计划，以本节为准）
+
+### 7.1 本轮实际完成（逐项可核验）
+
+| # | 任务 | 产物 / 实测数字 |
+|---|---|---|
+| 1 | Gate C 清单对齐 + Gate B 补跑 | `config/materialize_gate_artifacts.py` 从既有权威产物**派生** `layer1/mr_pqtl_ards.tsv`(8 行) 与 `layer1/coloc_eqtl_ards.tsv`(9 行)，逐行 provenance；CI↔SE 一致性、β=log(OR)、ΣPP=1 全部自校验通过。**未改任何 gate 的判定逻辑或阈值**。Gate B PASS（8 蛋白 / 3 多 IV / 5 单 IV），**Gate C 10/10 PASS** |
+| 2 | Layer 2 真实分析（非 skeleton） | `layer2/02_layer2_analysis.R`。CPB：GSE143780 **5 患者 / 10 配对样本 / 17,849 基因**，患者内配对 limma；OLV：7 个 GSE 中 **6 个纳入**、数据集内 limma DEG → Stouffer z meta **25,604 基因**；ortholog 共同人类空间 **13,013 基因**、GO-BP **5,574 terms**；主 **Jaccard=0.265928**（497 / 874 terms，288 共享），**10,000 次等大小基因集置换 p=9.999e-05**；三个预注册产物齐全 |
+| 3 | ARDS 研究景观勘误 | 在线复核发现 Du 2021 `GCST012418`（1,637 cases）确实存在但**无公开 full summary statistics** → 旧句"不存在更大的 ARDS GWAS"不准确。`config/apply_errata_20261107.py` 对 **13 处**做全项目一致性替换（config → 脚本 → 产物 → 稿件陈述），ledger `config/errata_20261107.tsv`；重跑 forecast 后 readiness **diff 仅 1 行文本**，2,185 / 5,852 / 12,885 等所有阈值数字不变 |
+| 4 | MANIFEST / Gate E 封版 | `scripts/make_manifest.sh` 登记本轮新脚本与产物；MANIFEST **154 行**，Gate E 独立重算 **154/154 SHA-256 全部匹配** |
+| 5 | 语义审计（内容审，非包装审） | `gates/gate_b_semantic_audit.tsv`：查出 **4 项 PROTOCOL §4.2 主方法偏离** + **1 项 Gate B 字符串匹配漏洞**，见 §7.2 |
+
+### 7.2 必须随结果一起披露的边界
+
+- **Gate B PASS ≠ 方法学无瑕疵**：ENPP2 / HMOX1 / TXNDC5 / PSME2 的注册**主方法**为 `IVW_fixed`，而 PROTOCOL §4.2 预注册主分析为单 cis Wald ratio；PSME2 仅 **2 个 IV** 却用 IVW（低于 `mr_min_iv_for_ivw=3`）。Gate B 的禁用方法字符串列表为 `IVW / MR Egger / Weighted median / MR-PRESSO`，**匹配不到 `IVW_fixed`**，故该违规未被捕获。已登记为**待用户决策**项，未擅自改 gate 逻辑、未重跑主分析。
+- **两臂重叠幅度依赖分析选择**：主 Jaccard 0.2659；**双侧重算时点匹配 0.0741（约 3.6× 下降）**；平台匹配 0.2652、去同源 GSE9368 0.2643。按 PROTOCOL §5.4 必须写"结论依赖分析选择"，不得当作稳定效应估计，更不得称"验证"。
+- **置换 p 处于分辨率下限**：随机等大小基因集几乎不产生 BH 显著 GO term，零分布中位数与 95% CI 全为 0，p = 1/(n_perm+1)。只可写 `p <= 1e-4`，不可当精确 p 或强证据。
+- **六维混杂**（物种 / 组织 / 细胞 / 平台 / 年龄 / 时点）未消除，差异可能是混杂而非生物学。
+- **Layer 2 数据缺口（如实登记，未编造）**：GSE85269（GPL16570）无可用探针→基因注释 → 排除；GSE297377 RAW.tar 被 NCBI 反复限速截断 → 排除；GSE262146 需 Seurat/Signac + 独立 split 防 double-dipping → `NOT_EXECUTABLE`。四项匹配敏感性中"组织/细胞""物种"两项 `NOT_EXECUTABLE`（PROTOCOL §5.4 明确要求写出，不得省略）。详见 `layer2/olv_dataset_status.tsv`、`layer2/cpb_dataset_status.tsv`。
+- **内表型阳性不是 ARDS 因果**；ARDS 主终点仍全 null / INDETERMINATE；`config/new_ards_outcome.yaml` 维持 `status: PENDING`。
+
+### 7.3 风险与待办台账
+
+| 项 | 状态 | 说明 |
+|---|---|---|
+| 远端仓库 / Zenodo DOI | ⏳ 需用户授权与凭证 | 本地封版结果以 `git log` / `git tag` 为准；**远端仓库存在性未核实**，不得预写仓库 URL、版本 tag 效果或 "available on request" |
+| OpenGWAS JWT **2026-11-20 到期** | ⚠ 时间敏感 | 到期前重签，否则 LD clumping / eQTL 链路中断；与 MIMIC 审核预计出结果同日 |
+| MIMIC-IV DUA / BigQuery | 🔒 S3 审核中 | Layer 3 维持 LOCKED，SQL 仅 render + 静态检查，真实 dry-run / counts 未跑 |
+| ARDS 7 步重跑链 | `PENDING` | 阈值 2,185 / 5,852 / 12,885 cases；steps 3–6 全通过前不得宣称 ARDS 结论改变；Du 2021 不触发 |
+| 主方法偏离 / Gate B 漏洞 | ⏳ 待用户决策 | 二选一：主分析改回最强 lead Wald ratio 重跑，或修订 PROTOCOL/config 并说明理由；同时收紧 Gate B 的模式匹配 |
+| 稿件文件 | ⏳ 尚无 manuscript | 目前只有稿件级陈述文档；新建时文件名须含英文标题前五个实词（kebab-case） |
+
+### 7.4 本轮**没有**做的事（避免误读）
+
+未重跑任何 MR / coloc 统计；未改任何 gate 的判定逻辑或阈值；未把 Du 2021 当成可用 ARDS 结局；未把 ICD 编码表型冒充临床 ARDS；未做 outcome shopping；未触碰 Layer 3；未编造任何缺失数据或敏感性结果。
