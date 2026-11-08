@@ -230,3 +230,20 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **仍未解决（外部依赖，未擅自推进）**：远端 push / 实名仓库 URL / Zenodo DOI；OpenGWAS JWT **2026-11-20 到期**前重签；MIMIC DUA（Layer 3 LOCKED）；ARDS 7 步链 `PENDING`；尚无 manuscript 文件。
 
 **第三轮封版**：MANIFEST **168 行**，Gate E 独立重算 **168/168 SHA-256 全部匹配且 git-tracked**；Gate B PASS、Gate C 10/10 PASS、R `p.adjust` 家族复核 14/14 PASS；annotated tag `v0.2.1-family-correction-panel-labels`。改前 8 份原文件备份于 `C:\Users\Administrator\w0_panel_labels_backup_20261107\`，旧版另存于 tag `v0.2.0-protocol-amendment`，可一键回退。
+
+### 7.8 2026-11-08 A 路线：post-hoc amendment #2 封版（append-only，上文为历史）
+
+| 步 | 状态 | 说明 |
+|---|---|---|
+| 用户确认 | ✅ | 用户引用并执行记录中的封版链（§2 并入 `PROTOCOL.md` §1 → 两份文件登记 `make_manifest.sh` CORE → 重跑 MANIFEST + Gate → commit + annotated tag） |
+| §2 并入 §1 | ✅ | `PROTOCOL.md` v1.2：§0 版本表、§1 修订状态块、§1.1 原始登记保留 + 现行主要问题、§1.3a 证据分层、§1.4 追加三条、§1.5 强制双处披露 |
+| 文件登记 | ✅ | `PROTOCOL_AMENDMENT_2026-11-08_DRAFT.md` 与 `shared-cxcl8-genetic-signals-model-dependent_outline_v0.1.md` 加入 CORE；两份文件 STATUS 由 DRAFT 改为 CONFIRMED，起草时状态表保留为历史快照 |
+| MANIFEST / Gates | ✅ | `bash scripts/make_manifest.sh` 重跑；Gate A/B/C/E 全部重跑。具体行数、PASS 数与 commit hash 见本 tag 的 commit message 与 `gates/*_report.tsv`——按「gate 期望值须派生自权威产物」纪律，此处不重复硬编码数字，以免与产物漂移 |
+| 封版 | ✅ | annotated tag `v0.3.0-a-route-re-registration`；上一版全文可由 `v0.2.1-family-correction-panel-labels` 一键回退 |
+
+- **零改动清单**：8 蛋白 β/SE/p/CI/OR、112 面板估计全部数值列、coloc / SuSiE / Layer 2 / 非 UKB 复制产物、`config/central_config.yaml`、`mr_min_iv_for_ivw=3`、`coloc_pp_h4=0.70`、Gate B/C/E 判定逻辑与全部阈值；**未重跑任何分析**。
+- **性质**：post-hoc 重登记「主要科学问题」，不是新分析、不是新数据、不是新 claim。稿件须在 Methods 与 Limitations 双处披露 #1（2026-11-07 估计量）与 #2（本次）两次修订，否则不得写 "pre-specified primary analysis"；确认性 claim 只能来自独立数据上的前瞻注册。
+- **11-20 决策点**：MIMIC S3 审核预计出结果日与 OpenGWAS JWT 到期日同日。审核通过且 G2 达标 → 暂缓 A 稿投稿、合并三层一篇（Layer 3 须在分析前登记）；拒签 / 延迟 / G2 或 G3 No-Go → 按 §5.5 降级，A 稿直接走。A 稿先投后到的 MIMIC 结果不得回插为预指定，只能作为标注 post-hoc 的 revision 分析或独立第二篇。
+- **红线继承 §7.6/§7.7 并追加**：内表型 / 血细胞阳性不是 ARDS 因果；INDETERMINATE 不写「无共定位」；CXCL8 共享信号须附「同区域亦含 H3 信号、终点为中性粒细胞计数而非 ARDS」；置换 p 只写 `p ≤ 1e-4`；三组 MR 校正数字不得混用；远端仓库未建前不写 "reproducible via repository" / "available on request"；任何 IF / JCR / 分区不得凭记忆填写。
+- **本轮发现的待办**：Addendum 5 的 "Bonferroni = 1" 与 `mr_primary_amended_family_summary.tsv` 的 `min_bonferroni_historical=0.93060432531161597` 口径不一致，定稿前须对齐；面板 13/109 与伪复制 6 个 p 值为文档派生值，须从 112/64 行 TSV 重算落成产物。
+- **仍未解决（外部依赖）**：远端 push / 实名仓库 URL / Zenodo DOI；JWT 到期前本人重签；MIMIC DUA（Layer 3 LOCKED）；ARDS 7 步链 `PENDING`；Gate D；目标期刊联网核实；manuscript 正文与全部图表。

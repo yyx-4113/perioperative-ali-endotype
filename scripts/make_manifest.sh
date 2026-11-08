@@ -108,6 +108,9 @@ CORE=(
   config/recompute_primary_family_correction.py
   config/verify_amended_family_correction.R
   config/materialize_panel_method_labels.py
+  # --- 2026-11-08: A-route post-hoc amendment #2 + manuscript outline ---
+  PROTOCOL_AMENDMENT_2026-11-08_DRAFT.md
+  shared-cxcl8-genetic-signals-model-dependent_outline_v0.1.md
 )
 
 : > MANIFEST

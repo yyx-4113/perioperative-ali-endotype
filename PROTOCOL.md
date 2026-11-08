@@ -13,15 +13,31 @@
 |---|---|---|
 | v1.0-draft | 2026-11-06 | 由 ROADMAP v0.1 升级为正式统计分析方案；并入 Layer 3 MIMIC 细化；数据矩阵引用已核实结果（见 ROADMAP §1.2–1.4 的 2026-11-06 收口） |
 | **v1.1** | **2026-11-06** | 按 `REVIEW_PROTOCOL_v1.0_2026-11-06.md` 执行全量硬修订（6 致命 / 11 重大 / 9 一般·建议，覆盖矩阵见 `REVIEW_FIXES_2026-11-06.md`）：config 与 ID 清单/JWT、MIMIC-IV v3.1 SQL、Gate A–E 与声明一致性、人类 OLV 检索（**Go/No-Go = No-Go**）、真实病例数 **716/4,399** 与 power 探针、Layer 1 重定位、**Gate C 中立性**、删除 CAPS 外部验证/AUC 复现 claim；**H1 降为假设生成级**，全文禁用"三层闭环互证/验证两种 endotype" |
+| **v1.2** | **2026-11-08** | **post-hoc amendment #2**（`PROTOCOL_AMENDMENT_2026-11-08_DRAFT.md`，用户指令确认后执行）：主要科学问题由「验证两种 endotype 可分」重登记为「共定位结论的模型依赖性 + 内表型证据分级」；§1.1 原文以引用块保留，新增 §1.3a 证据分层与 §1.5 强制双处披露。**不改任何数值、阈值、估计量、区域、gate 判定逻辑或 `central_config.yaml`；未重跑任何分析**；`mr_min_iv_for_ivw=3`、`coloc_pp_h4=0.70`、ARDS 7 步链 `PENDING`、Layer 3 `LOCKED` 均不变。修订前全文存于 tag `v0.2.1-family-correction-panel-labels`，本次封版见 `ROADMAP.md` §7.8 |
 
 > 本方案为**预注册式 protocol**——在动工（Layer 1 可行性探针之前）落成，避免分析途中临时变更假设导致选择性报告。
+>
+> ⚠️ **v1.2 的 §1 修订是 post-hoc（全部结果已知后）**，不是预注册变更。稿件必须在 Methods 与 Limitations 双处披露本次修订与 2026-11-07 的估计量修订，否则不得使用 "pre-specified primary analysis"；详见 §1.5 与 `W0_MANUSCRIPT_STATEMENTS_2026-11-06.md` Addendum 5。
 
 ---
 
 ## 1. 研究问题与假设
 
+> **§1 已于 2026-11-08 按 post-hoc amendment #2 修订（v1.2）。** 修订发生在全部分析完成并查阅结果之后，**仅改变「哪个问题被指定为主要」**，不改变任何数值、阈值、估计量、结局区域或 gate 判定逻辑，也未重跑任何分析。原始登记条文以引用块保留；执行记录见 `ROADMAP.md` §7.8 与 annotated tag `v0.3.0-a-route-re-registration`。本次修订使稿件只能是 **hypothesis-generating / methodological**；禁用 "pre-specified primary analysis" / "confirmatory" / "validated"（§1.5）。
+
 ### 1.1 研究问题（Research Question）
-围术期急性肺损伤（perioperative ALI / post-CPB ARDS 与 OLV 肺损伤）是否为**两种机制可分的 endotype**，而非单一疾病实体？
+
+> **【v1.1 原始登记（保留，已不再作为主要问题）】** 围术期急性肺损伤（perioperative ALI / post-CPB ARDS 与 OLV 肺损伤）是否为**两种机制可分的 endotype**，而非单一疾病实体？
+>
+> 该问题在 2026-11-06 已被判为**在登记 claim 级别不可检验**：人类 OLV 配对转录组 Go/No-Go = No-Go、两臂六维不可比、Layer 1 对两臂零鉴别力、ARDS 结局仅 716 例（最小可检出 OR 1.894674）。继续以它为主要问题只能得到 null，并将已完成分析中四类可报告的定量发现变成事后挑选。
+
+**【v1.2 现行主要问题（post-hoc 重登记，2026-11-08）】**
+
+> **Primary question (methodological / genetic-architecture, NOT a clinical or ARDS-causal question):** In perioperative-ALI-relevant inflammatory loci, do colocalisation conclusions depend on the single-causal-variant assumption, and what is the evidentiary grade of the resulting endophenotype signals once public-database duplication and cross-arm transcriptomic confounding are accounted for? The CXCL8–neutrophil-count region is used as the worked example.
+
+**次要问题**：(i) 公共 GWAS 资源中表观「复制」有多少来自 byte-identical 重复上传；(ii) 两臂通路重叠在预注册置换零分布下有多大、对分析选择有多敏感；(iii) 当前 ARDS GWAS 能检出与不能检出的效应量边界。
+
+**重登记不改变**：112 面板检验及全局 BH(112)、64 复制检验及 BH(64)、8 蛋白主 MR 与 7 蛋白 PRIMARY 家族校正、严格 Wald 并列轨道、9 行 ARDS coloc、5 项 Layer 2 敏感性——**全部照报，含所有 null**；不新增任何结局、估计量、区域或检验；不做事后结局挑选。
 
 ### 1.2 主要假设（H1，**假设生成级 / 非验证级**；F1/S2 修订）
 > **claim type 降级（2026-11-06）**：Layer 2 两臂在**物种、组织、细胞组成、平台、年龄、时点设计**六个维度同时不可比（§5.5），且人类 OLV 公开转录组检索结果为 **No-Go**（§3.3）。因此本方案**不得声称"验证两种 endotype 可分"**。H1 降级为：**提出并初步刻画两种候选 perioperative ALI endotype 的分子特征，生成可供后续同物种/同组织研究检验的假设**。全文结论措辞同步，禁止使用"证实 / 验证 / 三层闭环互证"。
@@ -37,10 +53,38 @@
 - **H3（转录，M7 修订）**：两臂富集通路的**重叠程度低于预注册的置换零分布**（统计量 = 通路集 Jaccard 指数；10,000 次随机基因集置换构造 null；阈值见 §5.5 / config）。不再使用不可证伪的"互不重叠"；未通过则报告"未观察到低于随机预期的分化"。
 - **H4（临床，M7 + F6 修订）**：MIMIC-IV 两个手术亚群中，无监督聚类可得到**稳定且与临床结局相关**的 ≥2 个亚表型（预设 PAC / silhouette 阈值、bootstrap 稳定性、与已知 ARDS 亚表型对齐度、组间结局差异，见 §5.5）。因 MIMIC 无蛋白测量，**仅做 CAPS 报告风险因子的方向性一致性检验**，不声称外部验证、不声称 AUC 复现。
 
+### 1.3a 证据分层与 claim 等级（v1.2 新增）
+
+> 原 §1.2 H1 与 §1.3 H2–H4 **仍作为预指定假设保留、全部报告**，但稿件的主问题框架改为本节的分层；分层只改变「哪个结果被称作 primary」，不改变任何数值、检验或校正家族。
+
+| 层级 | 内容 | 允许的 claim 等级 | 产物 |
+|---|---|---|---|
+| **PRIMARY（重登记，post-hoc）** | 4 个高信号区域官方 `coloc.susie` 判定；CXCL8 × Neutrophil_count 共享可信集对 | 模型依赖的遗传架构发现；**假设生成级**，非 ARDS 因果 | `layer1/coloc_susie_official_all_regions.tsv`、`_all_pairs.tsv`、`_all_cs.tsv` |
+| 次要 1 | OpenGWAS byte-identical 重复上传审计、伪复制撤回 | 资源质量 / 方法学发现 | `layer1/decode_mr_replication.tsv`、`W0_MANUSCRIPT_STATEMENTS_2026-11-06.md` A3 |
+| 次要 2 | 两臂 GO-BP Jaccard + 10,000 置换 + 3 项已执行 / 2 项不可执行敏感性 | 假设生成级，须显式说明依赖分析选择 | `layer2/overlap_permutation.tsv` |
+| 次要 3（效力边界） | 8 蛋白 ARDS MR（7 PRIMARY + 1 `EXPLORATORY_ONLY`）、修订后家族校正、严格 Wald 并列轨道、ARDS coloc INDETERMINATE、mRnd 触发阈值 | **underpowered null**，不得写成「无效应」 | `layer1/mr_pqtl_ards.tsv`、`mr_primary_amended_family_summary.tsv`、`coloc_eqtl_ards.tsv`、`decode_ards_trigger_thresholds.tsv` |
+| 探索性（全报告） | 112 检验面板、64 检验复制面板、ENPP2 非 UKB 复制失败、FinnGen 敏感性 | 仅 nominal 信号，无 FDR 存活 | `layer1/decode_mr_panel_estimates.tsv`、`decode_mr_nonukb.tsv`、`decode_mr_replication.tsv` |
+
+**硬规则**：分层不授权删除或淡化任何 null 结果；三组 MR 校正数字（历史 8 蛋白 / 修订后 7 蛋白 PRIMARY / 严格 Wald 7 蛋白）不得混用；面板全局 BH(112) min q = 0.1055 未过 FDR，须明示；CXCL8 共享信号须附「同区域亦含 H3 信号、终点为中性粒细胞计数而非 ARDS」限定语。
+
 ### 1.4 不做的事（明确边界，防切片/重复）
 - 不重做 generic ARDS 的全体表型 MR-pheWAS（已有 PMC11167213）。
 - 不重复姚尚龙组 CAPS 的预测模型；其 marker 列表仅作**文献 anchor** 与风险因子方向性一致性检验（**无原始蛋白矩阵、MIMIC 无蛋白测量 → 不做外部验证**）。
 - 不声称前瞻性临床采集（本项目为公共数据再分析）。
+- **（v1.2 追加）** 不把主要科学问题写成「验证两种 endotype」或「蛋白→ARDS 因果」。
+- **（v1.2 追加）** 不因重新登记而追加任何新的结局、估计量、区域或检验；不做事后结局挑选。
+- **（v1.2 追加）** 不把 CXCL8 共定位称为 "confirmed shared causal variant" 而不附「同区域亦含 H3 信号、终点是中性粒细胞计数而非 ARDS」的限定语。
+
+### 1.5 Post-hoc 修订与强制披露（v1.2 新增）
+
+本项目有**两次** post-hoc 修订，稿件必须同时披露：
+
+| 修订 | 日期 | 内容 | 强制文本出处 |
+|---|---|---|---|
+| #1 主估计量 | 2026-11-07 | `n_iv==1` Wald ratio / `n_iv>=3` 固定效应 IVW / `n_iv==2` `EXPLORATORY_ONLY`；Gate B 先在旧 contract 下 FAIL 留证再修订 | `PROTOCOL_AMENDMENT_2026-11-07.md` §7；`W0_MANUSCRIPT_STATEMENTS_2026-11-06.md` Addendum 5 |
+| #2 主要科学问题 | 2026-11-08 | §1.1 重登记为「共定位模型依赖性 + 内表型证据分级」 | `PROTOCOL_AMENDMENT_2026-11-08_DRAFT.md` §3.1（英文原文，可直接引用） |
+
+**规则**：Methods 与 Limitations **双处**写入两段英文披露原文；缺任一处，全文禁用 "pre-specified primary analysis"、不得称 "confirmatory" / "validated"。确认性 claim 只能来自独立数据上的前瞻注册。本次**未改** `config/central_config.yaml`，`mr_min_iv_for_ivw=3`、`coloc_pp_h4=0.70`、全局校正家族、Gate B/C/E 判定逻辑一律不变。
 
 ---
 
