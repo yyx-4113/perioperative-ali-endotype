@@ -33,6 +33,9 @@ config/gwas_metadata_*.csv
 config/pqtl_instrument_counts.tsv
 config/pqtl_probe_report.tsv
 config/pqtl_probe_status.txt
+# 2026-11-08: these two are W0 local probes, NOT release artifacts. The
+# optional glob in scripts/make_manifest.sh skips every git-ignored file, so
+# they can never be listed in MANIFEST (see ROADMAP section 7.9).
 layer1/iv_count_probe.tsv
 layer1/mr_power.tsv
 layer3/dryrun_report.tsv

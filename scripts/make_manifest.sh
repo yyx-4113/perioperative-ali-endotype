@@ -123,12 +123,43 @@ done
 # Optional analysis artifacts: include only those that actually exist.
 # Gate report files are deliberately EXCLUDED (they change on every gate run and
 # would invalidate the MANIFEST they are listed in).
+#
+# 2026-11-08 fix (ROADMAP section 7.9): a bare `layer1/*.tsv` glob also picked
+# up two W0 local probe outputs that .gitignore excludes and that are regenerated
+# locally -- layer1/iv_count_probe.tsv and layer1/mr_power.tsv. They therefore
+# existed here but NOT in a fresh checkout / CI runner, so MANIFEST claimed 170
+# release artifacts while the repository tracked only 168 of them: Gate E passed
+# locally yet release.yml's committed-vs-regenerated `diff` and any third-party
+# `sha256sum -c` would fail. Rule: an ignored (non-release) file can never be a
+# MANIFEST entry. Skip ALL .gitignore'd files, not just those two names, so this
+# class of defect cannot recur when new local-only products appear.
 for g in layer1/*.tsv layer1/*.npz layer1/official_susie_*_LD.bin \
          layer2/*.tsv layer3/*.tsv \
          config/mimic_itemid_map.tsv; do
   [ -f "$g" ] || continue
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1 && \
+     git check-ignore -q -- "$g"; then
+    continue
+  fi
   h="$(sha256sum "$g" | cut -d' ' -f1)"
   printf '%s  %s\n' "$h" "$g" >> MANIFEST
 done
+
+# Informational pre-Gate check: Gate E is the enforcing gate, but surface any
+# untracked MANIFEST entry here as well so the defect is visible at generation
+# time. One `git ls-files` call, then an in-memory lookup (no per-file git spawn).
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  declare -A TRACKED
+  while IFS= read -r t; do TRACKED["$t"]=1; done < <(git ls-files)
+  n_bad=0
+  while read -r _ f; do
+    [ -n "$f" ] || continue
+    if [ -z "${TRACKED["$f"]+x}" ]; then
+      echo "WARNING: MANIFEST lists an untracked file (Gate E will FAIL): $f" >&2
+      n_bad=$((n_bad + 1))
+    fi
+  done < MANIFEST
+  echo "MANIFEST git-tracking precheck: $n_bad untracked entr(ies)" >&2
+fi
 
 echo "MANIFEST written: $(wc -l < MANIFEST) rows (star-free, sha256sum -c compatible)"

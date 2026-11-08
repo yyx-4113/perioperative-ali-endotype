@@ -247,3 +247,20 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 - **红线继承 §7.6/§7.7 并追加**：内表型 / 血细胞阳性不是 ARDS 因果；INDETERMINATE 不写「无共定位」；CXCL8 共享信号须附「同区域亦含 H3 信号、终点为中性粒细胞计数而非 ARDS」；置换 p 只写 `p ≤ 1e-4`；三组 MR 校正数字不得混用；远端仓库未建前不写 "reproducible via repository" / "available on request"；任何 IF / JCR / 分区不得凭记忆填写。
 - **本轮发现的待办**：Addendum 5 的 "Bonferroni = 1" 与 `mr_primary_amended_family_summary.tsv` 的 `min_bonferroni_historical=0.93060432531161597` 口径不一致，定稿前须对齐；面板 13/109 与伪复制 6 个 p 值为文档派生值，须从 112/64 行 TSV 重算落成产物。
 - **仍未解决（外部依赖）**：远端 push / 实名仓库 URL / Zenodo DOI；JWT 到期前本人重签；MIMIC DUA（Layer 3 LOCKED）；ARDS 7 步链 `PENDING`；Gate D；目标期刊联网核实；manuscript 正文与全部图表。
+
+### 7.9 2026-11-08 修复：MANIFEST 列出未跟踪产物 + Gate E 假绿（append-only，上文为历史）
+
+**缺陷（封版后自查发现，非 7.8 引入）**：`scripts/make_manifest.sh` 的 optional loop 用 `layer1/*.tsv` 通配，把 `.gitignore` 明确排除、本地重新生成的两个 W0 探针产物 `layer1/iv_count_probe.tsv` 与 `layer1/mr_power.tsv` 也收进了 MANIFEST。二者不在 git 索引里，因此本地 Gate E 全绿，但 `release.yml` 的 committed-vs-regenerated `diff`、第三方检出后的 `sha256sum -c` 都会因缺文件失败——属「声明与 git 实际状态不符」的同族问题。
+
+**更深一层**：`gates/gate_e_repro.R` 旧实现只执行 `git ls-files --error-unmatch MANIFEST`（只问 MANIFEST 自身），却用 `res[, git_tracked := tracked]` 把这一个布尔广播给全部行，报告每行均为 TRUE。**gate 只验证自洽、不验证正确性**，故未能拦住上述缺陷；沿用 2026-09-27 的审核纪律，本次连 gate 代码本身一并审。
+
+| 步 | 状态 | 说明 |
+|---|---|---|
+| 生成脚本修复 | 已实施 | optional loop 跳过**所有** `git check-ignore` 命中文件（不只硬编码两个名字），从规则层防复发；末尾用一次 `git ls-files` 做逐条目 tracked 预检并打印告警 |
+| Gate E 收紧 | 已实施 | 一次读取整个 git 索引，`file %chin% tracked_files` **逐文件**判定；报告新增 `manifest_tracked` 列，`git_tracked` 改为真实逐文件值；任一列出文件未跟踪即 `stop()` FAIL；git 索引不可读时明确写「不可验证、不得声称可复现」而非假绿 |
+| 负向测试 | 结果见封版记录 | 用含两个未跟踪条目的旧 MANIFEST 临时跑新 Gate E，须 FAIL 且点名文件，随后恢复并重新生成；证明新断言生效，而非只与自身输出循环比对 |
+| 文档对齐 | 已实施 | `PROTOCOL.md` §9 Gate E 检查内容/断言类型补「逐文件核验」；`.gitignore` 注释注明两文件不得进 MANIFEST |
+| 封版 | 结果见封版记录 | 重跑 MANIFEST + Gate A/B/C/E + 独立 Python SHA-256 重算；具体行数、PASS 数与 commit hash 见本次 commit message 与 `gates/*_report.tsv`，此处不重复硬编码 |
+
+- **零改动清单**：`layer1/`、`layer2/`、`layer3/` 全部数值产物、`config/central_config.yaml`、Gate A/B/C 脚本与全部阈值、`mr_min_iv_for_ivw=3`、`coloc_pp_h4=0.70`、任何科学 claim、任何已封版分析结果；**未重跑任何分析**。仅改生成/审计基础设施与文档措辞。
+- **红线继承**：本轮是收紧 gate（提高失败条件），不是为过门而放宽；修复不产出新结果，不改变 A 路线 post-hoc 性质、双处披露要求与 11-20 决策点。

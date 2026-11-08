@@ -60,19 +60,37 @@ res[, match := !is.na(observed_sha256) & observed_sha256 == expected_sha256]
 cat(sprintf("Gate E: MANIFEST rows = %d | present = %d | hash-verified = %d\n",
             nrow(res), res[exists == TRUE, .N], res[match == TRUE, .N]))
 
-# git-tracking check (informational while repository status is 'planned')
-tracked <- tryCatch({
-  o <- suppressWarnings(system2("git", c("ls-files", "--error-unmatch", "MANIFEST"),
-                                stdout = TRUE, stderr = TRUE))
-  !inherits(o, "try-error") && is.null(attr(o, "status")) && length(o) > 0
-}, error = function(e) FALSE)
-if (!tracked) {
-  cat("Gate E: MANIFEST is NOT git-tracked (repository not yet created). ",
-      "Do NOT claim 'reproducible via MANIFEST' until it is committed and tagged.\n")
+# git-tracking check.
+# 2026-11-08 fix (ROADMAP section 7.9): the old code ran
+#   git ls-files --error-unmatch MANIFEST
+# ONCE (i.e. only asked whether MANIFEST itself is tracked) and then assigned
+# that single boolean to EVERY row via `res[, git_tracked := tracked]`. That
+# made all 170 report rows read TRUE even when two listed artifacts were
+# .gitignore'd and absent from the index -- a false green. Release correctness
+# requires each LISTED ARTIFACT to be tracked, because a fresh checkout (and
+# release.yml's committed-vs-regenerated diff) only sees tracked files.
+# Resolve the whole index once and check per file.
+git_ls <- tryCatch(
+  suppressWarnings(system2("git", "ls-files", stdout = TRUE, stderr = TRUE)),
+  error = function(e) character()
+)
+git_available <- !inherits(git_ls, "try-error") &&
+                 is.null(attr(git_ls, "status")) && length(git_ls) > 0L
+tracked_files <- if (git_available) as.character(git_ls) else character()
+is_manifest_tracked <- git_available && ("MANIFEST" %in% tracked_files)
+
+if (!git_available) {
+  cat("Gate E: git index NOT readable (not a git work tree). Per-file git ",
+      "tracking is UNVERIFIABLE here; do NOT claim 'reproducible via MANIFEST'.\n")
+} else if (!is_manifest_tracked) {
+  cat("Gate E: MANIFEST itself is NOT git-tracked. Do NOT claim ",
+      "'reproducible via MANIFEST' until it is committed and tagged.\n")
 } else {
-  cat("Gate E: MANIFEST is git-tracked.\n")
+  cat("Gate E: MANIFEST is git-tracked; verifying every listed artifact ",
+      "against the git index.\n")
 }
-res[, git_tracked := tracked]
+res[, manifest_tracked := is_manifest_tracked]
+res[, git_tracked := if (git_available) file %chin% tracked_files else NA]
 
 fwrite(res, "gates/gate_e_report.tsv", sep = "\t")
 
@@ -82,5 +100,15 @@ if (any(!res$exists)) {
 if (any(!res$match)) {
   stop("Gate E FAILED: SHA-256 mismatch for: ", paste(res[match == FALSE, file], collapse = ", "))
 }
-cat("Gate E: PASS — every listed artifact independently re-hashed and matched. ",
-    "Report -> gates/gate_e_report.tsv\n")
+if (git_available && any(!res$git_tracked)) {
+  stop("Gate E FAILED: MANIFEST lists ", sum(!res$git_tracked),
+       " file(s) that are NOT git-tracked: ",
+       paste(res[git_tracked == FALSE, file], collapse = ", "),
+       ". A fresh checkout / release.yml diff would fail; do NOT claim reproducibility.")
+}
+if (!git_available || !is_manifest_tracked) {
+  cat("Gate E: PASS on hashes, but git-tracked reproducibility is NOT yet claimable.\n")
+} else {
+  cat("Gate E: PASS — every listed artifact independently re-hashed, matched, ",
+      "and confirmed git-tracked. Report -> gates/gate_e_report.tsv\n")
+}
