@@ -300,3 +300,84 @@
 | 11-20 | G2 决策点 + JWT 重签；未授权则 Layer 3 保持 `LOCKED`，A 稿按 §5.5 降级直走 |
 
 **合规红线不变**：MIMIC 数据零留存、绝不喂云端 LLM、不发个体级数据、衍生集命名加 `Ext`；Layer 3 仍为 `LOCKED`。
+
+---
+
+## 15. 2026-11-09 研究范围声明登记与「决定：待定」台账
+
+**触发**：作者于 2026-11-09 提供项目原始研究范围声明（自述生效 2026-11-05 12:45），并附状态字段「决定：待定」。本节为**只读核对 + 原样登记**：未登录 PhysioNet、未发信、未改动申请、未重跑任何分析、未改任何 `[A##]` 值。同步记录见 `ROADMAP.md` §7.15。
+
+### 15.1 作者原文（逐字保留，含原有措辞与标点）
+
+> 研究主题：我是一名麻醉学家，研究围手术期急性肺损伤（ALI），具体关注两种机制上不同的内型：心肺搭桥相关急性肺损伤综合征（CPB-ARDS）和胸外科单肺通气相关肺损伤。我将使用MIMIC-IV（v3.1）来（1）定义并提取心脏外科/CPB和胸外科的亚队列，（2）利用结构化表格（diagnoses_icd、procedures_icd、实验室事件、图表事件、通气来源变量）描述ALI/ARDS的发生率和围手术期风险因素，以及（3）比较两种内镜型以指导精准围手术期医学。所有分析都将在认证基础设施上进行;不会将受保护的健康信息重新分发、作为个人记录发布或上传到外部云服务。
+> 本协议生效日期：2026年11月5日，中午12：45。
+> 决定：待定
+
+> 注：原文「两种内镜型」按上下文应为「两种内型（endotype）」；此处**不代为改写**，只作标注。原文的分号、空格与用词一并保留，以免登记过程引入不可追溯的润色。
+
+### 15.2 时间戳诚实性（禁止回溯式预注册）
+
+| 项 | 值 | 证据性质 |
+|---|---|---|
+| 作者自述协议生效时点 | 2026-11-05 12:45（北京时间） | 作者本会话提供；**无第三方不可篡改时间戳** |
+| 本仓库首次登记该声明 | 2026-11-09 | 本节所在 commit + annotated tag |
+| `PROTOCOL.md` v1.0 / v1.1 | 起草 2026-11-06 | 仓库文件 |
+| `PROTOCOL.md` v1.2（现行） | 2026-11-08 **post-hoc** 重登记 | `PROTOCOL_AMENDMENT_2026-11-08_DRAFT.md` |
+| A 稿内容定稿 v1.0 | 2026-11-09 | tag `v0.4.0-a-route-content-v1.0` |
+
+**硬规则（防 HARKing）**：
+
+1. 本节**不得**被用作 A 稿 `pre-specified primary analysis` 的证据。A 稿主要科学问题是 2026-11-08 在全部结果已知后重登记的，Methods 与 Limitations **双处披露**不变，Gate D 禁语表不变。
+2. 本节只登记**原始临床研究意图（Layer 3 / MIMIC-IV）**，不追认任何已执行分析的预指定性，也不改变 `PROTOCOL.md` v1.2 的证据分层。
+3. 若需让 2026-11-05 具备「预注册」效力，须补**独立第三方时间戳凭证**（OSF / 期刊注册 / 机构带时间戳存档）；本仓库 11-09 的 commit 不能替代，更不能倒填日期。
+
+### 15.3 「决定：待定」的所指与当前裁决状态
+
+| 编号 | 决策点 | 定义与通过条件 | 触发时点 | 当前状态 | 权威状态源 |
+|---|---|---|---|---|---|
+| D1 | **G2 MIMIC 授权**（`PROTOCOL.md` §5.5） | DUA 已签 + BigQuery 可用 + 两亚群 P/F 覆盖人数足以聚类 | 2026-11-20（与 OpenGWAS JWT 到期同日） | **PENDING**；Layer 3 `LOCKED` | PhysioNet 状态页（本人登录）+ 授权后实测覆盖率 |
+| D2 | **credentialing / training 申请决定** | 两条独立审核均 approved | 官方口径 1–2 周；11-06 提交 → 11-09 为第 3 天 | **PENDING**（状态页 Decision = Pending）；**不等于被拒** | `https://physionet.org/credential-application/`、`https://physionet.org/settings/training/` |
+| D3 | **A 稿是否投 / 是否三层合并** | 取决于 D1 结果 | 11-20 之后 | **不提前裁决**；A 稿 `content-complete / NOT submittable` | `draft/manuscript/submission/submission_checklist.md` |
+
+**结论：决定维持「待定」，本节不代替作者裁决。** 状态页 Pending 只说明尚未出结果；§14.3 的时间判断（未到一周、不构成异常或被拒证据）与 §14.4 的 reference 邮箱疑点**均不变**。
+
+### 15.4 研究范围与已封版 `PROTOCOL.md` §6 的逐条对应（含不得删除的限制）
+
+| 声明中的目标 | 仓库对应 | 必须保留的预指定限制（**本节不修改这些条文**） |
+|---|---|---|
+| (1) 定义并提取心脏外科/CPB 与胸外科亚队列 | §6.2 | **OLV 是麻醉技术、无 ICD 操作码，MIMIC-IV 无法验证**；第二亚群已更名为「胸科肺切除」手术类型替代，存在暴露错分，全文不得称 "OLV-endotype 队列"；两亚群 `hadm_id` 重叠须用 `INTERSECT DISTINCT` 实测；**CPB 时长不可用**（`procedureevents` 非必填，缺失 ≠ 未做）；ICD-9 / ICD-10-PCS 须按 `icd_version` 分支并用 `d_icd_procedures.long_title` 逐条校准 |
+| (2) 用结构化表描述 ALI/ARDS 发生率与围术期风险因素 | §6.3 | **不能声称 Berlin ARDS**（缺胸片双侧浸润与心源性水肿排除，影像在自由文本，Note 须另签 DUA）；只报「基于 P/F 的低氧血症表型」，ICD 仅作敏感性；PO2 / FiO2 / PEEP 的 `itemid` 必须经字典查询解析，`config/mimic_itemid_map.tsv` 当前 4 项全为 `UNRESOLVED`；缺失**不填补**，须报告 P/F 配对成功率与两亚群覆盖率 |
+| (3) 比较两种内型以指导精准围手术期医学 | §6.4 + §1.2 / §1.3a | H1 已降为**假设生成级**（人类 OLV 公开转录组 Go/No-Go = No-Go、两臂六维不可比）；v1.2 主问题为方法学（共定位模型依赖性 + 证据分级）；禁用「验证两种 endotype 可分」「三层闭环互证」；聚类须满足 §5.5 预设 PAC / silhouette / bootstrap ARI 阈值，「得到 ≥2 簇」本身不是证据 |
+
+> **实质差异提示（内容级，非措辞）**：声明把「胸外科单肺通气相关肺损伤」与「ALI/ARDS 发生率」写成可直接观测对象；而 `PROTOCOL.md` v1.1 已判定这两点在 MIMIC-IV 中**分别只能以手术类型替代与 P/F 低氧血症表型替代**实现。若日后执行 Layer 3，论文必须显式披露这层替代与错分风险，**不得按声明原文直书**。
+
+### 15.5 合规承诺与仓库控制的映射（2026-11-09 实测）
+
+| 声明承诺 | 现有控制 | 实测结果 |
+|---|---|---|
+| 所有分析在认证基础设施进行 | §6.1：DUA 后 BigQuery（首选）/ 本地 PostgreSQL；`central_config.yaml` `mimic_hard_gate: credentialed-active` | **未开通**；Layer 3 `LOCKED`，仓库仅存 SQL 模板与静态 dry-run 校准代码 |
+| 不重新分发 PHI / 不作为个人记录发布 | §6.5 只出聚合产物；`no_individual_level_pub: true`；`.gitignore` 排除原始/受限数据 | `git ls-files` 中 MIMIC 相关仅 **6 个文件**（本档案、`config/mimic_itemid_map.tsv`、§6 的 SQL / R / Python 模板），**无个体级数据、无凭据、无渲染后含 billing project 的 SQL** |
+| 不上传外部云服务 | `mimic_zero_retention: true`、`no_cloud_llm_on_mimic: true`、`layer3_generated_sql_never_committed: true` | 本会话**未接触任何 MIMIC 记录**；已入库数据均为 deCODE / OpenGWAS / GEO 公共聚合数据；本声明不含 PHI，可安全存入公开复现包 |
+| 衍生集命名 `Ext` | `mimic_ext_suffix: "Ext"` | 当前**无任何衍生集** |
+
+**隐私纪律不变**：本档案不写入完整个人邮箱、推荐人姓名、CITI 证书编号或申请附件（§14.4）。
+
+### 15.6 条件式裁决规则（预指定；不预设结论）
+
+| 11-20 核验条件 | 决定 | 动作 |
+|---|---|---|
+| DUA 已签 + BigQuery 可用 + 两亚群 P/F 覆盖人数足以聚类 | **G2 = Go** | **分析前**先登记 Layer 3 方案；A 稿暂缓投稿，评估三层合并一篇；MIMIC 结果**不得回插为预指定** |
+| 拒签 / 延迟 / 覆盖率不足 / G3 聚类不达标 | **G2 = No-Go** | 按 §5.5 降级为公开 CPB/OLV 组学机制对比 + 文献 marker 方向性检验；Layer 3 保持 `LOCKED`；A 稿按降级路径直走 |
+| MIMIC 结果在 A 稿投出后才到 | **不得回插** | 只能作为标注 post-hoc 的 revision 分析，或独立第二篇 |
+| OpenGWAS JWT 2026-11-20 到期 | 独立维护项 | 本人重签，否则 LD clumping / eQTL 链路中断（与 G2 同日，但不互为条件） |
+
+### 15.7 待作者本人执行（本会话未代办）
+
+1. 登录两个状态页核对 credentialing 与 CITI training report 的 Decision（**两条独立审核**）。
+2. 核实 reference 姓名与 `suda-edu.cn` 邮箱是否匹配、是否误填本人；若需更正，须作者确认后才代拟邮件。
+3. 11-13 满一周仍 Pending → 按 FAQ Q2 请真实推荐人查收 `credentialing@physionet.org`（含垃圾箱）。
+4. 若希望 2026-11-05 具备预注册效力 → 提供第三方时间戳凭证（§15.2）。
+
+### 15.8 本轮未做（诚实边界）
+
+未改 `PROTOCOL.md`、A 稿 v1.0 / 补充材料 / 投稿包 / DOCX、`central_config.yaml`、任何 gate 期望值；未重跑任何分析；未改任何 `[A##]` 值；未登录 PhysioNet、未发信、未改动申请；未查询任何期刊 IF / JCR / 分区 / 字数；未裁决 G2。**决定：待定，维持不变。**

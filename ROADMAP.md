@@ -354,3 +354,20 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **封版前发现的内容级缺陷（已修）**：`supplement_index.tsv` 初版把 `scripts/make_manifest.sh` 记为 S9 的「源文件」并写入其哈希；本轮 CORE 登记恰好修改了该脚本，导致补充材料在完整重算链后字节漂移。S9 是**校验规程而非产物副本**，已改为不记录任何源哈希/行数，并在 `supplementary_numeric_audit.tsv` 中以脚本常量标注其 5 行来源。修复后：补充材料在「重算派生产物 → 重建审计表 → 重建投稿包 → 重建 docx → 重建补充材料」全链中逐字节稳定。**这是内容审发现的真实耦合，不是格式问题。**
 
 **诚实边界**：A 稿为 **content-complete / NOT submittable**。补充材料与投稿包不替代实名仓库 URL + Zenodo DOI、目标期刊及其 IF/JCR/分区/字数 live 核实、iThenticate、作者签字、期刊格式重排（含移除内部 §9 账本）、11-20 MIMIC 决策与 JWT 重签、ARDS 7 步链 `PENDING`。完整清单见 `draft/manuscript/submission/submission_checklist.md`。**未做**：任何期刊指标查询、`[R21]`/C1 全文数据提取、系统综述、任何分析重跑。
+
+
+## 7.15 2026-11-09 原始研究范围声明登记 +「决定：待定」维持
+
+**触发**：作者提供项目原始研究主题声明（自述生效 **2026-11-05 12:45**）、四条合规承诺，以及状态字段「决定：待定」。完整原文与台账见 `MIMIC-IV_CREDENTIALING.md` §15。本轮为**只读取证 + 附加登记**，不修改任何已封版权威文件。
+
+| # | 动作 | 状态 |
+|---|---|---|
+| 1 | 原文登记 | ✅ 逐字保留（含「两种内镜型」等原有措辞，只加注不改写）；同时显式区分「作者自述生效 2026-11-05」与「仓库首次登记 2026-11-09」 |
+| 2 | 预注册诚实性边界 | ✅ 声明**不得**作为 A 稿 `pre-specified primary analysis` 的证据；`PROTOCOL.md` v1.2 两次 post-hoc 修订与 Methods/Limitations 双处披露不变；需第三方时间戳才有预注册效力，禁止倒填 |
+| 3 | 「决定：待定」定位 | ✅ 拆为 D1 = G2 MIMIC 授权（11-20）、D2 = credentialing/training 两条独立审核（Pending ≠ 被拒）、D3 = A 稿是否投/是否三层合并；**三者均维持 PENDING，本轮不裁决** |
+| 4 | 内容级一致性核对 | ✅ 逐条对照 `PROTOCOL.md` §6.2/§6.3/§6.4：发现两处**实质差异**（非措辞）——声明的「单肺通气相关肺损伤」在 MIMIC-IV 只能以「胸科肺切除」手术类型替代（OLV 无 ICD 码）；「ALI/ARDS 发生率」只能报基于 P/F 的低氧血症表型（不得称 Berlin ARDS）。另附 OLV 错分、CPB 时长不可用、`itemid` 全 `UNRESOLVED`、聚类预设阈值等不得删除的限制 |
+| 5 | 合规承诺实测映射 | ✅ `git ls-files` 中 MIMIC 相关仅 6 个文档/SQL/代码文件，无个体级数据、无凭据、无渲染 SQL；`mimic_zero_retention` / `no_individual_level_pub` / `no_cloud_llm_on_mimic` / `mimic_ext_suffix: Ext` 四项开关实测为真；本会话未接触任何 MIMIC 记录 |
+| 6 | 条件式裁决规则 | ✅ 预指定 11-20 三种分支（G2 Go / No-Go / 结果迟到不得回插）+ JWT 重签独立项；不预设结论、不 outcome shopping |
+| 7 | 封版 | ✅ 仅追加两份台账（均在 CORE 内，无新文件、无 CORE 变更）；重生成 MANIFEST、重跑 Gate A/B/C/E/D、commit + annotated tag；**未重跑任何分析、未改任何 `[A##]` 值** |
+
+**仍 PENDING（阻塞投稿，不阻塞封版）**：同 §7.14 清单；本轮新增的「决定：待定」维持不变，不因登记声明而提前裁决。Layer 3 保持 `LOCKED`，MIMIC 零留存红线不变；11-13 满一周触发 FAQ Q2 排查，11-20 为 G2 决策点 + JWT 到期同日。
