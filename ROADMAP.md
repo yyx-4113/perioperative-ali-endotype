@@ -304,3 +304,19 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **封版标识**：annotated tag `v0.3.1-a-route-draft-sealed`，`git status --porcelain` 为空，tag 指向最终 HEAD。按纪律，上述计数以 `MANIFEST`、`gates/*_report.tsv`、`draft/gate_d_automated_scan.tsv` 与 commit message 为准，**不作为任何 gate 的硬编码期望值**。
 
 **仍 PENDING（不阻塞封版，阻塞投稿）**：iThenticate、实名远端仓库 URL + Zenodo DOI、目标期刊及其 IF/JCR/分区/字数的 live 核实、作者签字、第 21 条竞品参考文献的作者确认、补充材料、11-20 MIMIC 结果与 JWT 重签决策点、ARDS 7 步链 `PENDING`。
+
+
+## 7.12 2026-11-09 第 21 条参考文献与伴随来源（作者确认后执行）
+
+**触发**：用户确认「补第 21 条经联网核实的参考文献并同步 §10 / references」，用于闭合 §7.11 遗留的 Gate D 第 9 项。本轮**未重跑任何分析、未改变任何科学结论、未修改任何 `[A##]` 数字**。
+
+| # | 动作 | 状态 |
+|---|---|---|
+| 1 | 联网核实新竞品书目元数据 | ✅ Europe PMC 对 ATS 摘要实测 0 命中；改由 Crossref 按 DOI `10.1093/ajrccm/aamag162.4663` 取得完整元数据（AJRCCM 2026;212(Suppl 1)，文章号 `aamag162.4663`，8 位作者） |
+| 2 | 核实伴随学位论文 | ✅ University of Manitoba MSpace DSpace REST API 返回题名 / 作者 / 授予日期 / 持久 handle `1993/39952`；因无 DOI/PMID，**不编号**，作为 C1 伴随来源，避免伪装成期刊文献 |
+| 3 | 重跑 `verify_references.py` | ✅ 21/21 `VERIFIED`、0 NOT_VERIFIED / ERROR、1 companion `VERIFIED`；新增 `draft/manuscript/companion_sources_verified.tsv`；`fetch_crossref` 补全 Crossref 已返回但此前被丢弃的卷/期/页字段（R16 补 `57(1):289-300`，属元数据补全，非结论变更） |
+| 4 | 正文与 §10 同步 | ✅ §10 由生成的 `references.md` 直接重建，消除此前 §10 的 R16 与核实表期刊名/卷期不一致；状态表、Limitations #10、Declarations、§9 ledger（#7 闭合 + #8 新增）全部改为 21/21；Introduction / Discussion 各增一段**仅作披露**的文字，明确「方向一致但非验证、不主张优先权」 |
+| 5 | Gate D 清单与自动断言 | ✅ §2 第 9 项打勾、§3 判定与 §4 范围同步；`gate_d_automated_scan.py` 新增引用完整性断言（引用编号全部 VERIFIED、§10 与生成列表逐行一致、计数由 TSV 动态派生、伴随来源 handle 被引用、R21 在参考文献区之外出现 ≥2 次），**期望值无一硬编码**；`N/N` 检查按上下文限定，不误伤 `4/4 regions`、`8/8 checks` 等分析数字 |
+| 6 | CORE 登记与封版 | ✅ `companion_sources_verified.tsv` 加入 `make_manifest.sh` CORE；重生成 MANIFEST、重建数字审计表（仅 `[A72]`/`[A73]` 随仓库状态动态回读）、重跑 Gate A/B/C/E 与 Gate D、commit 并移动 annotated tag |
+
+**仍 PENDING（阻塞投稿，不阻塞封版）**：同 §7.11 末尾清单，但其中「第 21 条竞品参考文献的作者确认」已闭合；iThenticate、实名远端仓库 URL + Zenodo DOI、目标期刊及其 IF/JCR/分区/字数 live 核实、作者签字、补充材料、11-20 MIMIC 结果与 JWT 重签决策点、ARDS 7 步链 `PENDING` 不变。

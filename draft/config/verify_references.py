@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
-"""Verify every manuscript citation against Europe PMC (no citation from memory).
+"""Verify every manuscript citation against a live bibliographic API.
 
-DRAFT 2026-11-09. Queries the Europe PMC REST API by PMID, DOI or exact title
-and writes ONLY fields returned by that API into
+DRAFT 2026-11-09 (revised: 21st reference + verified companion source).
+Queries Europe PMC (or Crossref for records absent from Europe PMC) by PMID or
+DOI and writes ONLY fields returned by that API into
 draft/manuscript/references_verified.tsv. A row whose query returns no hit is
 written with status NOT_VERIFIED and MUST NOT be cited in the manuscript.
+
+One additional source has no DOI/PMID: the University of Manitoba MSpace M.Sc.
+thesis that accompanies the 2026 ATS conference abstract (R21). It is verified
+against the institutional DSpace REST API and written to
+draft/manuscript/companion_sources_verified.tsv. It is deliberately NOT given
+an [R##] number, so it cannot be mistaken for a peer-reviewed journal article.
 
 Usage: python3 draft/config/verify_references.py
 """
@@ -17,7 +24,9 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "draft" / "manuscript" / "references_verified.tsv"
+MS = ROOT / "draft" / "manuscript"
+OUT = MS / "references_verified.tsv"
+COMPANION_OUT = MS / "companion_sources_verified.tsv"
 API = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 
 # (ref_id, query type, query value, why this citation is used)
@@ -42,11 +51,28 @@ QUERIES = [
     ("R18", "DOI", "10.1093/nar/gkac1010", "GWAS Catalog knowledgebase (Sollis 2023)"),
     ("R19", "DOI", "10.7759/cureus.112627", "Liu 2026 VILI hub-gene competitor (Gate D); full title verified"),
     ("R20", "EXT_ID", "37528797", "CAPS predictive model (Wang/Yao 2023)"),
+    # 2026-11-09 Gate D item 9: human OLV BALF proteomics reporting ENPP2/PSME2
+    # upregulation. Europe PMC returns 0 hits for this ATS conference abstract,
+    # so it is resolved through Crossref (which holds the official DOI).
+    ("R21", "CROSSREF", "10.1093/ajrccm/aamag162.4663",
+     "ATS 2026 abstract A103-03; AJRCCM 2026;212(Suppl 1):A103-03; human OLV "
+     "BALF proteomics ENPP2/PSME2 (Gate D competitor; NO priority claim)"),
+]
+
+# The conference abstract's companion thesis. The only locally supplied value
+# is the persistent handle, used as the QUERY KEY: every bibliographic field is
+# read from the repository's own DSpace REST API and the handle must match.
+COMPANIONS = [
+    dict(source_id="C1",
+         api_url="https://mspace.lib.umanitoba.ca/server/api/core/items/"
+                 "a90a6e92-bd14-45cc-8e6e-1a3556a96741",
+         expected_handle="http://hdl.handle.net/1993/39952",
+         relation="Companion M.Sc. thesis to R21 (same nested case-control study)"),
 ]
 
 
 def fetch_crossref(doi):
-    """Crossref fallback for non-biomedical journals absent from Europe PMC."""
+    """Crossref fallback for records absent from Europe PMC (R16, R21)."""
     url = "https://api.crossref.org/works/" + urllib.parse.quote(doi, safe="")
     req = urllib.request.Request(
         url, headers={"User-Agent": "W0-reference-check/1.0 (mailto:960856791@qq.com)"})
@@ -56,9 +82,16 @@ def fetch_crossref(doi):
         (a.get("family", "") + " " + a.get("given", "")).strip()
         for a in m.get("author", [])[:8])
     year = (m.get("published", {}).get("date-parts") or [[None]])[0][0]
+    # 2026-11-09: volume/issue/article-number are returned by Crossref and were
+    # previously discarded, leaving R16 without its 57(1):289-300 locator.
+    # All fields below come from the API response, none from memory.
     hit = dict(title=(m.get("title") or [""])[0], authorString=authors,
-               journalTitle=(m.get("container-title") or [""])[0],
-               pubYear=year, doi=m.get("DOI", ""), pmid="", pmcid="")
+               journalTitle=((m.get("short-container-title") or [""])[0] or
+                             (m.get("container-title") or [""])[0]),
+               pubYear=year, doi=m.get("DOI", ""), pmid="", pmcid="",
+               issue=m.get("issue", ""), page=(m.get("page") or
+                                               m.get("article-number") or ""),
+               volume=m.get("volume", ""))
     return {"resultList": {"result": [hit]}}
 
 
@@ -76,13 +109,52 @@ def fetch(qtype, value):
         return json.load(r)
 
 
+def first(md, key):
+    v = md.get(key) or []
+    return v[0].get("value", "") if v else ""
+
+
+def verify_companions():
+    """Read institutional repository metadata; never invent a citation field."""
+    rows = []
+    today = date.today().isoformat()
+    for c in COMPANIONS:
+        rec = dict(source_id=c["source_id"], api_url=c["api_url"], relation=c["relation"],
+                   title="", author="", date_issued="", handle="", uuid="",
+                   status="", checked=today)
+        try:
+            req = urllib.request.Request(
+                c["api_url"], headers={"User-Agent": "W0-reference-check/1.0",
+                                       "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                d = json.load(r)
+            md = d.get("metadata") or {}
+            rec.update(title=first(md, "dc.title"),
+                       author=first(md, "dc.contributor.author"),
+                       date_issued=first(md, "dc.date.issued"),
+                       handle=first(md, "dc.identifier.uri"),
+                       uuid=d.get("uuid", ""))
+            ok = (rec["handle"] == c["expected_handle"] and rec["title"] and
+                  rec["author"] and rec["date_issued"])
+            rec["status"] = "VERIFIED" if ok else "NOT_VERIFIED"
+        except Exception as e:
+            rec["status"] = "QUERY_ERROR:" + type(e).__name__
+        rows.append(rec)
+    with open(COMPANION_OUT, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), delimiter="\t",
+                           lineterminator="\n")
+        w.writeheader(); w.writerows(rows)
+    return rows
+
+
 def main():
+    today = date.today().isoformat()
     rows = []
     for rid, qtype, value, why in QUERIES:
         rec = dict(ref_id=rid, query_type=qtype, query=value, purpose=why,
                    status="", pmid="", doi="", title="", authors="",
-                   journal="", year="", volume="", pages="", pmcid="",
-                   checked=date.today().isoformat())
+                   journal="", year="", volume="", issue="", pages="", pmcid="",
+                   checked=today)
         try:
             d = fetch(qtype, value)
             hits = d.get("resultList", {}).get("result", []) if d else []
@@ -103,8 +175,11 @@ def main():
                                     j.get("medlineAbbreviation") or
                                     j.get("title") or ""),
                            year=str(hit.get("pubYear", "")),
-                           volume=str(ji.get("volume", "")),
-                           pages=str(hit.get("pageInfo", "")),
+                           volume=str(hit.get("volume") or ji.get("volume") or ""),
+                           # Europe PMC pageInfo already encodes the locator; the
+                           # explicit issue is used only for Crossref records.
+                           issue=str(hit.get("issue", "") or "") if qtype == "CROSSREF" else "",
+                           pages=str(hit.get("pageInfo", "") or hit.get("page", "") or ""),
                            pmcid=hit.get("pmcid", ""))
             else:
                 rec["status"] = "NOT_VERIFIED"
@@ -121,17 +196,20 @@ def main():
                            lineterminator="\n")
         w.writeheader(); w.writerows(rows)
 
+    companions = verify_companions()
+
     # Human-readable list, generated from the SAME verified rows (no hand-typed
     # citation). Only rows with status VERIFIED may be cited.
-    MD = ROOT / "draft" / "manuscript" / "references.md"
+    MD = MS / "references.md"
     lines = [
         "# Verified reference list (DRAFT, generated from references_verified.tsv)",
         "",
-        "Every entry was retrieved from the Europe PMC REST API (Crossref for the",
-        "non-biomedical statistics journal R16) on %s. No citation is written" %
-        date.today().isoformat(),
-        "from memory. Regenerate both files with `python3 draft/config/verify_references.py`.",
-        "Only entries with `status = VERIFIED` in the TSV may be cited.",
+        "Every numbered entry was retrieved from the Europe PMC REST API (Crossref",
+        "for R16, the non-biomedical statistics journal, and R21, the ATS",
+        "conference abstract absent from Europe PMC) on %s. No citation is" % today,
+        "written from memory. Regenerate all three products with",
+        "`python3 draft/config/verify_references.py`. Only entries with",
+        "`status = VERIFIED` in the TSV may be cited.",
         "",
     ]
     for x in rows:
@@ -142,18 +220,36 @@ def main():
         names = ", ".join(au[:3]) + (", et al" if len(au) > 3 else "")
         j = x["journal"] or "[journal not returned by API]"
         vol = ";" + x["volume"] if x["volume"] else ""
+        iss = "(" + x["issue"] + ")" if x["issue"] else ""
         pg = ":" + x["pages"] if x["pages"] else ""
         pmid = " PMID: %s." % x["pmid"] if x["pmid"] else ""
-        lines.append("%s. %s. %s. %s. %s%s%s. doi:%s.%s" %
+        lines.append("%s. %s. %s. %s. %s%s%s%s. doi:%s.%s" %
                      (x["ref_id"], names, x["title"].rstrip("."), j,
-                      x["year"], vol, pg, x["doi"], pmid))
+                      x["year"], vol, iss, pg, x["doi"], pmid))
+
+    lines += ["", "## Companion source (verified, NOT a numbered reference)", "",
+              "The source below has no DOI/PMID and is not assigned an [R##]",
+              "number. Its metadata was read from its institutional repository's",
+              "DSpace REST API on %s; the persistent handle is the citation." % today,
+              "It is the M.Sc. thesis accompanying the R21 conference abstract",
+              "(same nested case-control study), not an independent replication.",
+              ""]
+    for c in companions:
+        if c["status"] != "VERIFIED":
+            continue
+        lines.append("%s. %s. %s. %s. %s. Repository record uuid %s "
+                     "(DSpace REST API, VERIFIED %s)." %
+                     (c["source_id"], c["author"], c["title"].rstrip("."),
+                      c["date_issued"], c["handle"], c["uuid"], c["checked"]))
     MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     print("\nwrote %d rows -> %s" % (len(rows), OUT))
+    print("wrote %d companion rows -> %s" % (len(companions), COMPANION_OUT))
     print("wrote formatted list ->", MD)
     print("VERIFIED =", sum(r["status"] == "VERIFIED" for r in rows),
           "| NOT_VERIFIED / ERROR =",
           sum(r["status"] != "VERIFIED" for r in rows))
+    print("COMPANION VERIFIED =", sum(c["status"] == "VERIFIED" for c in companions))
 
 
 if __name__ == "__main__":

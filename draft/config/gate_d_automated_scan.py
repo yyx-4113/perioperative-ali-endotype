@@ -16,6 +16,11 @@ Gate D passed.
   * added a CORE-registration check for draft/ manuscript artefacts, and a
     content-level scan for stale, self-contradictory status claims (the previous
     round only checked wording/format, not internal consistency).
+  * 2026-11-09 (21st reference): added reference-integrity assertions. All
+    expectations are DERIVED from references_verified.tsv / references.md; no
+    count such as "21" is hard-coded as a gate expectation. The N/N fraction
+    check is context-restricted so analysis fractions (4/4 regions, 8/8 checks)
+    are not mistaken for a reference count.
 
 Usage: python3 draft/config/gate_d_automated_scan.py
 """
@@ -188,6 +193,72 @@ for name, pat in stale_claims:
     F("stale_status_claim:" + name,
       "FAIL" if hit else "PASS",
       "absent" if not hit else "present: " + hit.group(0)[:90])
+
+# --- 5d. reference integrity (derived from the verified artifacts) ---------
+# 2026-11-09: adding a 21st reference must not leave a stale "20/20" claim, an
+# uncited [R##] id, or a section 10 that diverges from the generated list.
+# Every expectation below comes from the TSV/MD, never from a literal count.
+ref_rows = list(csv.DictReader(
+    open(DRAFT / "manuscript" / "references_verified.tsv", encoding="utf-8"),
+    delimiter="\t"))
+verified_ids = {r["ref_id"] for r in ref_rows
+                if r["status"] == "VERIFIED"}
+n_ver = len(verified_ids)
+cited_ids = set(re.findall(r"\bR\d{2}\b", all_text))
+unknown_ids = sorted(cited_ids - verified_ids)
+F("cited_reference_ids_all_VERIFIED",
+  "PASS" if not unknown_ids else "FAIL",
+  "verified=%d cited=%d unknown=%s" %
+  (n_ver, len(cited_ids), ", ".join(unknown_ids) or "none"))
+F("verified_reference_ids_also_listed", "INFO",
+  "%d verified; uncited: %s" %
+  (n_ver, ", ".join(sorted(verified_ids - cited_ids)) or "none"))
+
+ref_md_lines = [l.strip() for l in
+                (DRAFT / "manuscript" / "references.md")
+                .read_text(encoding="utf-8").splitlines()
+                if re.match(r"^R\d{2}\. ", l)]
+body_r_lines = [l.strip() for l in manuscript_text.splitlines()
+                if re.match(r"^R\d{2}\. ", l)]
+mismatch_r = ([l for l in ref_md_lines if l not in body_r_lines] +
+              [l for l in body_r_lines if l not in ref_md_lines])
+F("section10_matches_generated_reference_list",
+  "PASS" if not mismatch_r and len(ref_md_lines) == n_ver else "FAIL",
+  "generated=%d body=%d mismatches=%d%s" %
+  (len(ref_md_lines), len(body_r_lines), len(mismatch_r),
+   (": " + mismatch_r[0][:70]) if mismatch_r else ""))
+
+# Context-restricted: only N/N followed by "entries" or "in" is a reference
+# count. Analysis fractions (4/4 regions, 8/8 checks, 8/8 PASS) are excluded.
+fractions = [(int(a), int(b)) for a, b in re.findall(
+    r"\b(\d+)/(\d+)\b(?=\s+(?:entries|in\b))", all_text, re.I)]
+bad_fractions = [x for x in fractions if x != (n_ver, n_ver)]
+F("reference_count_fractions_match_TSV",
+  "PASS" if not bad_fractions else "FAIL",
+  "expected=%d/%d found=%s" %
+  (n_ver, n_ver, str(fractions) if bad_fractions else "all consistent"))
+F("no_stale_Twenty_entries_wording",
+  "FAIL" if re.search(r"Twenty entries", all_text) else "PASS",
+  "absent" if not re.search(r"Twenty entries", all_text)
+  else "stale wording present")
+
+comp_rows = list(csv.DictReader(
+    open(DRAFT / "manuscript" / "companion_sources_verified.tsv",
+         encoding="utf-8"), delimiter="\t"))
+F("companion_sources_all_VERIFIED",
+  "PASS" if comp_rows and all(r["status"] == "VERIFIED" for r in comp_rows)
+  else "FAIL",
+  "rows=%d statuses=%s" %
+  (len(comp_rows), ",".join(r["status"] for r in comp_rows)))
+F("companion_handles_cited_in_manuscript",
+  "PASS" if comp_rows and all(r["handle"] in manuscript_text
+                              for r in comp_rows) else "FAIL",
+  "handles=%s" % ",".join(r["handle"] for r in comp_rows))
+before_refs = manuscript_text.partition("## 10. References")[0]
+F("new_competitor_cited_outside_reference_section",
+  "PASS" if before_refs.count("[R21]") >= 2 else "FAIL",
+  "R21 mentions before section 10 = %d (Introduction + Discussion expected)" %
+  before_refs.count("[R21]"))
 
 st = subprocess.check_output(["git", "status", "--porcelain"], text=True).splitlines()
 F("working_tree_state", "INFO",

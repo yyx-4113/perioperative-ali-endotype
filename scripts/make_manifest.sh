@@ -134,6 +134,7 @@ CORE=(
   draft/manuscript/numeric_audit_trail.tsv
   draft/manuscript/references.md
   draft/manuscript/references_verified.tsv
+  draft/manuscript/companion_sources_verified.tsv
   draft/manuscript/tables/table1_instruments_and_power.tsv
   draft/manuscript/tables/table2_official_coloc_regions.tsv
   draft/manuscript/tables/table3_correction_families.tsv

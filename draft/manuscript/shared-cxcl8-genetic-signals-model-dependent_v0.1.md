@@ -41,9 +41,9 @@ be verified live before a journal is chosen.
 | Introduction | DRAFT written | every citation resolved against `references_verified.tsv` |
 | Results / Methods / Limitations / Declarations | DRAFT written | two post-hoc disclosures repeated in Methods §4.1 and §7 |
 | Discussion | DRAFT written | no new claims beyond §5 |
-| Reference list | DRAFT written | 20/20 entries verified via Europe PMC / Crossref |
+| Reference list | DRAFT written | 21/21 entries verified via Europe PMC / Crossref; one repository-verified companion source (C1) is listed in §10 |
 | Tables 1–5, Figures 1–3 | DRAFT artefacts | generated and hashed into MANIFEST at the 2026-11-09 release; not yet cited as evidence in the text |
-| Competitor / prior-work disclosure | PARTIAL | 2026-11-09 live re-check recorded in Gate D; one newly found OLV proteomics report needs author sign-off before citation |
+| Competitor / prior-work disclosure | DONE (author-confirmed 2026-11-09) | the human OLV BALF proteomics report is cited as `[R21]` with companion source C1; no priority claim |
 | Supplementary material | NOT STARTED | 112-row panel, 64-row replication, 9 coloc rows, MANIFEST summary |
 
 ---
@@ -104,9 +104,15 @@ mortality `[R13]`. Perioperative lung injury after CPB and after OLV/thoracic
 resection offers two mechanistically plausible but clinically overlapping
 insults. A recent plasma-proteomic prediction model in CPB-ARDS identified
 early biomarkers `[R20]`, while integrative omics studies have proposed
-molecular subphenotypes `[R05]`. Whether these two surgical contexts constitute
-separable endotypes, however, cannot be settled without paired human
-observations and an adequately powered disease endpoint.
+molecular subphenotypes `[R05]`. A 2026 conference abstract `[R21]` and its
+companion thesis (C1, §10) reported increased ENPP2 and PSME2 in bronchoalveolar
+lavage fluid after OLV in patients who developed postoperative respiratory
+failure. Those are protein-level observations from a separate human cohort;
+they make no claim about genetic instruments or colocalisation, and we do not
+treat them as validation of, or as priority for, any result reported here.
+Whether these two surgical contexts constitute separable endotypes, however,
+cannot be settled without paired human observations and an adequately powered
+disease endpoint.
 
 Genetic evidence could in principle separate shared from context-specific
 mechanisms. Large plasma pQTL resources `[R01, R03, R04]`, curated GWAS summary
@@ -441,6 +447,14 @@ gene set or prediction model, do not claim external validation of CAPS, and do
 not re-use their numerical results; they serve only as literature anchors for
 the biological plausibility of the two surgical contexts.
 
+The same two genes appear in the 2026 human OLV bronchoalveolar-lavage
+proteomics report `[R21]` (with its companion thesis, C1). Concordance in gene
+identity is directional background only: protein abundance and *cis*-pQTL
+instruments are different measurement layers, the outcome definitions and data
+sources differ, and no individual-level data are shared. This is neither a
+replication nor a validation of our colocalisation findings, and no novelty or
+priority is claimed for the ENPP2/PSME2–OLV association.
+
 A more transferable result is the resource audit. `[A49]` of the `[A48]`
 replication rows used a source byte-identical to its discovery GWAS; `[A50]`
 of these had nominal p < 0.05 and would otherwise have been reported as
@@ -548,7 +562,7 @@ claims require a prospectively registered question and independent data.
     exists yet; the data-availability statement is a placeholder. Gate D is
     unsigned, no target journal is selected, and no journal-specific word count
     or iThenticate similarity report exists. A verified reference list does
-    exist (20/20 entries, §10 and `references_verified.tsv`), but that is a
+    exist (21/21 entries, §10 and `references_verified.tsv`), but that is a
     metadata check, not a similarity or journal-metric check. Single author, no
     external funding statement beyond §8.
 
@@ -610,12 +624,16 @@ registered. Two post-hoc amendments are disclosed verbatim in Methods §4.1 and
 Limitations §7 (2026-11-07 estimator; 2026-11-08 primary question). The
 pre-amendment protocol is preserved at git tag `v0.1.0-w0`.
 
-**References.** Twenty entries `[R01]`–`[R20]` are listed in §10. Each was
-verified against the Europe PMC REST API (Crossref for the non-biomedical
-statistics journal `[R16]`) on 2026-11-09 and recorded, with its query and
-returned metadata, in `draft/manuscript/references_verified.tsv`; the
-machine-formatted list is `draft/manuscript/references.md`. No citation,
-journal metric, impact factor, quartile or accession is stated from memory.
+**References.** Twenty-one entries `[R01]`–`[R21]` are listed in §10. Each was
+verified against the Europe PMC REST API (Crossref for `[R16]`, the
+non-biomedical statistics journal, and `[R21]`, a conference abstract not
+indexed by Europe PMC) on 2026-11-09 and recorded, with its query and returned
+metadata, in `draft/manuscript/references_verified.tsv`; the machine-formatted
+list is `draft/manuscript/references.md`. One further source (C1) has no
+DOI/PMID, so it is verified against its institutional DSpace REST API in
+`draft/manuscript/companion_sources_verified.tsv` and cited by persistent
+handle, not as a numbered journal reference. No citation, journal metric,
+impact factor, quartile or accession is stated from memory.
 
 ---
 
@@ -629,14 +647,16 @@ journal metric, impact factor, quartile or accession is stated from memory.
 | 4 | Figures generated but not hashed into MANIFEST | no "Figure X shows…" evidence statement in this draft | **CLOSED 2026-11-09**: tables/figures registered in CORE, MANIFEST regenerated, Gate E re-run, release tagged; figure citations remain deliberately absent |
 | 5 | Gate D executed only to the automatable extent | see the 2026-11-09 revision of `draft/gate_d_automated_report.md` | iThenticate report, named remote URL + Zenodo DOI, journal metrics and author signature |
 | 6 | Status block, Limitations #10 and §4.3 contradicted the completed sections, the verified reference list and §5.5's "no hard-coded count" claim | all four corrected in place 2026-11-09; Gate D now asserts the absence of these stale patterns | none |
-| 7 | 2026-11-09 live competitor re-check found a 2026 ATS/AJRCCM abstract and a University of Manitoba thesis reporting ENPP2 and PSME2 upregulation in human OLV BALF proteomics of postoperative respiratory failure | recorded in `gates/gate_d_novelty_check.md` and the Gate D report; **no priority or "first" claim was added** to the text | **PENDING author decision**: cite and discuss in Introduction/Discussion before submission; requires a verified 21st reference |
+| 7 | 2026-11-09 live competitor re-check found a 2026 ATS/AJRCCM abstract and a University of Manitoba thesis reporting ENPP2 and PSME2 upregulation in human OLV BALF proteomics of postoperative respiratory failure | recorded in `gates/gate_d_novelty_check.md` and the Gate D report; **no priority or "first" claim was added** to the text | **CLOSED 2026-11-09**: resolved by ledger item 8 |
+| 8 | Author confirmed the 21st reference on 2026-11-09; Europe PMC has no record for the ATS abstract, and the companion thesis has no DOI/PMID | added `[R21]` via Crossref (DOI 10.1093/ajrccm/aamag162.4663) and companion source C1 via the institutional DSpace REST API; §10, `references.md`, `references_verified.tsv` and Gate D item 9 synchronised; Introduction/Discussion gained disclosure-only sentences with an explicit non-validation / no-priority boundary | none; R16 also gained the volume/issue/pages already returned by Crossref (`57(1):289-300`) |
 
 ---
 
 ## 10. References
 
 All entries were resolved on 2026-11-09 by `draft/config/verify_references.py`
-against Europe PMC (Crossref for `[R16]`); `status = VERIFIED` for 20/20 in
+against Europe PMC (Crossref for `[R16]` and `[R21]`, neither of which is
+indexed by Europe PMC); `status = VERIFIED` for 21/21 in
 `draft/manuscript/references_verified.tsv`. No journal metric (impact factor,
 JCR/CAS quartile, CiteScore, SCIE status) is stated anywhere in this draft.
 
@@ -670,7 +690,7 @@ R14. Boyle EA, Li YI, Pritchard JK. An Expanded View of Complex Traits: From Pol
 
 R15. Skrivankova VW, Richmond RC, Woolf BAR, et al. Strengthening the Reporting of Observational Studies in Epidemiology Using Mendelian Randomization: The STROBE-MR Statement. JAMA. 2021;326:1614-1621. doi:10.1001/jama.2021.18236. PMID: 34698778.
 
-R16. Benjamini Y, Hochberg Y. Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. J R Stat Soc Series B Stat Methodol. 1995. doi:10.1111/j.2517-6161.1995.tb02031.x.
+R16. Benjamini Yoav, Hochberg Yosef. Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing. Journal of the Royal Statistical Society Series B: Statistical Methodology. 1995;57(1):289-300. doi:10.1111/j.2517-6161.1995.tb02031.x.
 
 R17. 1000 Genomes Project Consortium, Auton A, Brooks LD, et al. A global reference for human genetic variation. Nature. 2015;526:68-74. doi:10.1038/nature15393. PMID: 26432245.
 
@@ -679,3 +699,14 @@ R18. Sollis E, Mosaku A, Abid A, et al. The NHGRI-EBI GWAS Catalog: knowledgebas
 R19. Liu W, Liu Y, Zeng Z. The Identification and Experimental Validation of Monocyte/Macrophage-Related Inflammatory Hub Genes in Ventilator-Induced Lung Injury. Cureus. 2026;18:e112627. doi:10.7759/cureus.112627. PMID: 42597971.
 
 R20. Wang Y, Chen L, Yao C, et al. Early plasma proteomic biomarkers and prediction model of acute respiratory distress syndrome after cardiopulmonary bypass: a prospective nested cohort study. Int J Surg. 2023;109:2561-2573. doi:10.1097/js9.0000000000000434. PMID: 37528797.
+
+R21. Chernet D, Rosa S D S, Kormish J, et al. A103-03 The Impact of One-Lung Ventilation on Development of Postoperative Respiratory Failure During Lung Surgery: A Proteomic Approach for Uncovering Biomarkers. American Journal of Respiratory and Critical Care Medicine. 2026;212(Supplement_1):aamag162.4663. doi:10.1093/ajrccm/aamag162.4663.
+
+**Companion source (verified, not numbered).** The thesis accompanying
+`[R21]` has no DOI/PMID and is not assigned an `[R##]` number. Its metadata
+was read from the institutional DSpace REST API on 2026-11-09 and recorded
+in `draft/manuscript/companion_sources_verified.tsv`; the persistent handle
+is the citation. It reports the same nested case-control study as `[R21]`,
+not an independent replication.
+
+C1. Chernet, Dagem. Effect of one-lung ventilation in developing postoperative respiratory failure after lung resection surgery. 2026-08-15. http://hdl.handle.net/1993/39952. Repository record uuid a90a6e92-bd14-45cc-8e6e-1a3556a96741 (DSpace REST API, VERIFIED 2026-11-09).
