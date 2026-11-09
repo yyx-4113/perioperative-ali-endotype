@@ -12,8 +12,29 @@
 
 **No MD / PhD / MS suffix** is used in any author field.
 
-**Article type.** Hypothesis-generating / methodological re-analysis of public data (journal-specific category pending).
+**Article type.** Hypothesis-generating / methodological re-analysis of public data. Submitted to PLOS ONE under its article-type taxonomy as a "Research Article" (PLOS ONE accepts all rigorously conducted scientific studies regardless of perceived impact; no "category pending" ambiguity remains).
 
-**Measured counts (journal-neutral).** abstract = 370 words, main_text_introduction_to_limitations = 4133 words, references_section = 701 words; 5 main tables, 3 figures, 9 supplementary tables, 21 numbered references plus one repository-verified companion source.
+**Target journal: PLOS ONE** (live-verified 2026-11-09; see `journal_target_metrics.json`).
 
-> These are measured values, not a claim of compliance with any journal's word limit. The target journal is TBD and no impact factor, JCR/CAS quartile, CiteScore, SCIE status, APC or word limit has been looked up or asserted.
+| Attribute | Value | Source / live-verification note |
+|---|---|---|
+| ISSN | 1932-6203 | publisher site |
+| Journal code | PONE | inferred from DOI prefix 10.1371/journal.pone. |
+| Submission system | https://submit.plos.org/ | publisher's own Janeway platform; journal list page self-describes "PLOS One" |
+| SCIE (Web of Science / JCR) | Yes | SCIE gateway + publisher site, checked 2026-11-09 |
+| 2025 JIF | 2.8 | JCR 2026 release (2025 journal impact factor) |
+| JCR quartile | Q2 (Multidisciplinary) | JCR 2026 release |
+| APC | USD 2,477 | PLOS publication-fees page, "All other articles" (payable on acceptance) |
+| Fee assistance | Research4Life (China not eligible) or PLOS Publication Fee Assistance (apply at submission, ~10 business days) | PLOS fees page |
+| Abstract | narrative, <=300 words, no citations | PLOS ONE Author Guidelines |
+| Main-text word limit | none | PLOS ONE Author Guidelines |
+| Reference style | Vancouver / ICMJE citation-sequence (first six authors then et al; NCBI journal abbreviations) | PLOS ONE Author Guidelines |
+| Data Availability | statement retained in manuscript | PLOS ONE policy |
+| Funding / Competing Interests | provided in the submission system, not in the manuscript body | PLOS ONE policy |
+| Cover letter | <=1 page | PLOS ONE Author Guidelines |
+
+**Measured counts (PLOS ONE v1.1 derivative, 2026-11-09).** abstract = 268 words (narrative, no citations, within the <=300 limit); main_text (Introduction through Declarations) = 4423 words (PLOS ONE imposes no main-text word limit, so this is informational only); references_section = 725 words; 21 numbered references (Vancouver citation-sequence, all resolved and verified 21/21); 5 main tables, 3 figures, 9 supplementary tables, plus one repository-verified companion source (C1).
+
+> Note on the previous (journal-neutral v1.0) count: v1.0 reported abstract = 370 words, main_text = 4133, references = 701. The abstract was rewritten to a PLOS ONE-compliant narrative (268 words, citations removed), the main text was expanded slightly by three in-body method citations (limma, clusterProfiler, Benjamini-Hochberg, which PLOS ONE's no-citation abstract rule required to move out of the abstract), and references were renumbered to Vancouver sequence. These are formatting/rearrangement changes only; no scientific number or `[A##]` conclusion was altered between v1.0 and v1.1.
+
+**Internal audit labels.** Every `[A##]` tag resolves to `numeric_audit_trail.tsv`. These labels are internal traceability markers and will be stripped at final copyedit; they are currently retained in v1.1 for auditability.

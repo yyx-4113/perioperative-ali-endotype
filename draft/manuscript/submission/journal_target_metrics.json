@@ -1,0 +1,34 @@
+{
+  "target_journal": "PLOS ONE",
+  "issn": "1932-6203",
+  "journal_code": "PONE",
+  "doi_prefix": "10.1371/journal.pone.",
+  "submission_system_url": "https://submit.plos.org/",
+  "journal_list_url": "https://submit.plos.org/journals/",
+  "verified_2026_11_09": {
+    "scie": true,
+    "scie_source": "Web of Science / JCR gateway (Science Citation Index Expanded) + publisher site",
+    "jif_2025": 2.8,
+    "jif_source_year": "JCR 2026 release (2025 journal impact factor)",
+    "jcr_quartile": "Q2",
+    "jcr_category": "Multidisciplinary",
+    "cas_quartile_2025": "Q2 (note: CAS and JCR Q may differ; recorded as JCR Q2)",
+    "apc_usd": 2477,
+    "apc_source": "PLOS publication-fees page, 'All other articles' (payable on acceptance)",
+    "fee_assistance": "Research4Life (China not in Group A/B reduction) or PLOS Publication Fee Assistance (apply at submission, ~10 business days)",
+    "abstract_max_words": 300,
+    "abstract_structured": false,
+    "abstract_no_citations": true,
+    "main_text_word_limit": null,
+    "reference_style": "Vancouver / ICMJE citation-sequence (first six authors then et al; NCBI journal abbreviations)",
+    "data_availability_in_manuscript": true,
+    "funding_in_manuscript": false,
+    "competing_interests_in_manuscript": false,
+    "cover_letter_max_pages": 1
+  },
+  "verification_notes": [
+    "Submission URL verified live: submit.plos.org journals list page self-describes 'PLOS One' with external link to journals.plos.org/plosone/; journal code PONE inferred from DOI prefix 10.1371/journal.pone.",
+    "APC $2,477 from PLOS fees page 'All other articles' rate; matches candidate-journal file.",
+    "No journal metric was taken from memory; all values sourced live on 2026-11-09."
+  ]
+}

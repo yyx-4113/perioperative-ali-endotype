@@ -386,3 +386,22 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 | 6 | 落盘 | ✅ `draft/manuscript/submission/journal_candidates_verified_2026-11-09.md`（可勾选清单 + 推荐 + 待实测项 + 来源清单）；本文件为工作文档，**不进入 v1.0 发布 MANIFEST、不重跑 Gate、不新建 release tag** |
 
 **仍 PENDING（阻塞投稿）**：选定刊后的投稿网址实测、Author Guidelines 字数/格式、APC/waiver、把刊名写入 A 稿 title page/cover letter 并做期刊专属重排（含移除 §9 账本）、Gate D 新增目标期刊 live 指标断言；以及 11-20 MIMIC 决策、JWT 重签、Zenodo DOI、iThenticate、作者签字。
+
+## 7.17 2026-11-09 A 稿 PLOS ONE 专属重排 v1.1（选定刊后执行）
+
+**触发**：作者从候选刊中选 **PLOS ONE**，要求实测投稿入口/APC/Author Guidelines，并把刊名与 live 指标写入 title page / cover letter、做期刊专属重排（含移除内部 §9 账本），最后给 Gate D 加目标期刊 live 指标断言。
+
+| # | 动作 | 状态 |
+|---|---|---|
+| 1 | 投稿入口 / APC / 指南实测 | ✅ `submit.plos.org`（PLOS 自有 Janeway 平台，非 Editorial Manager）；期刊列表页自述 "PLOS One"、DOI 前缀 `10.1371/journal.pone.` → 期刊代码 **PONE**；APC **$2,477**（"All other articles"，acceptance 时付）；Author Guidelines：摘要叙述式 ≤300 词禁引文、正文无词限、参考文献 Vancouver/ICMJE 引文序列、Data Availability 入正文、Funding/COI 走投稿系统、cover letter ≤1 页 |
+| 2 | live 指标登记 | ✅ `draft/manuscript/submission/journal_target_metrics.json`（target_journal/issn/journal_code/doi_prefix/submission_system_url + verified_2026_11_09：scie=true、jif_2025=2.8、jcr_quartile=Q2、apc_usd=2477、abstract_max_words=300、reference_style=Vancouver…）；全部 2026-11-09 实测，无凭记忆 |
+| 3 | 期刊专属重排稿 v1.1 | ✅ `..._plosone_v1.1.md` 由 v1.0 **确定性生成**（构建器 `config/build_plosone_manuscript.py`），**绝不改 v1.0**；改动仅：摘要重写为叙述式 268 词（无引文）、多引用括号对归一化、3 处方法引用补入正文（limma/clusterProfiler/Benjamini-Hochberg，原仅出现在将被删的摘要）、Vancouver 引文重编号、移除 §9 账本；**科学正文逐字节不变**（[A##] 审计标签 119 个保留） |
+| 4 | 引用完整性 | ✅ 21/21 引用与正文引用一一对应（1–21），无残留 `[Rxx]`；正文引用精确使用 1–21；参考文献条目 [1]–[21] 齐全 |
+| 5 | 实测字数（v1.1） | ✅ 摘要 268 词（≤300、无引文合规）、正文 Introduction→Declarations 4423 词（PLOS ONE 无正文词限）、参考文献 725 词、21 条 Vancouver；5 主表 + 3 图 + 9 补充表 + 1 companion 源 |
+| 6 | 投稿包更新 | ✅ title page（写入 PLOS ONE + live 指标表 + 标注 v1.0→v1.1 字数差异为格式改动非科学改动）、cover letter（PLOS ONE 专属、≤1 页、保留剩余阻塞项）、submission_checklist（B4/B5/B6 标已处理，其余 B1/B2/B8/B9/B10/B11/B12/B13/B14 维持 OPEN） |
+| 7 | Gate D 新增断言 | ✅ `gate_d_automated_scan.py` §5f：读 `journal_target_metrics.json`，断言 v1.1 头部声明 target_journal/SCIE/JIF 2.8/JCR Q2/APC $2,477、摘要词数 ≤300、摘要无引文、指标记录内部一致（DOI 前缀/期刊代码/投稿 URL 互校）；**期望值全部由 JSON 派生，无硬编码** |
+| 8 | MANIFEST 重算 | ✅ `scripts/make_manifest.sh` CORE 补入 4 个新产物（v1.1.md、journal_target_metrics.json、journal_candidates_verified_2026-11-09.md、config/build_plosone_manuscript.py）；MANIFEST 223→**227** |
+| 9 | 全门复跑 | ✅ Gate A/B/C/E/D 全 PASS：A（26 行、MIMIC 锁）、B（8 蛋白方法契约满足）、C（10 必需要件齐全、全 null 保留）、D（38 PASS / 0 FAIL，含 §5f 全部 PASS）、E（227/227 哈希一致 + 全 git 跟踪）；无 `[A##]` 科学值变更 |
+| 10 | 提交 | ✅ commit（无新建 release tag；仍 NOT submittable） |
+
+**仍 PENDING（阻塞投稿）**：B1（实名仓库 URL + tag）、B2（Zenodo DOI）、B8（Data Availability 填实）、B9（iThenticate）、B10（作者签字）、B11（11-20 MIMIC 决策）、B12（JWT 重签）、B13（ARDS 7 步链）、B14（伦理清单若刊要求）；且 v1.1 头部 119 个 `[A##]` 审计标签与 derivative 说明将在终稿 copyedit 时剥离。本回合**未重跑任何分析、未改任何科学 `[A##]` 值**，仅期刊格式化与投稿准备。

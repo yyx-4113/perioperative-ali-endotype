@@ -152,7 +152,9 @@ CORE=(
   draft/config/build_supplement.py
   draft/config/build_submission_package.py
   draft/config/build_manuscript_docx.py
+  config/build_plosone_manuscript.py
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_v1.0.md
+  draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.1.md
   draft/manuscript/supplement/supplementary_material.md
   draft/manuscript/supplement/supplement_index.tsv
   draft/manuscript/supplement/supplementary_numeric_audit.tsv
@@ -172,6 +174,8 @@ CORE=(
   draft/manuscript/submission/word_counts.tsv
   draft/manuscript/submission/docx_content_check.tsv
   draft/manuscript/submission/shared-cxcl8-genetic-signals-model-dependent_v1.0.docx
+  draft/manuscript/submission/journal_target_metrics.json
+  draft/manuscript/submission/journal_candidates_verified_2026-11-09.md
 )
 
 : > MANIFEST

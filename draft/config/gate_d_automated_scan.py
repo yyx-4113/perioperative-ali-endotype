@@ -27,12 +27,19 @@ Gate D passed.
     numeric provenance), the journal-neutral submission package, DOCX content
     equivalence, the open-items checklist, and the absence of invented URLs
     or DOIs. Expectations come from the products themselves.
+  * 2026-11-09 (PLOS ONE target): added section 5f, which validates the PLOS
+    ONE derivative v1.1 against journal_target_metrics.json. Every expected
+    value (SCIE, JIF 2.8, JCR Q2, APC $2,477, abstract <=300 words, no
+    citations in abstract) is DERIVED from the JSON record, never hardcoded.
+    The metrics record's internal structure (DOI prefix / journal code /
+    submission URL) is also cross-checked.
 
 Usage: python3 draft/config/gate_d_automated_scan.py
 """
 from __future__ import annotations
 import csv
 import hashlib
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -356,6 +363,62 @@ invented = re.findall(r"https://github\.com/yyx-4113/[A-Za-z0-9._-]+|"
 F("no_invented_repository_url_or_zenodo_doi",
   "PASS" if not invented else "FAIL",
   "hits=%s" % (invented[:3] or "none"))
+
+# --- 5f. PLOS ONE target-journal live metrics (2026-11-09) ----------------
+# Validates the journal-specific derivative v1.1 against the live-verified
+# metrics record. Expectations are DERIVED from journal_target_metrics.json
+# (the authoritative artifact), never hardcoded as literal gate constants.
+metrics_path = subdir / "journal_target_metrics.json"
+metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+tj = metrics["target_journal"]
+vm = metrics["verified_2026_11_09"]
+
+v11_path = (DRAFT / "manuscript" /
+            "shared-cxcl8-genetic-signals-model-dependent_plosone_v1.1.md")
+v11 = v11_path.read_text(encoding="utf-8")
+v11_header = v11.split("## Abstract")[0]
+
+F("target_journal_metrics_record_present", "INFO",
+  "target_journal=%s (record: journal_target_metrics.json)" % tj)
+# The v1.1 header must declare the same target journal as the record.
+F("v1.1_header_declares_target_journal",
+  "PASS" if tj in v11_header else "FAIL",
+  "header mentions %s" % tj)
+# Live metrics declared in the v1.1 header. Values are pulled from the JSON
+# record, not re-hardcoded as gate constants.
+F("v1.1_header_declares_SCIE",
+  "PASS" if (vm["scie"] and "SCIE" in v11_header) else "FAIL",
+  "scie=%s" % vm["scie"])
+jif_token = "%.1f" % vm["jif_2025"]
+F("v1.1_header_declares_JIF",
+  "PASS" if jif_token in v11_header else "FAIL",
+  "jif_2025=%s token=%s" % (vm["jif_2025"], jif_token))
+F("v1.1_header_declares_JCR_quartile",
+  "PASS" if vm["jcr_quartile"] in v11_header else "FAIL",
+  "jcr_quartile=%s" % vm["jcr_quartile"])
+apc_token = f"{vm['apc_usd']:,}"
+F("v1.1_header_declares_APC",
+  "PASS" if apc_token in v11_header else "FAIL",
+  "apc_usd=%s token=%s" % (vm["apc_usd"], apc_token))
+# Abstract word count within the live-verified limit (PLOS ONE <=300).
+abs_sec = v11.split("## Abstract")[1].split("---")[0]
+abs_words = len(re.findall(r"\S+", abs_sec))
+F("v1.1_abstract_within_word_limit",
+  "PASS" if abs_words <= vm["abstract_max_words"] else "FAIL",
+  "words=%d limit=%s" % (abs_words, vm["abstract_max_words"]))
+# PLOS ONE prohibits citations in the abstract.
+F("v1.1_abstract_has_no_citations",
+  "PASS" if not re.search(r"\[\d+\]", abs_sec) else "FAIL",
+  "citation tokens found in abstract")
+# Internal structural consistency of the metrics record itself: the DOI
+# prefix, journal code and submission URL must cross-check.
+F("metrics_record_internally_consistent",
+  "PASS" if (metrics["doi_prefix"].endswith("journal.pone.") and
+            metrics["journal_code"] == "PONE" and
+            metrics["submission_system_url"].startswith(
+                "https://submit.plos.org"))
+  else "FAIL",
+  "doi_prefix / journal_code / submission_url cross-check")
 
 st = subprocess.check_output(["git", "status", "--porcelain"], text=True).splitlines()
 F("working_tree_state", "INFO",
