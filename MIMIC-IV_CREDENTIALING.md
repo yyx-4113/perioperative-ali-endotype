@@ -251,3 +251,52 @@
 - **预计时间线**：以 2026-11-06 为起点，官方口径 **1–2 周**（约 **2026-11-20 前**）出审核结果 → 通过后签 MIMIC-IV DUA → 选 BigQuery 访问 → 解锁 Layer 3。
 - **方案含义**：Layer 3 仍为 **"已就绪待解锁"** —— SQL、人群定义、endotype 聚类稳定性与 CAPS 报告风险因子的方向性一致性检验计划须**预先写好**，一旦授权即执行；**Layer 1 / 2 不依赖 MIMIC**，但仍须先完成 W0 的 OpenGWAS ID 核实与 IV 数/效力探针（见 `PROTOCOL.md` §11 时间线）。Layer 3 无蛋白测量，**不声称 CAPS 外部验证**。
 - **合规提醒（重申）**：审核期及之后，MIMIC 数据**零留存**——绝不喂云端 LLM，只走 SQL / 本地脚本；论文不发个体级数据；衍生集命名须加 "Ext"（如 `MIMIC-IV-Ext-PeriopALI`）。
+
+---
+
+## 14. 2026-11-09 状态核查（作者反馈两个邮箱均未收到确认邮件）
+
+**触发**：作者反馈 PhysioNet 未发来确认邮件，且申请回执中登记的备用邮箱同样未收到。本轮**只做只读核查**：未登录 PhysioNet、未发送任何邮件、未修改申请、未重跑任何分析。
+
+### 14.1 邮箱实测（QQ 邮箱连接器，只读）
+
+| 范围 | 结果 |
+|---|---|
+| 收件箱 2026-11-04 起全量（30 封） | 仅 3 封 PhysioNet 自动回执：Account Activation（UTC 11-05 14:06）、training application notification（UTC 17:24）、credentialing application notification（UTC 17:45 = 北京时间 11-06 01:45）。**无任何审核结果信 / reference 确认信** |
+| 垃圾箱 2026-11-01 起全量（6 封） | 无 `physionet.org` 来信，未被误拦 |
+| 备用邮箱（`suda-edu.cn` 域） | 作者本人 2026-11-09 反馈：同样未收到 |
+
+### 14.2 官方口径（2026-11-09 live 核实原文）
+
+- credentialing 回执原文：`Please allow one week for your application to be reviewed and processed`，状态页 `https://physionet.org/credential-application/`。
+- training 回执**独立**，状态页 `https://physionet.org/settings/training/`。官方 FAQ 明确 credentialing 与 training 是**两条独立审核**，CITI training report 也须 approved 后才能签 DUA——本档案 §13 此前只跟踪了 credentialing，此处补记 training 状态同样待查。
+- FAQ Q1：`Approval time typically takes 1-2 weeks`；Q2：`If your status has remained pending for more than a week, a confirmation email may have been sent to your reference ... ask your reference to check if they have received an email from credentialing@physionet.org that requires a response`；Q3：按收到顺序审核，**不提供加急**。
+- MIMIC Getting Started：`When your application has been approved you will receive an email notification`；`Do not list yourself as reference`；`Submissions that are clearly incomplete, incorrect, or frivolous may be discarded without notice`。
+- 官方联系：`contact@physionet.org`（About 页）；reference 确认信发件地址 `credentialing@physionet.org`（FAQ Q2）。
+
+### 14.3 时间判断（**不改变任何既有结论**）
+
+申请提交 2026-11-06。2026-11-09 是第 **3** 天，**未到回执承诺的一周，也远未到 FAQ 的 1–2 周**；发给 reference 的确认信按 FAQ Q2 是在「Pending 超过一周」后才需要排查。因此两个邮箱都没有确认信，**当前属于正常等待，不构成异常、也不构成被拒证据**。三封自动回执反而证明申请已进入系统。
+
+| 时点 | 含义 |
+|---|---|
+| **2026-11-13** | 满一周 → 首次触发 FAQ Q2 排查（让 reference 查收 `credentialing@physionet.org`，含垃圾箱，并及时回复） |
+| **2026-11-20** | 台账预计上限；**同日 OpenGWAS JWT 到期 + G2 决策点**。仍未授权 → 按 `PROTOCOL.md` §5.5 降级，A 稿直接走，不回插 MIMIC 结果 |
+
+### 14.4 ⚠️ 待作者核实（**未核实前不得写成结论**）
+
+1. 申请回执中 reference 邮箱域名记为 `suda-edu.cn`。系统 DNS 实测该域**有 MX**（阿里企业邮 `mx1/2/3.qiye.aliyun.com`），**能收信**，故「两个邮箱都没收到」不是域名不存在或退信导致的。
+2. 但苏州大学官方教职工邮箱域为 `@suda.edu.cn`（校方 ITS 页；MX 为网易企业邮）；`@suda-edu.cn` **不是官方域**，疑似把 `.` 误写成 `-`。
+3. 该地址前缀与作者 CITI 账号 `yyx-4113` 一致，且 CITI 注册通知亦发至该地址。若它其实是**作者本人的备用邮箱**，则 reference 栏等于填了自己，违反官方 `Do not list yourself as reference`，且确认信不会到达真实推荐人。
+4. 回执中登记的 reference 姓名与该邮箱是否属于同一人、是否需要撤回/更正，**只能由作者本人登录状态页核实**；本轮未替作者判定、未向 PhysioNet 发信、未改动申请。按隐私纪律，**完整个人邮箱与推荐人姓名不写入仓库**。
+
+### 14.5 建议动作（按时间，均需作者本人执行）
+
+| 时点 | 动作 |
+|---|---|
+| 立即 | 登录 `https://physionet.org/credential-application/` 查看 Decision（Pending / 需补材料 / 退回），并同时查 `https://physionet.org/settings/training/` 的 CITI report 状态。**状态页是唯一权威状态源，比等邮件可靠** |
+| 立即 | 核对 reference 姓名与邮箱是否匹配、是否为本人邮箱；若确为笔误，查看状态页有无 Edit / Withdraw 入口，无则通过 `contact@physionet.org` 或回复 `credentialing@physionet.org` 请求更正（**需作者明确确认后才可代拟邮件**） |
+| 11-13 | 仍 Pending → 请真实推荐人查收 `credentialing@physionet.org` 来信（含垃圾箱）并及时回复 |
+| 11-20 | G2 决策点 + JWT 重签；未授权则 Layer 3 保持 `LOCKED`，A 稿按 §5.5 降级直走 |
+
+**合规红线不变**：MIMIC 数据零留存、绝不喂云端 LLM、不发个体级数据、衍生集命名加 `Ext`；Layer 3 仍为 `LOCKED`。

@@ -320,3 +320,19 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 | 6 | CORE 登记与封版 | ✅ `companion_sources_verified.tsv` 加入 `make_manifest.sh` CORE；重生成 MANIFEST、重建数字审计表（仅 `[A72]`/`[A73]` 随仓库状态动态回读）、重跑 Gate A/B/C/E 与 Gate D、commit 并移动 annotated tag |
 
 **仍 PENDING（阻塞投稿，不阻塞封版）**：同 §7.11 末尾清单，但其中「第 21 条竞品参考文献的作者确认」已闭合；iThenticate、实名远端仓库 URL + Zenodo DOI、目标期刊及其 IF/JCR/分区/字数 live 核实、作者签字、补充材料、11-20 MIMIC 结果与 JWT 重签决策点、ARDS 7 步链 `PENDING` 不变。
+
+
+## 7.13 2026-11-09 MIMIC credentialing 状态核查（只读，未改任何结论）
+
+**触发**：作者反馈 PhysioNet 确认邮件未到，且申请回执登记的备用邮箱同样未收到。完整证据与官方原文见 `MIMIC-IV_CREDENTIALING.md` §14。
+
+| # | 动作 | 状态 |
+|---|---|---|
+| 1 | 邮箱只读核查 | ✅ 收件箱 11-04 起 30 封 + 垃圾箱 6 封，仅 3 封 11-06 自动回执（Account Activation / training / credentialing），无审批信、无误拦；备用邮箱由作者本人反馈同样未收到 |
+| 2 | 官方口径 live 核实 | ✅ FAQ / Getting Started / About 页原文：审核 1–2 周；**Pending 超过一周**才排查 reference 确认信；不提供加急；审核通过才发通知；禁止自己作 reference；`contact@physionet.org` / `credentialing@physionet.org` |
+| 3 | 时间判断 | ✅ 11-06 提交 → 11-09 仅第 3 天，**未到一周**，两邮箱无信属正常等待，**不构成异常或被拒证据**；§7.8 的 11-20 决策点与 `PROTOCOL.md` §5.5 降级路径**均不变** |
+| 4 | 疑点留痕 | ⚠️ 回执中 reference 邮箱域名 `suda-edu.cn`：DNS 实测有 MX（阿里企业邮）可收信，但非苏大官方域 `@suda.edu.cn`；是否为本人邮箱 / 笔误**待作者登录状态页核实**。本轮未判定、未登录、未发信、未改申请；完整个人邮箱与推荐人姓名不写入仓库 |
+| 5 | 补记 | ✅ 官方 FAQ 明确 **credentialing 与 CITI training report 是两条独立审核**，本轮补记 training 状态同样待查（此前 §13 只跟踪 credentialing） |
+| 6 | 封版 | ✅ 仅追加两份文档台账；重生成 MANIFEST、重跑 Gate A/B/C/E 与 Gate D、commit 并移动 annotated tag；**未重跑任何分析、未改任何 `[A##]` 数字** |
+
+**触发节点**：2026-11-13（满一周）→ FAQ Q2 排查；2026-11-20（G2 决策点 + JWT 到期同日）→ 未授权则 A 稿按 §5.5 降级直走。Layer 3 保持 `LOCKED`，MIMIC 零留存红线不变。
