@@ -426,8 +426,8 @@ beta/se 完全相同）。脚本现内置来源核查：每个复制集与其发
 | HMOX1 / TLR2 × Ferritin | 0.0061 / 0.038 | 复制集 0 IV，不可评估 | — |
 
 ⚠️ **样本重叠**：多数复制 GWAS 含 UK Biobank 参与者，与发现集重叠 → 这是**技术/分析复制**（检验不同
-基因分型、填补、表型定义的稳健性），**不是独立人群复制**；且 distinct-source 中最小 BH(64)=0.208，
-仍未过全局 FDR。稿件不得写成「independent replication」。
+基因分型、填补、表型定义的稳健性），**不是独立人群复制**；BH(64) 由 `p` 列重算后最小值 = **1.6555584×10⁻⁵**（ENPP2×Platelet_repl），**64 检验中有 1 项过全局 FDR**，但仍是 UK Biobank 重叠的 distinct-source 技术复制。稿件不得写成「independent replication」。
+（**2026-11-09 勘误**：原写「distinct-source 中最小 BH(64)=0.208，仍未过全局 FDR」，该值来自 `config/decode_mr_replication.py` 的 rank/index 错配列；脚本与哈希产物已修，详见 §16。）
 
 ### 13.4 ENPP2 稳健性（`data/` 交叉验证脚本输出，R `MendelianRandomization`）
 
@@ -458,8 +458,10 @@ beta/se 完全相同）。脚本现内置来源核查：每个复制集与其发
    **不是 ARDS 因果证据**，不得替换 §12 的 ARDS 结论，也不得在 abstract 里混用。
 2. 结局面板虽在结果前固定，但**配对优先级是在看过探索性面板后确定的** →
    一律标注 **hypothesis-generating / exploratory**，不得称 confirmatory。
-3. 全局 BH(112) 与 BH(64) 均**未过 FDR**；复制集样本重叠 → 必须同时报告这两点，
-   不得只报 p=2.59e-07。
+3. 全局 BH(112) **未过 FDR**（min q = 0.105479024），但 BH(64) **有 1 项过**
+   （ENPP2×Platelet_repl，q = 1.6555584×10⁻⁵）；复制集样本重叠 → 必须同时报告
+   这两点，不得只报 p=2.59e-07，也不得把该项称为独立人群复制。
+   （**2026-11-09 勘误**：原写「BH(112) 与 BH(64) 均未过 FDR」，见 §16。）
 4. 严禁写「发现 ARDS 的新因果蛋白」「独立复制成功」「co-localisation confirmed for ARDS」。
 
 ### 13.7 本阶段新增/变更文件
@@ -922,6 +924,24 @@ ENPP2 未获独立人群复制、ARDS 结论仍受 716 例样本量限制。
 ② **面板 112 行 `note` 已原地修正**：`config/materialize_panel_method_labels.py` 按每行自带的 `n_iv` + config 的 `mr_min_iv_for_ivw=3` 重新派生标签，与修订后生成器 `config/decode_mr_panel.py:305-332` 的模板逐字一致（脚本内含模板漂移断言）。**70 行标签改变、0 个非 note 单元格改变**，逐字节对照 tag `v0.2.0-protocol-amendment` PASS；标签分布 55 单 IV Wald / 39 多 IV `IVW_fixed` / 15 `n_iv=2` exploratory / 3 `NO_HARMONISED_IV`。**不需要 live OpenGWAS JWT、不需要重拉关联数据**：修标签是元数据操作，重跑生成器反而会静默替换 112 个已哈希估计，故明确不做。产物：`layer1/decode_mr_panel_note_correction_audit.tsv` + `_summary.tsv`。
 
 **红线不变**：内表型/血细胞阳性不是 ARDS 因果；coloc INDETERMINATE 不写成"无共定位"；Du 2021 不作为可用结局；ARDS 7 步链维持 `PENDING`；稿件 Methods 与 Limitations 必须双处披露本次 post-hoc 修订，否则不得写 "pre-specified primary analysis"。
+
+---
+
+## 16. 2026-11-09 数值勘误（append-only，正文两处已就地改正并注明原文）
+
+**起因**：为 A 路线稿件把「文档派生数字」落成可复算产物时，逐行核对权威 TSV，发现三处文档陈述与产物不符；按 2026-09-27 审核纪律，先审生成脚本的实现，再修产物，最后做全下游一致性扫描。
+
+| # | 被取代的旧陈述 | 产物值 | 根因 |
+|---|---|---|---|
+| 1 | Addendum 5（在 `W0_MANUSCRIPT_STATEMENTS` 中）历史 8 蛋白家族 `Bonferroni = 1` | min Bonferroni = `0.93060432531161597`（MMP9）；8 行中 7 行被 clip 到 1 | 把「行的值」当成「家族最小值」；同文档自身 L803 已写 `0.930604 → 0.814279` |
+| 2 | 「40 个疾病终点全 null」 | 40 个 DISEASE 行中 **1 个** nominal p<0.05（PSME2×Sepsis_critical_care，p=0.0430228）、**0 个** FDR 存活；全局 BH(112) min q = `0.105479024` | 把「无 FDR 存活」简写成「null」 |
+| 3 | 「最小 BH(64)=0.208，无全局 FDR 显著」 | min BH(64) = `1.6555584×10⁻⁵`（ENPP2×Platelet_repl，p=2.58681×10⁻⁷），55 个有 p 的行中 **1 个** FDR 存活 | **上游代码 bug**：`config/decode_mr_replication.py` 把按原索引存的 `bh[i]` 按 rank 写成 `bh[j]`，40/55 行 q 值错配 |
+
+**修复内容**：`config/decode_mr_replication.py` 改为按原索引写回；新增 `config/repair_replication_bh64.py`，从既有 `p` 列以 m=64 重算 BH，只替换 `layer1/decode_mr_replication.tsv` 的 `p_BH64` 单元格。逐单元格字节级 diff 对照 `HEAD` 确认：β/SE/p/effect/CI/Q/verdict/source_status **全部逐字不变**，CRLF 与列序不变；**未重跑 MR、未用 JWT/网络**。R `p.adjust(p,"BH",n=64)` 独立复核 **8/8 PASS**（最大绝对差 4.8×10⁻⁷，全部来自 `%.6g` 六位有效数字舍入；最大相对差 1.68×10⁻⁶）。修补前状态保存在 `C:\Users\Administrator\w0_replication_bh64_backup_20261109\`、`draft/layer1/*_PREREPAIR_20261109.tsv` 与 git 历史；逐行审计见 `layer1/replication_bh64_repair_audit.tsv`。
+
+**结论边界不变**：该 FDR 存活项是 UK Biobank 重叠的 `DISTINCT_SOURCE_TECHNICAL_REPLICATION`，**不是独立人群复制**；真正非 UKB 的 ENPP2 复制仍为 `p=0.949776, NOT_replicated`。112 面板仍无任何检验过 BH(112)。不得写成「independent replication」或 ARDS 因果证据。
+
+**派生数字产物（新建）**：`draft/layer1/derived_family_bonferroni_reconciliation.tsv`、`derived_panel_multiplicity.tsv`、`derived_replication_audit.tsv`、`derived_numbers_summary.tsv`、`derived_numbers_rcheck.tsv`，以及可复算脚本 `draft/config/recompute_derived_numbers.py` + R 独立复核 `draft/config/verify_derived_numbers.R`。三处勘误的完整英文台账见 `W0_MANUSCRIPT_STATEMENTS_2026-11-06.md` Addendum 6。
 
 
 

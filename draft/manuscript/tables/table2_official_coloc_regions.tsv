@@ -1,0 +1,5 @@
+region	gene	outcome	n1	n2	n_snp	n_CS_pQTL	n_CS_outcome	n_credible_set_pairs	max_PP_H3	max_PP_H4	best_shared_snp	style_max_PP_H4	abs_diff_max_PP_H4	ld_min_eigenvalue	n_negative_LD_eigenvalues	official_verdict	source
+CXCL8	CXCL8	Neutrophil_count	35365	563946	864	2	9	18	0.999806357751737	0.968144991843966	rs72652916	0.963915	0.00422999184396655	-1.2451035e-05	56	H4_CONFIRMED_by_official	layer1/coloc_susie_official_all_regions.tsv
+ENPP2_CRP	ENPP2	CRP	35365	353466	1588	9	0	0			NONE			-3.640989e-05	114	INDETERMINATE_no_credible_set_official	layer1/coloc_susie_official_all_regions.tsv
+ENPP2_Platelet_count	ENPP2	Platelet_count	35365	600968	2030	10	2	20	0.999823889391707	0.000251063802260055	NONE	0.000163502	8.75618022600553e-05	-4.0342103e-05	168	H3_CONFIRMED_by_official_no_H4	layer1/coloc_susie_official_all_regions.tsv
+CD163_Monocyte_count	CD163	Monocyte_count	35365	563946	487	0	2	0			NONE			-9.295871e-06	37	INDETERMINATE_no_credible_set_official	layer1/coloc_susie_official_all_regions.tsv

@@ -186,8 +186,15 @@ def main():
     for rank in range(len(tested) - 1, -1, -1):
         i = order[rank]; v = min(prev, ps[i] * 64 / (rank + 1))
         bh[i] = min(1.0, v); prev = v
-    for j, i in enumerate(order):
-        tested[i]["p_BH64"] = "%.6g" % bh[j]
+    # BUGFIX 2026-11-09 (ROADMAP section 7.10): bh[] is indexed by the ORIGINAL
+    # row position (`bh[i]` above), NOT by rank. The previous code wrote
+    # `bh[j]` with `j` enumerating `order`, which scrambled the corrected
+    # p-values across 40/55 tested rows (earlier documents mis-stated 41/55)
+    # and produced a spurious
+    # "min BH(64) = 0.208, no FDR survival" in downstream documents.
+    # Iterate over original positions so each row receives its own q.
+    for i in range(len(tested)):
+        tested[i]["p_BH64"] = "%.6g" % bh[i]
     for r in rows:
         r.setdefault("p_BH64", "")
 

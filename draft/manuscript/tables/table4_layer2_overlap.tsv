@@ -1,0 +1,27 @@
+section	analysis	metric	value	detail	source
+overlap	main	jaccard_observed	0.265927977839335	Jaccard of GO-BP term sets; CPB 497, OLV 874 terms, 288 shared	layer2/overlap_permutation.tsv
+overlap	main	hypergeometric_overlap_p	7.33078973582674e-118	phyper over GO-BP term universe	layer2/overlap_permutation.tsv
+overlap	main	n_permutations	10000	from config/thresholds/overlap_permutation_n (never hardcoded)	layer2/overlap_permutation.tsv
+overlap	main	permutation_p	9.99900009999e-05	(1 + #{null >= observed}) / (1 + n_perm); null = size-matched random gene sets re-enriched	layer2/overlap_permutation.tsv
+overlap	main	null_median	0		layer2/overlap_permutation.tsv
+overlap	main	null_ci95_low	0	2.5% quantile of null	layer2/overlap_permutation.tsv
+overlap	main	null_ci95_high	0	97.5% quantile of null	layer2/overlap_permutation.tsv
+overlap	main	n_cpb_deg_genes	1880		layer2/overlap_permutation.tsv
+overlap	main	n_olv_deg_genes	1029		layer2/overlap_permutation.tsv
+overlap	main	n_common_universe_genes	13013	human ortholog space	layer2/overlap_permutation.tsv
+overlap	main	seed	20261107	fixed and recorded for reproducibility	layer2/overlap_permutation.tsv
+overlap	timepoint_matched	jaccard	0.0741324921135647	[EXECUTED] BOTH arms re-run at a matched later/earlier timepoint: CPB = pre vs END of CPB (340 genes, same 5 patients), OLV = exposure <=3h datasets (GSE11434,GSE18341,GSE86229)	layer2/overlap_permutation.tsv
+overlap	platform_matched	jaccard	0.265182186234818	[EXECUTED] meta restricted to the 5 GPL1261 datasets (GSE9314,GSE9368,GSE11434,GSE11662,GSE18341); primary route never merges raw probes (PROTOCOL 5.3/G9)	layer2/overlap_permutation.tsv
+overlap	drop_GSE9368_same_study_as_GSE9314	jaccard	0.264270613107822	[EXECUTED] Sensitivity for the PROTOCOL 5.3 'GSE9314/9368 same source -> avoid double weighting' caveat	layer2/overlap_permutation.tsv
+overlap	tissue_cell_matched	jaccard		[NOT_EXECUTABLE] Requires a public human whole-blood / lung reference for deconvolution or signature projection; no such reference is in this repository. Not silently omitted.	layer2/overlap_permutation.tsv
+overlap	species_matched	jaccard		[NOT_EXECUTABLE] No public mouse CPB / ischemia-reperfusion transcriptome is available (G0 No-Go, PROTOCOL 5.5); PROTOCOL 5.4 requires this to be stated explicitly.	layer2/overlap_permutation.tsv
+OLV_dataset	GSE9314	INCLUDED		platform=GPL1261 n_ctrl=4 n_vili=4 exposure_h=4	layer2/olv_dataset_status.tsv
+OLV_dataset	GSE9368	INCLUDED		platform=GPL1261 n_ctrl=3 n_vili=3 exposure_h=4	layer2/olv_dataset_status.tsv
+OLV_dataset	GSE11434	INCLUDED		platform=GPL1261 n_ctrl=5 n_vili=5 exposure_h=3	layer2/olv_dataset_status.tsv
+OLV_dataset	GSE11662	INCLUDED		platform=GPL1261 n_ctrl=3 n_vili=3 exposure_h=4	layer2/olv_dataset_status.tsv
+OLV_dataset	GSE18341	INCLUDED		platform=GPL1261 n_ctrl=4 n_vili=3 exposure_h=2	layer2/olv_dataset_status.tsv
+OLV_dataset	GSE85269	EXCLUDED		no probe->symbol annotation for GPL16570	layer2/olv_dataset_status.tsv
+OLV_dataset	GSE86229	INCLUDED		platform=GPL6246 n_ctrl=5 n_vili=10 exposure_h=3	layer2/olv_dataset_status.tsv
+CPB_dataset	GSE143780	INCLUDED	n_patients=5 n_samples=10		layer2/cpb_dataset_status.tsv
+CPB_dataset	GSE297377	EXCLUDED	n_patients= n_samples=	GEO RAW.tar (45 MB) download truncated by repeated server timeouts; no paired count matrix available locally. NOT imputed.	layer2/cpb_dataset_status.tsv
+CPB_dataset	GSE262146	NOT_EXECUTABLE	n_patients= n_samples=	snRNA+snATAC requires Seurat/Signac (not installed) and an independent annotation/DEG split to avoid double-dipping	layer2/cpb_dataset_status.tsv

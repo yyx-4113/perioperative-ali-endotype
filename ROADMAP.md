@@ -245,7 +245,8 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 - **性质**：post-hoc 重登记「主要科学问题」，不是新分析、不是新数据、不是新 claim。稿件须在 Methods 与 Limitations 双处披露 #1（2026-11-07 估计量）与 #2（本次）两次修订，否则不得写 "pre-specified primary analysis"；确认性 claim 只能来自独立数据上的前瞻注册。
 - **11-20 决策点**：MIMIC S3 审核预计出结果日与 OpenGWAS JWT 到期日同日。审核通过且 G2 达标 → 暂缓 A 稿投稿、合并三层一篇（Layer 3 须在分析前登记）；拒签 / 延迟 / G2 或 G3 No-Go → 按 §5.5 降级，A 稿直接走。A 稿先投后到的 MIMIC 结果不得回插为预指定，只能作为标注 post-hoc 的 revision 分析或独立第二篇。
 - **红线继承 §7.6/§7.7 并追加**：内表型 / 血细胞阳性不是 ARDS 因果；INDETERMINATE 不写「无共定位」；CXCL8 共享信号须附「同区域亦含 H3 信号、终点为中性粒细胞计数而非 ARDS」；置换 p 只写 `p ≤ 1e-4`；三组 MR 校正数字不得混用；远端仓库未建前不写 "reproducible via repository" / "available on request"；任何 IF / JCR / 分区不得凭记忆填写。
-- **本轮发现的待办**：Addendum 5 的 "Bonferroni = 1" 与 `mr_primary_amended_family_summary.tsv` 的 `min_bonferroni_historical=0.93060432531161597` 口径不一致，定稿前须对齐；面板 13/109 与伪复制 6 个 p 值为文档派生值，须从 112/64 行 TSV 重算落成产物。
+- **本轮发现的待办（起草时原文，逐字保留）**：Addendum 5 的 "Bonferroni = 1" 与 `mr_primary_amended_family_summary.tsv` 的 `min_bonferroni_historical=0.93060432531161597` 口径不一致，定稿前须对齐；面板 13/109 与伪复制 6 个 p 值为文档派生值，须从 112/64 行 TSV 重算落成产物。
+  → **2026-11-09 已闭环**：三处口径均勘误、两个派生数字已落成产物，并在重算过程中查出并修复 `p_BH64` 上游索引 bug。详见本文件 §7.10 与 `W0_MANUSCRIPT_STATEMENTS_2026-11-06.md` Addendum 6。
 - **仍未解决（外部依赖）**：远端 push / 实名仓库 URL / Zenodo DOI；JWT 到期前本人重签；MIMIC DUA（Layer 3 LOCKED）；ARDS 7 步链 `PENDING`；Gate D；目标期刊联网核实；manuscript 正文与全部图表。
 
 ### 7.9 2026-11-08 修复：MANIFEST 列出未跟踪产物 + Gate E 假绿（append-only，上文为历史）
@@ -264,3 +265,22 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 
 - **零改动清单**：`layer1/`、`layer2/`、`layer3/` 全部数值产物、`config/central_config.yaml`、Gate A/B/C 脚本与全部阈值、`mr_min_iv_for_ivw=3`、`coloc_pp_h4=0.70`、任何科学 claim、任何已封版分析结果；**未重跑任何分析**。仅改生成/审计基础设施与文档措辞。
 - **红线继承**：本轮是收紧 gate（提高失败条件），不是为过门而放宽；修复不产出新结果，不改变 A 路线 post-hoc 性质、双处披露要求与 11-20 决策点。
+
+### 7.10 2026-11-09 撰稿链：派生数字落地、上游 p_BH64 bug 修复与全下游勘误（append-only）
+
+**背景**：按用户指令执行「补两个派生数字产物 → 起草 Results（逐项填审计表）→ Methods/Limitations 双处披露 → 5 表 3 图 → 声明 → Gate D」。把文档派生数字从 112/64/7 行权威 TSV 重算时，查出三处「文档陈述 vs 产物」不符，其中一处是上游代码 bug；按 2026-09-27 审核纪律，先审代码、再修产物、最后全下游扫描。
+
+| # | 发现 | 处置 | 状态 |
+|---|---|---|---|
+| 1 | Addendum 5 历史 8 蛋白家族 "Bonferroni = 1" | 产物 `min(1,p×8)` 家族最小值 = `0.93060432531161597`（MMP9），7/8 行被 clip 到 1；文档把行值当家族最小值，且同文档 L803 自相矛盾。Addendum 5 就地改正 + Addendum 6 留痕 | ✅ |
+| 2 | 「40 个疾病终点全 null」 | 112 面板实为 40 DISEASE 行中 **1** 个 nominal（PSME2×Sepsis_critical_care p=0.0430228）、**0** 个 FDR 存活；BH(112) min q = `0.105479024`。全项目 4 处旧措辞改正 | ✅ |
+| 3 | **`config/decode_mr_replication.py` 索引错配** | `bh[]` 按原索引存、按 rank `bh[j]` 写回 → 40/55 行 q 错配，衍生出「min BH(64)=0.208、无全局 FDR 显著」的假结论 | ✅ 已修 |
+| 4 | 派生数字落成产物 | `draft/layer1/derived_family_bonferroni_reconciliation.tsv`、`derived_panel_multiplicity.tsv`、`derived_replication_audit.tsv`、`derived_numbers_summary.tsv`、`derived_numbers_rcheck.tsv`；生成器 `draft/config/recompute_derived_numbers.py` + R 独立复核 `verify_derived_numbers.R` | ✅ |
+
+**#3 的修复与验证**：上游脚本改为按原索引写 `bh[i]`；新增 `config/repair_replication_bh64.py`，从既有 `p` 列以 m=64 重算 BH 并**只替换** `layer1/decode_mr_replication.tsv` 的 `p_BH64` 单元格。逐单元格字节级 diff 对照 `HEAD`：β/SE/p/effect/CI/Q/verdict/source_status **全部逐字不变**，CRLF 与列序保持；**未重跑 MR、未用 JWT/网络**；修补前备份于 `C:\Users\Administrator\w0_replication_bh64_backup_20261109\`，修前派生产物快照 `draft/layer1/*_PREREPAIR_20261109.tsv`，逐行审计 `layer1/replication_bh64_repair_audit.tsv`。R `p.adjust(p,"BH",n=64)` 独立复核 **8/8 PASS**（max |Δ| = 4.8×10⁻⁷，全部来自 `%.6g` 六位有效数字舍入，max 相对差 1.68×10⁻⁶；容差按格式精度定为 `max(1e-12,1e-5q)`，不是放宽判定）。修补后 min BH(64) = `1.6555584×10⁻⁵`、**1 个** FDR 存活（ENPP2–Platelet_repl，distinct-source **技术**复制，UK Biobank 重叠），非独立人群复制；真正非 UKB 复制仍 `p=0.949776 NOT_replicated`。
+
+**全下游一致性扫描**：`W0_MANUSCRIPT_STATEMENTS_2026-11-06.md`（正文 3 处 + Addendum 5 + 新增 Addendum 6）、`W0_PROBE_RESULTS_2026-11-06.md`（§13.3 / §13.6 + 新增 §16）、`shared-cxcl8-genetic-signals-model-dependent_outline_v0.1.md`（§5.2 / §5.4 / §8 / §9）、`PROTOCOL_AMENDMENT_2026-11-08_DRAFT.md` §7、`ROADMAP.md` §7.8 注记、manuscript 正文与数字审计表、派生数字生成器/验证器。旧数字指纹 `0.208`、`Bonferroni = 1`、`40 disease-endpoint tests null`、`41 of 55`、`均未过 FDR` 复核后仅存在于带日期的勘误/历史陈述中。
+
+**零改动**：所有 MR 估计、效应量、OR/CI、coloc 后验、Layer 2 数值、阈值、`config/central_config.yaml`、Gate A/B/C/E 判定逻辑；未重跑任何分析。
+
+**本轮其余步骤（Results / Methods+Limitations / 5 表 3 图 / 声明 / Gate D / CORE 登记 / 封版）**：产物位于 `draft/`，封版行数、Gate 通过数与 commit/tag 见本次封版 commit message 与 `gates/*_report.tsv`——按「gate 期望值须派生自权威产物」纪律，此处不重复硬编码。

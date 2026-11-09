@@ -1,0 +1,26 @@
+section	metric	value	detail	source	status
+audit_summary	replication_total_tests	64	all reported	layer1/decode_mr_replication.tsv	VERIFIED
+audit_summary	replication_duplicate_source_rows	24	source_status == DUPLICATE_SOURCE_NOT_A_REPLICATION	layer1/decode_mr_replication.tsv	VERIFIED
+audit_summary	replication_withdrawn_nominal_p_values	6	duplicate-source rows with p < 0.05: CXCL8/WBC_repl p=0.00426072; ENPP2/WBC_repl p=0.0446257; MMP9/WBC_repl p=0.0402877; CXCL8/Neutrophil_repl p=0.0227149; MMP9/Neutrophil_repl p=0.0403872; MMP9/Lymphocyte_repl p=0.0182338	layer1/decode_mr_replication.tsv	VERIFIED
+audit_summary	replication_duplicate_ID_pairs	3	ieu-b-30 = ebi-a-GCST90002374; ieu-b-32 = ebi-a-GCST90002316; ieu-b-34 = ebi-a-GCST90002351	layer1/decode_mr_replication.tsv	VERIFIED
+audit_summary	replication_prespecified_targets	12	replication_target == YES	layer1/decode_mr_replication.tsv	VERIFIED
+audit_summary	replication_distinct_source_targets	5	targets whose source is not a byte-identical re-upload (2 of these are NO_IV and therefore not evaluable)	layer1/decode_mr_replication.tsv	VERIFIED
+audit_summary	replication_nominal_replications_among_targets	2	ENPP2/Platelet_repl p=2.58681e-07; ENPP2/GlycA_repl p=0.00772905	layer1/decode_mr_replication.tsv	VERIFIED
+audit_summary	replication_BH64_min_RECOMPUTED	1.6555584000000001e-05	BH step-up with m=64; minimum belongs to ENPP2/Platelet_repl	layer1/decode_mr_replication.tsv	VERIFIED
+audit_summary	replication_BH64_FDR_survivors	1	one distinct-source TECHNICAL replication (ENPP2/Platelet_repl, q = 1.6555584e-05) survives BH(64). This is NOT independent-sample replication (UK Biobank overlap). The pre-repair claim 'no global FDR significance' is withdrawn.	layer1/decode_mr_replication.tsv	CORRECTION_APPLIED_20261109
+audit_summary	replication_p_BH64_row_mismatches	0	rows where stored p_BH64 differs from BH recomputed from p beyond the six-significant-digit formatting tolerance; was 40/55 before the 2026-11-09 repair of config/decode_mr_replication.py, expected 0 now	layer1/decode_mr_replication.tsv	VERIFIED_AFTER_REPAIR
+withdrawn_nominal_p	CXCL8 / WBC_repl	0.00426072	byte-identical source; withdrawn	draft/layer1/derived_replication_audit.tsv L7	WITHDRAWN
+withdrawn_nominal_p	ENPP2 / WBC_repl	0.0446257	byte-identical source; withdrawn	draft/layer1/derived_replication_audit.tsv L8	WITHDRAWN
+withdrawn_nominal_p	MMP9 / WBC_repl	0.0402877	byte-identical source; withdrawn	draft/layer1/derived_replication_audit.tsv L10	WITHDRAWN
+withdrawn_nominal_p	CXCL8 / Neutrophil_repl	0.0227149	byte-identical source; withdrawn	draft/layer1/derived_replication_audit.tsv L15	WITHDRAWN
+withdrawn_nominal_p	MMP9 / Neutrophil_repl	0.0403872	byte-identical source; withdrawn	draft/layer1/derived_replication_audit.tsv L18	WITHDRAWN
+withdrawn_nominal_p	MMP9 / Lymphocyte_repl	0.0182338	byte-identical source; withdrawn	draft/layer1/derived_replication_audit.tsv L34	WITHDRAWN
+non_UKB_or_nominal	ENPP2 / PLT_Gieger2011 / INDEPENDENT_NON_UKB	0.949776	NOT_replicated	layer1/decode_mr_nonukb.tsv	NOT_INDEPENDENT
+non_UKB_or_nominal	ENPP2 / PLT_Astle2016 / UKB_CONTAINING_DISTINCT	6.5241e-06	NOMINAL_REPLICATION	layer1/decode_mr_nonukb.tsv	NOT_INDEPENDENT
+non_UKB_or_nominal	ENPP2 / GLY_Borges2020 / UNVERIFIED_NON_UKB_CLAIM	0.00772905	NOMINAL_REPLICATION	layer1/decode_mr_nonukb.tsv	NOT_INDEPENDENT
+non_UKB_or_nominal	HMOX1 / FER_Benyamin2014 / INDEPENDENT_NON_UKB		NO_INSTRUMENT_COVERAGE	layer1/decode_mr_nonukb.tsv	NOT_INDEPENDENT
+non_UKB_or_nominal	TLR2 / FER_Benyamin2014 / INDEPENDENT_NON_UKB		NO_INSTRUMENT_COVERAGE	layer1/decode_mr_nonukb.tsv	NOT_INDEPENDENT
+non_UKB_or_nominal	MMP9 / WBC_Astle2016 / UKB_CONTAINING_DISTINCT	0.00611203	NOMINAL_REPLICATION	layer1/decode_mr_nonukb.tsv	NOT_INDEPENDENT
+non_UKB_or_nominal	MMP9 / NEU_Astle2016 / UKB_CONTAINING_DISTINCT	0.00360131	NOMINAL_REPLICATION	layer1/decode_mr_nonukb.tsv	NOT_INDEPENDENT
+non_UKB_or_nominal	ENPP2 / WBC_Astle2016 / UKB_CONTAINING_DISTINCT	0.000778085	NOMINAL_REPLICATION	layer1/decode_mr_nonukb.tsv	NOT_INDEPENDENT
+non_UKB_or_nominal	ENPP2 / WBC_Chen2020_EAS / CROSS_ANCESTRY_EAS	0.012984	NOMINAL_REPLICATION	layer1/decode_mr_nonukb.tsv	NON_UKB

@@ -111,6 +111,40 @@ CORE=(
   # --- 2026-11-08: A-route post-hoc amendment #2 + manuscript outline ---
   PROTOCOL_AMENDMENT_2026-11-08_DRAFT.md
   shared-cxcl8-genetic-signals-model-dependent_outline_v0.1.md
+  # --- 2026-11-09: BH(64) upstream repair + A-route drafting artefacts ------
+  # EXPLICIT list (not a glob): Gate D checks that every on-disk draft artefact
+  # appears in MANIFEST, so a forgotten entry is caught at the gate rather than
+  # by a fresh checkout. The regenerated Gate D hit-list .tsv is NOT listed.
+  config/repair_replication_bh64.py
+  draft/config/build_numeric_audit_trail.py
+  draft/config/draw_figures.R
+  draft/config/gate_d_automated_scan.py
+  draft/config/materialize_tables.py
+  draft/config/recompute_derived_numbers.py
+  draft/config/verify_derived_numbers.R
+  draft/config/verify_references.py
+  draft/layer1/derived_family_bonferroni_reconciliation.tsv
+  draft/layer1/derived_numbers_rcheck.tsv
+  draft/layer1/derived_numbers_summary.tsv
+  draft/layer1/derived_numbers_summary_PREREPAIR_20261109.tsv
+  draft/layer1/derived_panel_multiplicity.tsv
+  draft/layer1/derived_replication_audit.tsv
+  draft/layer1/derived_replication_audit_PREREPAIR_20261109.tsv
+  draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_v0.1.md
+  draft/manuscript/numeric_audit_trail.tsv
+  draft/manuscript/references.md
+  draft/manuscript/references_verified.tsv
+  draft/manuscript/tables/table1_instruments_and_power.tsv
+  draft/manuscript/tables/table2_official_coloc_regions.tsv
+  draft/manuscript/tables/table3_correction_families.tsv
+  draft/manuscript/tables/table4_layer2_overlap.tsv
+  draft/manuscript/tables/table5_replication_audit.tsv
+  draft/manuscript/tables/table_legends.md
+  draft/manuscript/figures/figure1_flow_and_claim_boundaries.png
+  draft/manuscript/figures/figure2_cxcl8_credible_set_pairs.png
+  draft/manuscript/figures/figure3_jaccard_and_sensitivities.png
+  draft/manuscript/figures/figure_captions.md
+  draft/gate_d_automated_report.md
 )
 
 : > MANIFEST

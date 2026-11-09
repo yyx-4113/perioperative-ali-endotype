@@ -1,0 +1,9 @@
+check	n_values	correction_n	max_abs_diff	status
+family_BH_8	8	8	0	PASS
+family_Bonf_8	8	8	0	PASS
+family_Bonf_7	7	7	0	PASS
+family_BH_7_min_vs_summary	1	7	0	PASS
+panel_BH_112	109	112	1.11e-16	PASS
+panel_Bonf_112	109	112	0	PASS
+replication_BH_64	55	64	1.11e-16	PASS
+stored_p_BH64_matches_R_BH64_after_repair	55	64	4.8e-07	PASS

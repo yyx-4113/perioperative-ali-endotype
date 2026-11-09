@@ -64,6 +64,13 @@ gates/gate_b_report.tsv
 gates/gate_c_report.tsv
 gates/gate_e_report.tsv
 
+# 2026-11-09: the Gate D hit list is regenerated on every scan run. It is a
+# report, not a release artefact: it must NOT be listed in MANIFEST (it would
+# invalidate its own hash) and is therefore excluded here too, matching the
+# gates/*_report.tsv rule above. The hand-authored draft/gate_d_automated_report.md
+# IS a CORE artefact.
+draft/gate_d_automated_scan.tsv
+
 # Incomplete GEO downloads / intermediate probe maps (under data/, already
 # ignored) and transient extraction directories.
 layer2/GSE297377_extracted/

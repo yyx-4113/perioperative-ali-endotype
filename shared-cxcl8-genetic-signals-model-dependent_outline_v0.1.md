@@ -170,9 +170,14 @@ to discovery**; direct API comparison found `ieu-b-30 ≡ ebi-a-GCST90002374`,
 beta/SE) → reclassified `DUPLICATE_SOURCE_NOT_A_REPLICATION` and **withdrawn**.
 Of 12 pre-specified replication targets only 5 had a distinct source; 2 replicated
 nominally (ENPP2–platelet discovery p=0.00225 / replication p=2.59×10⁻⁷, Q_p=0.273;
-ENPP2–GlycA 0.00435 / 0.00773). Minimum BH(64) among distinct sources = 0.208.
+ENPP2–GlycA 0.00435 / 0.00773). **2026-11-09 erratum:** the original text said
+"Minimum BH(64) among distinct sources = 0.208"; that value came from a
+rank/index-misaligned `p_BH64` column. Recomputed from `p`, min BH(64) =
+`1.6555584×10⁻⁵` (ENPP2–Platelet_repl), with **one** FDR survivor among 64
+tests; the generating script and hashed artifact have been repaired
+(`W0_MANUSCRIPT_STATEMENTS_2026-11-06.md` Addendum 6).
 **UKB overlap makes this technical/analytical replication, not independent-sample
-replication.** ENPP2 in a genuinely non-UKB cohort (Gieger2011 platelet):
+replication — the FDR survivor does not change that.** ENPP2 in a genuinely non-UKB cohort (Gieger2011 platelet):
 **p = 0.949776, `NOT_replicated`**. Sources: `layer1/decode_mr_replication.tsv`,
 `decode_mr_nonukb.tsv`, `W0_MANUSCRIPT_STATEMENTS_2026-11-06.md` A3/A4.2,
 `W0_PROBE_RESULTS_2026-11-06.md` §13.3.
@@ -201,8 +206,10 @@ double-dipping). Source: `layer2/overlap_permutation.tsv`,
   `EXPLORATORY_ONLY` (HMOX1 direction flips OR 0.789 → 2.081 between tracks).
 - 9/9 ARDS coloc **INDETERMINATE** — never "no colocalisation".
 - Panel: 249/266 lead×outcome cells (93.6%) covered; **13 nominal p<0.05 of 109
-  tests with instruments** (expected 5.5 → 2.4×); global BH(112) min q **0.1055**,
-  no survival; all 40 disease-endpoint tests null.
+  tests with instruments** (expected 5.5 → 2.4×); global BH(112) min q
+  **0.105479024**, no survival; of 40 disease-endpoint tests, **1** nominal
+  p<0.05 (PSME2 × Sepsis_critical_care, p = 0.0430228) and **0** FDR survivors.
+  *(2026-11-09 erratum: original said "all 40 disease-endpoint tests null".)*
 - mRnd: min detectable OR **1.894674**; OR ≤ 1.5 / 1.3 / 1.2 needs **2,185 /
   5,852 / 12,885** cases (BEST_ENPP2) or 7,918 / 21,206 / 46,694 (MEDIAN).
   Nulls are **underpowered**, not "no effect".
@@ -288,9 +295,15 @@ changed; 13-site ARDS-landscape erratum applied. Gate D **not executed**.
 | Figure 3 | Permutation null vs observed Jaccard | `layer2/overlap_permutation.tsv` (null distribution not stored — must re-derive with seed 20261107 or state that only summary stats are available) | **needs derivation + drawing** |
 | Supplement | full 112-row panel, full 64-row replication, 9 ARDS coloc rows, LD diagnostics, 5 coloc deviations, MANIFEST summary, both amendment texts | `layer1/*.tsv`, `MANIFEST`, amendments | assembly **not started** |
 
-**No figure or table in this project has been produced yet as an image.** Do not
-refer to "Figure 2 shows…" in any draft text until it is actually generated and
-hashed into MANIFEST.
+> *Drafting-time state (2026-11-08), preserved as history:* **No figure or
+> table in this project has been produced yet as an image.** Five tables and
+> three PNG figures were subsequently generated on 2026-11-08 into
+> `draft/manuscript/tables/` and `draft/manuscript/figures/` with reproducible
+> scripts; see `ROADMAP.md` §7.10 for the sealing status. The rule below still
+> holds.
+>
+Do not refer to "Figure 2 shows…" in any draft text until the figure is
+actually generated **and hashed into MANIFEST**.
 
 ---
 
@@ -307,25 +320,40 @@ hashed into MANIFEST.
 | ENPP2–platelet PP.H3 / max H4 | 0.999823889391707 / 2.510638×10⁻⁴ | `coloc_susie_official_all_regions.tsv` L4 | 20 pairs |
 | Primary family min p / BH q / Bonf | 0.116326 / 0.76154781914077696 / 0.814278784647664 | `layer1/mr_primary_amended_family_summary.tsv` L2 | R `p.adjust` 14/14 PASS |
 | Strict Wald 7 min BH q | 0.631805350261021 | same, L3 | sensitivity track |
-| Panel nominal / expected / min q | 13 of 109 / 5.5 / 0.1055 | `W0_PROBE_RESULTS_2026-11-06.md` L398–401; recomputable from `layer1/decode_mr_panel_estimates.tsv` (112 rows) | document-derived, **recompute before submission** |
-| Pseudo-replication | 6 identical p-values; 3 ID pairs | `W0_PROBE_RESULTS_2026-11-06.md` §13.3; `W0_MANUSCRIPT_STATEMENTS` A3 | direct API comparison |
+| Panel nominal / expected / min q | 13 of 109 / 5.5 / 0.105479024 | `draft/layer1/derived_panel_multiplicity.tsv` (recomputed from `layer1/decode_mr_panel_estimates.tsv`, 112 rows) | **DONE 2026-11-09**; 40 DISEASE rows: 1 nominal, 0 FDR survivors |
+| Pseudo-replication | 6 withdrawn nominal p-values; 3 duplicate ID pairs | `draft/layer1/derived_replication_audit.tsv` (recomputed from `layer1/decode_mr_replication.tsv`, 64 rows) | **DONE 2026-11-09**; direct API comparison retained in §13.3 |
+| Replication BH(64) | min q = 1.6555584×10⁻⁵; 1 FDR survivor | `layer1/decode_mr_replication.tsv` `p_BH64` (repaired 2026-11-09) | R `p.adjust(n=64)` 8/8 PASS; **supersedes 0.208 / "no survival"** |
+| Historical 8-family min Bonferroni | 0.93060432531161597 | `draft/layer1/derived_family_bonferroni_reconciliation.tsv` | **supersedes "Bonferroni = 1"** |
 | ENPP2 non-UKB | p=0.949776 `NOT_replicated` | `layer1/decode_mr_nonukb.tsv` | independent cohort |
 | Layer 2 Jaccard / permutation | 0.265927977839335 / p≤1e-4 | `layer2/overlap_permutation.tsv` L2, L5 | 10,000 permutations, seed 20261107 |
 | Layer 2 sensitivities | 0.0741325 / 0.265182 / 0.264271 | same, L14/L15/L18 | 2 NOT_EXECUTABLE at L16/L17 |
-| Gate E | 168/168 | `gates/gate_e_report.tsv` | SHA-256 |
+| Gate E | see report (do not hard-code) | `gates/gate_e_report.tsv` | SHA-256 + per-file git-tracked |
 
-⚠️ Two items in the table are **document-derived rather than present as a
-single numeric cell in a TSV** (panel enrichment and pseudo-replication counts).
-Per the project's "every number traceable" rule, recompute both from the 112-row
-and 64-row TSVs and write a derived artifact before the Results section is
-finalised. Do not quote them as if they were hashed outputs.
+**2026-11-09 closure (supersedes the warning below).** The two
+document-derived items were recomputed from the 112-row and 64-row TSVs into
+`draft/layer1/derived_panel_multiplicity.tsv` and
+`draft/layer1/derived_replication_audit.tsv`, with Python generator
+`draft/config/recompute_derived_numbers.py` and independent R verification
+`draft/config/verify_derived_numbers.R` (8/8 PASS). The recomputation also
+exposed the `p_BH64` rank/index bug, whose repair is recorded in
+`W0_MANUSCRIPT_STATEMENTS_2026-11-06.md` Addendum 6 and
+`W0_PROBE_RESULTS_2026-11-06.md` §16.
 
-**Known inconsistency to resolve before submission:** Addendum 5 states the
-historical 8-protein family "Bonferroni = 1", while
+> ⚠️ *Drafting-time warning (2026-11-08), preserved verbatim as history:* Two
+> items in the table are **document-derived rather than present as a single
+> numeric cell in a TSV** (panel enrichment and pseudo-replication counts).
+> Per the project's "every number traceable" rule, recompute both from the
+> 112-row and 64-row TSVs and write a derived artifact before the Results
+> section is finalised. Do not quote them as if they were hashed outputs.
+
+**Known inconsistency — RESOLVED 2026-11-09.** Addendum 5 had described the
+historical 8-protein family as "Bonferroni = 1", while
 `mr_primary_amended_family_summary.tsv` gives
-`min_bonferroni_historical = 0.93060432531161597`. The manuscript must cite the
-artifact-derived value and state which column the Addendum referred to; the two
-must never be mixed. Amended 7-protein values are unaffected.
+`min_bonferroni_historical = 0.93060432531161597`. The artifact-derived value
+is authoritative: 7 of the 8 Bonferroni rows are clipped to 1 and Addendum 5
+mistook that row value for the family minimum. The erratum is applied in
+Addendum 5 itself and in Addendum 6; the two values must never be mixed.
+Amended 7-protein values are unaffected.
 
 ---
 

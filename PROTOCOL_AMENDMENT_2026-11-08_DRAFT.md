@@ -233,16 +233,29 @@ distinct research question (not salami slicing of the same hypothesis).
 PSME2 (`n_iv = 2`) is `EXPLORATORY_ONLY` and excluded from both 7-protein families.
 The primary-track BH q being numerically identical to the historical value is a
 BH step-up coincidence, **not** permission to cite the historical derivation.
-Panel: 13 nominal p<0.05 of 109 tests with instruments (expected 5.5, 2.4×),
-global BH(112) min q = 0.1055, Bonferroni = 0.1055, 40 disease-endpoint tests null.
+Panel: 13 nominal p<0.05 of 109 tests with instruments (expected 5.45, 2.3853×),
+global BH(112) min q = **0.105479024**, Bonferroni min = 0.105479024
+(coincidence), **0** FDR survivors; of 40 disease-endpoint tests, **1** nominal
+hit (PSME2 × Sepsis_critical_care, p = 0.0430228) and **0** FDR survivors.
+Replication: min BH(64) = **1.6555584×10⁻⁵**, **1** FDR survivor
+(ENPP2–Platelet_repl), a UK Biobank-overlapping distinct-source *technical*
+replication, not independent-sample replication.
+*(2026-11-09 erratum: original text said "40 disease-endpoint tests null";
+earlier documents said "min BH(64) = 0.208, no survival". See Addendum 6.)*
 
-**Numeric-provenance warning (found while drafting):** `W0_MANUSCRIPT_STATEMENTS_2026-11-06.md`
-Addendum 5 describes the historical 8-protein family as "Bonferroni = 1", whereas
+**Numeric-provenance warning — RESOLVED 2026-11-09.**
+`W0_MANUSCRIPT_STATEMENTS_2026-11-06.md` Addendum 5 had described the historical
+8-protein family as "Bonferroni = 1", whereas
 `layer1/mr_primary_amended_family_summary.tsv` derives
-`min_bonferroni_historical = 0.93060432531161597`. These are different columns /
-derivations. Reconcile against the primary artifact **before** any manuscript
-number is fixed; do not quote the Addendum-5 figure as the family minimum.
-This inconsistency does not affect any amended (7-protein) value.
+`min_bonferroni_historical = 0.93060432531161597`. The artifact value is
+authoritative: 7 of the 8 Bonferroni rows are clipped to 1 and Addendum 5
+mistook that row value for the family minimum. The erratum is applied in
+Addendum 5 and recorded in Addendum 6; do not quote "1" as the family minimum.
+This does not affect any amended (7-protein) value. The panel, replication and
+family numbers are now all materialised in `draft/layer1/derived_*.tsv` with an
+independent R check (8/8 PASS); the `p_BH64` rank/index bug found during that
+work was repaired in `config/decode_mr_replication.py` and in the hashed
+artifact without re-running any MR.
 
 ---
 

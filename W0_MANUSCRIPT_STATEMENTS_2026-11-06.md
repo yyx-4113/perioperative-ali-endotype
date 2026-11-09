@@ -378,8 +378,12 @@ versus 5.5 expected under the global null (2.4-fold enrichment)**, with biologic
 coherent directions (ENPP2 inversely associated with CRP, GlycA, platelet and white-cell
 counts; CXCL8 and MMP9 positively associated with neutrophil/white-cell counts; HMOX1
 and TLR2 positively associated with ferritin). **However, no test survived global
-BH(112) (minimum q = 0.1055), and all 40 disease-endpoint tests (sepsis, pneumonia,
-critical-care sepsis) were null.** The Python IVW estimator was independently
+BH(112) (minimum q = 0.105479024), and none of the 40 disease-endpoint tests
+(sepsis, pneumonia, critical-care sepsis) survived FDR; one of them
+(PSME2 × Sepsis_critical_care, p = 0.0430228) was nominally significant.**
+*(2026-11-09 erratum: the original sentence read "all 40 disease-endpoint tests
+were null". Recomputed from the 112-row `layer1/decode_mr_panel_estimates.tsv`
+in `draft/layer1/derived_panel_multiplicity.tsv`; see Addendum 6.)* The Python IVW estimator was independently
 recomputed with `MendelianRandomization::mr_ivw` in R and matched to six decimals.
 
 ### Replication, with an explicit source-duplication audit
@@ -398,8 +402,14 @@ replication had no available instruments.
 
 ⚠️ **These GWAS overlap in UK Biobank participants. This is a technical/analytical
 replication (different genotyping, imputation and phenotype definitions), NOT an
-independent-sample replication.** The smallest BH(64) among distinct-source
-comparisons was 0.208, i.e. no global FDR significance. Robustness of ENPP2–platelet:
+independent-sample replication.** Recomputed from the `p` column, the minimum
+BH(64) is **1.6555584×10⁻⁵** (ENPP2–platelet), i.e. **one** of the 64 tests
+survives global FDR. This is still a distinct-source *technical* replication
+with UK Biobank overlap, **not** independent-sample replication.
+*(2026-11-09 erratum: the original "smallest BH(64) = 0.208, no global FDR
+significance" was derived from a rank/index-misaligned `p_BH64` column; the
+generating script and the hashed artifact have been repaired. See Addendum 6.)*
+Robustness of ENPP2–platelet:
 IVW random-effects p=0.051, weighted median p=0.0015, MR-Egger intercept p=0.70
 (underpowered with five instruments), discovery Q_p=0.043 (moderate heterogeneity,
 two of five Wald ratios reversed), replication Q_p=0.273 (no heterogeneity).
@@ -471,8 +481,11 @@ causal interpretation of the corresponding MR associations."*
 2. The outcome panel was fixed before results were seen, but **pair prioritisation was
    informed by the exploratory panel** → label **hypothesis-generating**, never
    confirmatory; all 112 and all 64 tests are reported with correction.
-3. Neither global BH(112) nor BH(64) crossed FDR; replication cohorts overlap.
-   Report p=2.59×10⁻⁷ **together with** these two caveats.
+3. Global BH(112) did not cross FDR (min q = 0.105479024), whereas **one**
+   BH(64) test does (ENPP2–platelet, q = 1.6555584×10⁻⁵); replication cohorts
+   overlap UK Biobank, so this is technical, not independent-sample,
+   replication. Report p=2.59×10⁻⁷ **together with** both caveats.
+   *(2026-11-09 erratum; see Addendum 6.)*
 4. Prohibited phrasings: "identified novel causal ARDS proteins", "independently
    replicated", "colocalisation with ARDS confirmed", "negative ARDS result excluded
    an effect".
@@ -789,7 +802,11 @@ under the old contract to produce a documented FAIL
 now THREE distinct, explicitly labelled sets of numbers; never mix them.
 
 - **Historical 8-protein family** (original run, still factually correct for that
-  run): `p >= 0.116`, `Bonferroni = 1`, `BH-FDR = 0.762`. Label as *historical*.
+  run): `p >= 0.116`, **min Bonferroni = 0.93060432531161597** (MMP9),
+  `BH-FDR = 0.762`. Label as *historical*. *(2026-11-09 erratum: the original
+  "Bonferroni = 1" described the 7 of 8 rows clipped to 1, not the family
+  minimum; see Addendum 6 and
+  `draft/layer1/derived_family_bonferroni_reconciliation.tsv`.)*
 - **Amended 7-protein PRIMARY family** (PSME2 excluded as `EXPLORATORY_ONLY`),
   derived **without re-running any estimate** in
   `layer1/mr_primary_amended_family_correction.tsv` +
@@ -832,5 +849,56 @@ OpenGWAS JWT and no re-fetch were needed, because each row already carries its
 own harmonised `n_iv`; a full generator re-run would have replaced 112 hashed
 estimates and was deliberately avoided. Neither closure changes any p value,
 effect size, significance verdict or ARDS conclusion.
+
+---
+
+## Addendum 6 — 2026-11-09 numeric errata (append-only)
+
+**Trigger.** While materialising document-derived manuscript numbers into
+reproducible artifacts, three claims in earlier addenda / probe reports were
+found not to match the authoritative TSVs. Per the 2026-09-27 discipline, the
+upstream generator was audited line by line, the hashed artifact was repaired,
+and every downstream consumer was scanned and corrected. Nothing here changes
+any MR estimate, effect size, coloc posterior, Layer 2 result, threshold or
+ARDS conclusion. The four in-place corrections above carry dated notes quoting
+the superseded original wording.
+
+| # | Superseded statement | Correct value / source | Upstream cause |
+|---|---|---|---|
+| 1 | Historical 8-protein family `Bonferroni = 1` (Addendum 5 A2.2) | min Bonferroni = **0.93060432531161597** (MMP9); 7 of 8 rows are clipped to 1 — `layer1/mr_primary_amended_family_summary.tsv` `min_bonferroni_historical`; `draft/layer1/derived_family_bonferroni_reconciliation.tsv` | Documentation took a *row* value as the *family* minimum; the same document A2.2/L803 already said "0.930604 → 0.814279". |
+| 2 | "all 40 disease-endpoint tests were null" | 40 DISEASE rows, **1** nominal p<0.05 (PSME2 × Sepsis_critical_care, p = 0.0430228), **0** FDR survivors; global BH(112) min q = **0.105479024** — `layer1/decode_mr_panel_estimates.tsv` (112 rows), `draft/layer1/derived_panel_multiplicity.tsv` | "Null" was used for "no FDR survival" without saying so. |
+| 3 | "smallest BH(64) = 0.208, no global FDR significance" | min BH(64) = **1.6555584×10⁻⁵** for ENPP2–Platelet_repl (p = 2.58681×10⁻⁷), **1** FDR survivor among 55 tested / 64 family — `layer1/decode_mr_replication.tsv` `p` → `p_BH64` | **Code bug**: `config/decode_mr_replication.py` stored `bh[]` by original row index but wrote `bh[j]` by rank, misaligning **40/55** q-values. |
+
+**Repair of #3 (executed 2026-11-09).** `config/decode_mr_replication.py` now
+writes `bh[i]` by original index. `config/repair_replication_bh64.py`
+recomputed BH step-up with m = 64 from the existing `p` column and replaced
+**only** the `p_BH64` cells of `layer1/decode_mr_replication.tsv`; a byte-level
+diff against `HEAD` confirms that no other column changed (β, SE, p, effect,
+CI, Q, verdict, source_status all verbatim), CRLF and column order preserved.
+No MR was re-run and no network/JWT was used. R `p.adjust(p, "BH", n=64)`
+independently reproduces the repaired column (8/8 checks PASS; max absolute
+difference 4.8×10⁻⁷, entirely from the artifact's six-significant-digit
+`%.6g` formatting, max relative difference 1.68×10⁻⁶). Pre-repair state is
+preserved at `C:\Users\Administrator\w0_replication_bh64_backup_20261109\`,
+`draft/layer1/*_PREREPAIR_20261109.tsv`, and in git history. Per-row audit:
+`layer1/replication_bh64_repair_audit.tsv`.
+
+**Interpretation boundary for #3.** The single FDR survivor is a
+`DISTINCT_SOURCE_TECHNICAL_REPLICATION` in cohorts that **overlap UK Biobank**.
+It is *not* independent-sample replication; the genuinely non-UKB ENPP2
+attempt remains `p = 0.949776, NOT_replicated`
+(`layer1/decode_mr_nonukb.tsv`). It must never be written as
+"independently replicated ENPP2" or as ARDS causal evidence. It also does not
+rescue the 112-test panel: no panel test survives BH(112).
+
+**Downstream consumers corrected in this round.** This file (A2.2, A3, §13.6
+analogue, Addendum 5), `W0_PROBE_RESULTS_2026-11-06.md` §13.3 / §13.6,
+`shared-cxcl8-genetic-signals-model-dependent_outline_v0.1.md` §5.2 / §5.4 /
+§9, `PROTOCOL_AMENDMENT_2026-11-08_DRAFT.md` §7, `ROADMAP.md` §7.8 / §7.10,
+the manuscript draft body and its numeric audit trail, and the derived-number
+generators/verifiers. A grep for the superseded fingerprints was re-run after
+the edits; remaining occurrences are confined to explicitly labelled
+historical / errata statements.
+
 
 

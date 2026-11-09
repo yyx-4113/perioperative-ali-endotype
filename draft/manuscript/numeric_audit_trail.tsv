@@ -1,0 +1,80 @@
+id	claim	value	artifact	locator	derivation	used_in_section	status
+A01	ARDS cases	716	layer1/decode_ards_power_forecast.tsv	L2 ncase	CURRENT_GCST90700332	Results 5.4 / Methods 4.2	VERIFIED
+A02	ARDS controls	4399	layer1/decode_ards_power_forecast.tsv	L2 ncontrol	CURRENT_GCST90700332	Results 5.4 / Methods 4.2	VERIFIED
+A03	ARDS case fraction K	0.139980	layer1/decode_ards_power_forecast.tsv	L2 K	ncase / N	Methods 4.2	VERIFIED
+A04	minimum detectable OR at 80% power	1.894674	layer1/decode_ards_power_forecast.tsv	L2 mrnd_min_OR	mRnd binary outcome, ENPP2 R2	Results 5.4 / Abstract	VERIFIED
+A05	ENPP2 combined cis R2	0.01862801	layer1/decode_ards_power_forecast.tsv	L2 R2_combined	best instrument basis	Table 1	VERIFIED
+A06	trigger cases for OR <= 1.5 (BEST_ENPP2)	2185	layer1/decode_ards_trigger_thresholds.tsv	target_OR=1.5 / BEST_ENPP2 min_cases_needed	mRnd projection, K fixed at 0.1400	Results 5.4 / Discussion	VERIFIED
+A07	trigger cases for OR <= 1.3 (BEST_ENPP2)	5852	layer1/decode_ards_trigger_thresholds.tsv	target_OR=1.3 / BEST_ENPP2 min_cases_needed	mRnd projection, K fixed at 0.1400	Results 5.4 / Discussion	VERIFIED
+A08	trigger cases for OR <= 1.2 (BEST_ENPP2)	12885	layer1/decode_ards_trigger_thresholds.tsv	target_OR=1.2 / BEST_ENPP2 min_cases_needed	mRnd projection, K fixed at 0.1400	Results 5.4 / Discussion	VERIFIED
+A09	trigger cases for OR <= 1.5 (MEDIAN)	7918	layer1/decode_ards_trigger_thresholds.tsv	target_OR=1.5 / MEDIAN min_cases_needed	mRnd projection, K fixed at 0.1400	Table 1	VERIFIED
+A10	trigger cases for OR <= 1.3 (MEDIAN)	21206	layer1/decode_ards_trigger_thresholds.tsv	target_OR=1.3 / MEDIAN min_cases_needed	mRnd projection, K fixed at 0.1400	Table 1	VERIFIED
+A11	trigger cases for OR <= 1.2 (MEDIAN)	46694	layer1/decode_ards_trigger_thresholds.tsv	target_OR=1.2 / MEDIAN min_cases_needed	mRnd projection, K fixed at 0.1400	Table 1	VERIFIED
+A12	independent LD-clumped cis leads	19	layer1/decode_cis_clumped.tsv	19 data rows	1000G EUR r2=0.001, 1000 kb	Methods 4.2 / Table 1	VERIFIED
+A13	MR-eligible proteins	8	layer1/mr_pqtl_ards.tsv	8 data rows	proteins with >=1 harmonised IV	Methods 4.2 / Table 1	VERIFIED
+A14	CXCL8 x neutrophil shared CS pair PP.H4	0.968144991843966	layer1/coloc_susie_official_all_pairs.tsv	L2 PP_H4_official (cs_i=1, cs_j=5)	official coloc.susie	Results 5.1 / Abstract	VERIFIED
+A15	CXCL8 shared variant	rs72652916	layer1/coloc_susie_official_all_regions.tsv	L2 official_best_pair_shared_snps	intersection of the two credible sets	Results 5.1	VERIFIED
+A16	CXCL8 region max PP.H3	0.999806357751737	layer1/coloc_susie_official_all_regions.tsv	L2 official_max_PP_H3	maximum over 18 credible-set pairs	Results 5.1 / Table 2	VERIFIED
+A17	CXCL8 credible-set pairs	18	layer1/coloc_susie_official_all_regions.tsv	L2 official_n_pairs	2 pQTL CS x 9 outcome CS	Results 5.1 / Figure 2	VERIFIED
+A18	CXCL8 style-model max PP.H4	0.963915	layer1/coloc_susie_official_all_regions.tsv	L2 style_max_PP_H4	SuSiE-style approximation	Results 5.1 / Table 2	VERIFIED
+A19	CXCL8 H4 absolute difference	0.00422999184396655	layer1/coloc_susie_official_all_regions.tsv	L2 abs_diff_max_PP_H4	official minus style	Results 5.1	VERIFIED
+A20	CXCL8 LD minimum eigenvalue	-1.2451035e-05	layer1/coloc_susie_official_all_regions.tsv	L2 ld_min_eigenvalue	small negative eigenvalue disclosed, not hidden	Results 5.1 / Limitations	VERIFIED
+A21	ENPP2 x platelet max PP.H3	0.999823889391707	layer1/coloc_susie_official_all_regions.tsv	L4 official_max_PP_H3	official coloc.susie	Results 5.1 / Abstract	VERIFIED
+A22	ENPP2 x platelet max PP.H4	0.000251063802260055	layer1/coloc_susie_official_all_regions.tsv	L4 official_max_PP_H4	no H4 support	Results 5.1 / Table 2	VERIFIED
+A23	ENPP2 x platelet credible-set pairs	20	layer1/coloc_susie_official_all_regions.tsv	L4 official_n_pairs	10 pQTL CS x 2 outcome CS	Results 5.1	VERIFIED
+A24	regions re-tested with official coloc.susie	4	layer1/coloc_susie_official_all_regions.tsv	4 data rows	exactly 4 high-signal regions	Methods 4.3 / Results 5.1	VERIFIED
+A25	ARDS regional coloc rows	9	layer1/coloc_eqtl_ards.tsv	9 data rows	all PP.H4 < 0.70 -> INDETERMINATE	Results 5.4	VERIFIED
+A26	ARDS regional coloc maximum PP.H4	0.103340632432629	layer1/coloc_eqtl_ards.tsv	max over PP.H4 column	no row reaches the 0.70 reporting threshold	Results 5.4	VERIFIED
+A27	historical 8-protein family minimum p	0.116325540663952	layer1/mr_primary_amended_family_summary.tsv	L2 min_p_amended	MMP9; identical in both tracks to 1e-15	Results 5.4 / Table 3	VERIFIED
+A28	historical 8-protein family minimum BH q	0.76154781914077696	layer1/mr_primary_amended_family_summary.tsv	L2 min_bh_q_historical	BH step-up over 8	Table 3	VERIFIED
+A29	historical 8-protein family minimum Bonferroni	0.93060432531161597	layer1/mr_primary_amended_family_summary.tsv	L2 min_bonferroni_historical	min(1, p*8); NOT 1	Results 5.4 / Table 3	VERIFIED
+A30	amended 7-protein PRIMARY minimum BH q	0.76154781914077696	layer1/mr_primary_amended_family_summary.tsv	L2 min_bh_q_amended	BH step-up over 7 PRIMARY proteins	Results 5.4 / Table 3	VERIFIED
+A31	amended 7-protein PRIMARY minimum Bonferroni	0.81427878464766401	layer1/mr_primary_amended_family_summary.tsv	L2 min_bonferroni_amended	min(1, p*7)	Results 5.4 / Table 3	VERIFIED
+A32	strict-Wald 7-protein minimum BH q	0.63180535026102114	layer1/mr_primary_amended_family_summary.tsv	L3 min_bh_q_amended	parallel sensitivity track, NOT primary	Results 5.4 / Table 3	VERIFIED
+A33	strict-Wald 7-protein minimum Bonferroni	0.81427878464766057	layer1/mr_primary_amended_family_summary.tsv	L3 min_bonferroni_amended	parallel sensitivity track, NOT primary	Table 3	VERIFIED
+A34	proteins excluded from amended PRIMARY family	PSME2	layer1/mr_primary_amended_family_summary.tsv	L2 excluded_from_amended_family	n_iv == 2 -> EXPLORATORY_ONLY	Methods 4.3 / Results 5.4	VERIFIED
+A35	R p.adjust independent check rows	14	layer1/mr_primary_amended_family_rcheck.tsv	14 data rows	independent R implementation	Results 5.5	VERIFIED
+A36	panel_total_tests	112	layer1/decode_mr_panel_estimates.tsv	112 data rows	14 outcomes x 8 genes	Results 5.4 / Table 3	VERIFIED
+A37	panel_tests_with_p	109	layer1/decode_mr_panel_estimates.tsv	rows with non-empty p	3 rows have no harmonised instrument	Results 5.4	VERIFIED
+A38	panel_tests_no_instrument	3	layer1/decode_mr_panel_estimates.tsv	rows with empty p	NO_IV cells retained in the 112-test family	Results 5.4	VERIFIED
+A39	panel_nominal_p_lt_0_05	13	layer1/decode_mr_panel_estimates.tsv	derived	count of p < 0.05 among 109 tested	Results 5.4 / Abstract	VERIFIED
+A40	panel_expected_nominal_under_null	5.4500	layer1/decode_mr_panel_estimates.tsv	derived	109 * 0.05	Results 5.4	VERIFIED
+A41	panel_nominal_enrichment_fold	2.3853	layer1/decode_mr_panel_estimates.tsv	derived	13 / 5.45	Results 5.4	VERIFIED
+A42	panel_global_BH112_min_q	0.105479024	layer1/decode_mr_panel_estimates.tsv	derived	BH step-up over 109 p-values with m=112 (all 112 panel cells)	Results 5.4 / Abstract / Table 3	VERIFIED
+A43	panel_FDR_survivors	0	layer1/decode_mr_panel_estimates.tsv	derived	q < 0.05 count	Results 5.4 / Limitations	VERIFIED
+A44	panel_DISEASE_tests	40	layer1/decode_mr_panel_estimates.tsv	derived	all 40 DISEASE rows have a p value	Results 5.4	VERIFIED
+A45	panel_DISEASE_nominal_hits	1	layer1/decode_mr_panel_estimates.tsv	derived	PSME2 x Sepsis_critical_care p=0.0430228 (L39)	Results 5.4 / Table 3	CORRECTION_APPLIED_20261109
+A46	panel_DISEASE_FDR_survivors	0	layer1/decode_mr_panel_estimates.tsv	derived	corrected statement: no DISEASE test survives BH(112); a statement that all 40 are 'null' is only true after multiplicity correction, not at nominal alpha	Results 5.4	VERIFIED
+A47	the single nominal DISEASE hit	0.0430228	draft/layer1/derived_panel_multiplicity.tsv	source_row=L39 / p	PSME2 x Sepsis_critical_care; does not survive BH(112)	Results 5.4	VERIFIED
+A48	replication_total_tests	64	layer1/decode_mr_replication.tsv	64 data rows	all reported	Results 5.2 / Table 5	VERIFIED
+A49	replication_duplicate_source_rows	24	layer1/decode_mr_replication.tsv	derived	source_status == DUPLICATE_SOURCE_NOT_A_REPLICATION	Results 5.2	VERIFIED
+A50	replication_withdrawn_nominal_p_values	6	layer1/decode_mr_replication.tsv	derived	duplicate-source rows with p < 0.05: CXCL8/WBC_repl p=0.00426072; ENPP2/WBC_repl p=0.0446257; MMP9/WBC_repl p=0.0402877; CXCL8/Neutrophil_repl p=0.0227149; MMP9/Neutrophil_repl p=0.0403872; MMP9/Lymphocyte_repl p=0.0182338	Results 5.2 / Abstract	VERIFIED
+A51	replication_duplicate_ID_pairs	3	layer1/decode_mr_replication.tsv	derived	ieu-b-30 = ebi-a-GCST90002374; ieu-b-32 = ebi-a-GCST90002316; ieu-b-34 = ebi-a-GCST90002351	Results 5.2 / Table 5	VERIFIED
+A52	replication_prespecified_targets	12	layer1/decode_mr_replication.tsv	derived	replication_target == YES	Results 5.2	VERIFIED
+A53	replication_distinct_source_targets	5	layer1/decode_mr_replication.tsv	derived	targets whose source is not a byte-identical re-upload (2 of these are NO_IV and therefore not evaluable)	Results 5.2	VERIFIED
+A54	replication_nominal_replications_among_targets	2	layer1/decode_mr_replication.tsv	derived	ENPP2/Platelet_repl p=2.58681e-07; ENPP2/GlycA_repl p=0.00772905	Results 5.2	VERIFIED
+A55	replication_BH64_min_RECOMPUTED	1.6555584000000001e-05	layer1/decode_mr_replication.tsv	p column, all 55 tested rows	BH step-up with m=64; minimum belongs to ENPP2/Platelet_repl	Results 5.2 / Table 3	VERIFIED
+A56	replication_BH64_FDR_survivors	1	layer1/decode_mr_replication.tsv	derived	one distinct-source TECHNICAL replication (ENPP2/Platelet_repl, q = 1.6555584e-05) survives BH(64). This is NOT independent-sample replication (UK Biobank overlap). The pre-repair claim 'no global FDR significance' is withdrawn.	Results 5.2 / Limitations	CORRECTION_APPLIED_20261109
+A57	replication_p_BH64_row_mismatches	0	layer1/decode_mr_replication.tsv	derived	rows where stored p_BH64 differs from BH recomputed from p beyond the six-significant-digit formatting tolerance; was 40/55 before the 2026-11-09 repair of config/decode_mr_replication.py, expected 0 now	Results 5.2 / Limitations	VERIFIED_AFTER_REPAIR
+A58	ENPP2 genuinely non-UKB replication p	0.949776	layer1/decode_mr_nonukb.tsv	PLT_Gieger2011 row p	NOT_replicated	Results 5.2 / Abstract	VERIFIED
+A59	jaccard_observed	0.265927977839335	layer2/overlap_permutation.tsv	analysis=main metric=jaccard_observed / value	artifact value	Results 5.3 / Abstract	VERIFIED
+A60	n_permutations	10000	layer2/overlap_permutation.tsv	analysis=main metric=n_permutations / value	artifact value	Results 5.3	VERIFIED
+A61	permutation_p	9.99900009999e-05	layer2/overlap_permutation.tsv	analysis=main metric=permutation_p / value	artifact value	Results 5.3	VERIFIED
+A62	null_median	0	layer2/overlap_permutation.tsv	analysis=main metric=null_median / value	artifact value	Results 5.3	VERIFIED
+A63	n_common_universe_genes	13013	layer2/overlap_permutation.tsv	analysis=main metric=n_common_universe_genes / value	artifact value	Results 5.3	VERIFIED
+A64	seed	20261107	layer2/overlap_permutation.tsv	analysis=main metric=seed / value	artifact value	Methods 4.3	VERIFIED
+A65	sensitivity_timepoint_matched	0.0741324921135647	layer2/overlap_permutation.tsv	analysis=timepoint_matched metric=jaccard / value	EXECUTED sensitivity	Results 5.3 / Abstract / Figure 3	VERIFIED
+A66	sensitivity_platform_matched	0.265182186234818	layer2/overlap_permutation.tsv	analysis=platform_matched metric=jaccard / value	EXECUTED sensitivity	Results 5.3 / Figure 3	VERIFIED
+A67	sensitivity_drop_GSE9368_same_study_as_GSE9314	0.264270613107822	layer2/overlap_permutation.tsv	analysis=drop_GSE9368_same_study_as_GSE9314 metric=jaccard / value	EXECUTED sensitivity	Results 5.3 / Figure 3	VERIFIED
+A68	CPB paired samples	10	layer2/cpb_dataset_status.tsv	GSE143780 n_samples	5 patients / 10 samples	Results 5.3	VERIFIED
+A69	CPB patients	5	layer2/cpb_dataset_status.tsv	GSE143780 n_patients	effective n = patients, not samples	Results 5.3 / Limitations	VERIFIED
+A70	OLV datasets assessed	7	layer2/olv_dataset_status.tsv	7 data rows	6 INCLUDED, 1 EXCLUDED	Results 5.3	VERIFIED
+A71	OLV datasets included	6	layer2/olv_dataset_status.tsv	status == INCLUDED	Stouffer z meta	Results 5.3	VERIFIED
+A72	MANIFEST rows	199	MANIFEST	line count	star-free hash/file format	Results 5.5	VERIFIED
+A73	git-tracked files	203	git index	git ls-files	all MANIFEST entries tracked (Gate E enforces)	Results 5.5	VERIFIED
+A74	annotated git tags	5	git tag -l	tag list	release history	Results 5.5	VERIFIED
+A75	ENPP2 x platelet discovery p	0.00224686	layer1/decode_mr_panel_estimates.tsv	ENPP2 / Platelet_count p	pre-specified 112-test panel	Results 5.2	VERIFIED
+A76	ENPP2 x platelet replication p	2.58681e-07	layer1/decode_mr_replication.tsv	ENPP2 / Platelet_repl p	distinct-source technical replication	Results 5.2	VERIFIED
+A77	ENPP2 x GlycA discovery p	0.00434847	layer1/decode_mr_panel_estimates.tsv	ENPP2 / GlycA p	pre-specified 112-test panel	Results 5.2	VERIFIED
+A78	ENPP2 x GlycA replication p	0.00772905	layer1/decode_mr_replication.tsv	ENPP2 / GlycA_repl p	distinct-source technical replication	Results 5.2	VERIFIED
+A79	p_BH64 cells replaced by the 2026-11-09 repair	40	layer1/replication_bh64_repair_audit.tsv	status == CHANGED, 55 tested rows	only p_BH64 changed; every other column byte-identical to HEAD; R p.adjust(n=64) 8/8 PASS after repair	Results 5.2 / Limitations	VERIFIED

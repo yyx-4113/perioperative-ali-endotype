@@ -1,0 +1,39 @@
+metric	value	source_file	source_row	derivation	status
+historical_8_family_min_bonferroni_RECOMPUTED	0.93060432531161597	layer1/mr_pqtl_ards.tsv	all 8 rows, p column	min over min(1, p*8); MMP9 p=0.116325540663952	VERIFIED
+historical_8_family_min_bonferroni_ARTIFACT	0.93060432531161597	layer1/mr_primary_amended_family_summary.tsv	L2 (data row 1) min_bonferroni_historical	authoritative summary column	VERIFIED
+historical_8_family_min_BH	0.76154781914077696	layer1/mr_pqtl_ards.tsv	all 8 rows	BH step-up with m=8	VERIFIED
+amended_7_family_min_bonferroni	0.81427878464766401	layer1/mr_pqtl_ards.tsv	7 PRIMARY rows	min(1, p*7)	VERIFIED
+amended_7_family_min_BH	0.76154781914077696	layer1/mr_pqtl_ards.tsv	7 PRIMARY rows	BH step-up with m=7	VERIFIED
+n_of_8_bonferroni_rows_equal_1	7	layer1/mr_pqtl_ards.tsv	all 8 rows	7 of 8 proteins have p*8 > 1 and are clipped; ONLY MMP9 is 0.9306	EXPLAINS_ADDENDUM5_ERROR
+Addendum5_Bonferroni_equals_1_verdict	INCORRECT_AS_FAMILY_MINIMUM	W0_MANUSCRIPT_STATEMENTS_2026-11-06.md	L792 vs L803	L792 states Bonferroni = 1; L803 states Bonferroni genuinely changes (0.930604 -> 0.814279), contradicting itself. The artifact-derived historical 8-protein family minimum is 0.93060432531161597; 1 is the value of the 7 clipped rows, not the family minimum.	CORRECTION_APPLIED_20261109
+recompute_vs_artifact_historical_bonf_abs_diff	0	layer1/mr_primary_amended_family_summary.tsv	L2	independent recomputation from p column	VERIFIED
+recompute_vs_artifact_historical_bh_abs_diff	0	layer1/mr_primary_amended_family_summary.tsv	L2	independent recomputation from p column	VERIFIED
+recompute_vs_artifact_amended_bonf_abs_diff	0	layer1/mr_primary_amended_family_summary.tsv	L2	independent recomputation from p column	VERIFIED
+recompute_vs_artifact_amended_bh_abs_diff	0	layer1/mr_primary_amended_family_summary.tsv	L2	independent recomputation from p column	VERIFIED
+panel_total_tests	112	layer1/decode_mr_panel_estimates.tsv	112 data rows	14 outcomes x 8 genes	VERIFIED
+panel_tests_with_p	109	layer1/decode_mr_panel_estimates.tsv	rows with non-empty p	3 rows have no harmonised instrument	VERIFIED
+panel_tests_no_instrument	3	layer1/decode_mr_panel_estimates.tsv	rows with empty p	NO_IV cells retained in the 112-test family	VERIFIED
+panel_nominal_p_lt_0_05	13	layer1/decode_mr_panel_estimates.tsv	derived	count of p < 0.05 among 109 tested	VERIFIED
+panel_expected_nominal_under_null	5.4500	layer1/decode_mr_panel_estimates.tsv	derived	109 * 0.05	VERIFIED
+panel_nominal_enrichment_fold	2.3853	layer1/decode_mr_panel_estimates.tsv	derived	13 / 5.45	VERIFIED
+panel_global_BH112_min_q	0.105479024	layer1/decode_mr_panel_estimates.tsv	derived	BH step-up over 109 p-values with m=112 (all 112 panel cells)	VERIFIED
+panel_global_Bonf112_min	0.105479024	layer1/decode_mr_panel_estimates.tsv	derived	min(1, p*112)	VERIFIED
+panel_FDR_survivors	0	layer1/decode_mr_panel_estimates.tsv	derived	q < 0.05 count	VERIFIED
+panel_tier_CELL_rows	40	layer1/decode_mr_panel_estimates.tsv	derived	tier count	VERIFIED
+panel_tier_DISEASE_rows	40	layer1/decode_mr_panel_estimates.tsv	derived	tier count	VERIFIED
+panel_tier_INFLAMM_rows	16	layer1/decode_mr_panel_estimates.tsv	derived	tier count	VERIFIED
+panel_tier_METAB_rows	16	layer1/decode_mr_panel_estimates.tsv	derived	tier count	VERIFIED
+panel_DISEASE_tests	40	layer1/decode_mr_panel_estimates.tsv	derived	all 40 DISEASE rows have a p value	VERIFIED
+panel_DISEASE_nominal_hits	1	layer1/decode_mr_panel_estimates.tsv	derived	PSME2 x Sepsis_critical_care p=0.0430228 (L39)	CORRECTION_APPLIED_20261109
+panel_DISEASE_FDR_survivors	0	layer1/decode_mr_panel_estimates.tsv	derived	corrected statement: no DISEASE test survives BH(112); a statement that all 40 are 'null' is only true after multiplicity correction, not at nominal alpha	VERIFIED
+replication_total_tests	64	layer1/decode_mr_replication.tsv	64 data rows	all reported	VERIFIED
+replication_duplicate_source_rows	24	layer1/decode_mr_replication.tsv	derived	source_status == DUPLICATE_SOURCE_NOT_A_REPLICATION	VERIFIED
+replication_withdrawn_nominal_p_values	6	layer1/decode_mr_replication.tsv	derived	duplicate-source rows with p < 0.05: CXCL8/WBC_repl p=0.00426072; ENPP2/WBC_repl p=0.0446257; MMP9/WBC_repl p=0.0402877; CXCL8/Neutrophil_repl p=0.0227149; MMP9/Neutrophil_repl p=0.0403872; MMP9/Lymphocyte_repl p=0.0182338	VERIFIED
+replication_duplicate_ID_pairs	3	layer1/decode_mr_replication.tsv	derived	ieu-b-30 = ebi-a-GCST90002374; ieu-b-32 = ebi-a-GCST90002316; ieu-b-34 = ebi-a-GCST90002351	VERIFIED
+replication_prespecified_targets	12	layer1/decode_mr_replication.tsv	derived	replication_target == YES	VERIFIED
+replication_distinct_source_targets	5	layer1/decode_mr_replication.tsv	derived	targets whose source is not a byte-identical re-upload (2 of these are NO_IV and therefore not evaluable)	VERIFIED
+replication_nominal_replications_among_targets	2	layer1/decode_mr_replication.tsv	derived	ENPP2/Platelet_repl p=2.58681e-07; ENPP2/GlycA_repl p=0.00772905	VERIFIED
+replication_BH64_min_RECOMPUTED	1.6555584000000001e-05	layer1/decode_mr_replication.tsv	p column, all 55 tested rows	BH step-up with m=64; minimum belongs to ENPP2/Platelet_repl	VERIFIED
+replication_BH64_min_from_STORED_column	1.6555600000000001e-05	layer1/decode_mr_replication.tsv	p_BH64 column	REPAIRED 2026-11-09: the stored column now equals BH recomputed from p up to six-significant-digit ('%.6g') formatting; the pre-repair document-derived value 0.208 (no survival) is superseded and must NOT be quoted	VERIFIED_AFTER_REPAIR
+replication_p_BH64_row_mismatches	0	layer1/decode_mr_replication.tsv	derived	rows where stored p_BH64 differs from BH recomputed from p beyond the six-significant-digit formatting tolerance; was 40/55 before the 2026-11-09 repair of config/decode_mr_replication.py, expected 0 now	VERIFIED_AFTER_REPAIR
+replication_BH64_FDR_survivors	1	layer1/decode_mr_replication.tsv	derived	one distinct-source TECHNICAL replication (ENPP2/Platelet_repl, q = 1.6555584e-05) survives BH(64). This is NOT independent-sample replication (UK Biobank overlap). The pre-repair claim 'no global FDR significance' is withdrawn.	CORRECTION_APPLIED_20261109
