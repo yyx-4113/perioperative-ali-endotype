@@ -1,0 +1,39 @@
+claim_id	value	where_used	source_of_value	status
+S03	112	tableS1_panel_112.tsv	source_rows from layer1/decode_mr_panel_estimates.tsv	DERIVED
+S103	26	tableS1_panel_112.tsv	source_columns from layer1/decode_mr_panel_estimates.tsv	DERIVED
+S04	64	tableS2_replication_64.tsv	source_rows from layer1/decode_mr_replication.tsv	DERIVED
+S104	21	tableS2_replication_64.tsv	source_columns from layer1/decode_mr_replication.tsv	DERIVED
+S05	9	tableS3_ards_coloc_9.tsv	source_rows from layer1/decode_coloc.tsv	DERIVED
+S105	13	tableS3_ards_coloc_9.tsv	source_columns from layer1/decode_coloc.tsv	DERIVED
+S06	4	tableS4_susie_ld_diagnostics.tsv	source_rows from layer1/official_susie_ld_diagnostics.tsv	DERIVED
+S106	12	tableS4_susie_ld_diagnostics.tsv	source_columns from layer1/official_susie_ld_diagnostics.tsv	DERIVED
+S07	5	tableS5_coloc_style_deviations.tsv	source_rows from W0_PROBE_RESULTS_2026-11-06.md	DERIVED
+S107	3	tableS5_coloc_style_deviations.tsv	source_columns from W0_PROBE_RESULTS_2026-11-06.md	DERIVED
+S08	14	tableS6_official_vs_style.tsv	source_rows from layer1/coloc_susie_official_vs_style.tsv	DERIVED
+S108	2	tableS6_official_vs_style.tsv	source_columns from layer1/coloc_susie_official_vs_style.tsv	DERIVED
+S09	34	tableS7_nonukb_replication.tsv	source_rows from layer1/decode_mr_nonukb.tsv	DERIVED
+S109	24	tableS7_nonukb_replication.tsv	source_columns from layer1/decode_mr_nonukb.tsv	DERIVED
+S10	21	tableS8_layer2_overlap.tsv	source_rows from layer2/overlap_permutation.tsv	DERIVED
+S110	4	tableS8_layer2_overlap.tsv	source_columns from layer2/overlap_permutation.tsv	DERIVED
+S900	2	methodsS1_amendments.md	len(AMENDMENTS) in build_supplement.py	DERIVED
+S901	9	supplementary_material.md	count of tableS* entries in supplement_index.tsv	DERIVED
+S902	40	S1	derived_panel_multiplicity.tsv: tier == DISEASE	DERIVED
+S903	1	S1	derived_panel_multiplicity.tsv: nominal_p_lt_0_05 == YES within DISEASE	DERIVED
+S904	0	S1	derived_panel_multiplicity.tsv: global_FDR_survival == YES within DISEASE	DERIVED
+S905	6	S2	derived_replication_audit.tsv: duplicate-source rows with nominal p < 0.05 (the withdrawn spurious replications)	DERIVED
+S917	24	S2	derived_replication_audit.tsv: source_status == DUPLICATE_SOURCE_NOT_A_REPLICATION	DERIVED
+S918	0.0183934	S3	decode_coloc.tsv: min(PP_H4)	DERIVED
+S919	0.103341	S3	decode_coloc.tsv: max(PP_H4)	DERIVED
+S920	4 ENPP2, 2 MMP9	S7	decode_mr_nonukb.tsv: NOMINAL_REPLICATION rows grouped by gene	DERIVED
+S921	5	S9	len(verify_rows) in build_supplement.py (a protocol, not an artifact)	DERIVED
+S906	9	S3	decode_coloc.tsv: data rows	DERIVED
+S907	5	S5	W0_PROBE_RESULTS section 14.1 parsed deviation rows	DERIVED
+S908	0.00423	S5	coloc_susie_official_pairdiff.tsv: max(diff_H4), rounded to 5 dp	DERIVED
+S909	0.949776	S7	decode_mr_nonukb.tsv: ENPP2 x PLT_Gieger2011, column p	DERIVED
+S910	NOT_replicated	S7	decode_mr_nonukb.tsv: ENPP2 x PLT_Gieger2011, column verdict	DERIVED
+S911	34	S7	decode_mr_nonukb.tsv: data rows	DERIVED
+S912	6	S7	decode_mr_nonukb.tsv: verdict == NOMINAL_REPLICATION	DERIVED
+S913	10,000	S8	overlap_permutation.tsv: metric == n_permutations	DERIVED
+S914	1	S2	decode_mr_replication.tsv: count of p_BH64 < 0.05	DERIVED
+S915	5.2.3	S5	coloc_susie_official_vs_style.tsv: official_coloc_version	DERIVED
+S916	0.14.2	S5	coloc_susie_official_vs_style.tsv: official_susieR_version	DERIVED

@@ -336,3 +336,21 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 | 6 | 封版 | ✅ 仅追加两份文档台账；重生成 MANIFEST、重跑 Gate A/B/C/E 与 Gate D、commit 并移动 annotated tag；**未重跑任何分析、未改任何 `[A##]` 数字** |
 
 **触发节点**：2026-11-13（满一周）→ FAQ Q2 排查；2026-11-20（G2 决策点 + JWT 到期同日）→ 未授权则 A 稿按 §5.5 降级直走。Layer 3 保持 `LOCKED`，MIMIC 零留存红线不变。
+
+
+## 7.14 2026-11-09「完成 A 稿」：内容定稿 v1.0 + 补充材料 + 投稿包
+
+**触发**：用户指示「登陆页，完成A稿」。登录 PhysioNet 状态页需本人凭据，本会话**不代登录、不发信、不改申请**；A 稿完成链并行执行。本轮**未重跑任何分析、未改任何科学结论、未改任何 `[A##]` 值**。
+
+| # | 动作 | 状态 |
+|---|---|---|
+| 1 | 补充材料 | ✅ `draft/config/build_supplement.py` 从已哈希权威产物**逐字节复制** 7 张表（112/64/9/4/14/34/21 行），S5 五项实现偏离从 `W0_PROBE_RESULTS` §14.1 表格机械解析并断言 5 行，S9 为不含发布数字的校验规程；两份 post-hoc amendment 全文收入 Methods S1；`supplement_index.tsv` 记源哈希、`supplementary_numeric_audit.tsv` 中全部统计数字均为 `DERIVED`（行数以该产物为准，不在台账硬编码）；重跑字节幂等 |
+| 2 | 内容级纠偏（非包装） | ✅ 产物实测发现两处口径错误：撤回的**名义 p 值 = 6**（不是重复来源行 24）；非 UKB 面板中 `NOMINAL_REPLICATION` 6 行跨 ENPP2/MMP9，不能只挑 `p=0.949776` 一个数字讲。补充材料已改为全报告并给出基因分布；`decode_coloc.tsv` PP.H4 范围由产物派生 |
+| 3 | 正文 v1.0 | ✅ `..._v1.0.md` 由 v0.1 生成，Abstract..Limitations 与 §10 **逐字节不变**（构建器内 assert）；仅更新版本横幅、状态块、状态表、两处标题、补充材料引用句、§9 ledger 增 #9、Data Availability 指向 checklist。v0.1 作为历史快照保留 |
+| 4 | 投稿包（期刊中立） | ✅ title page、cover letter（不写刊名/指标）、submission checklist（B1–B14 逐项列责任人+验收标准）、实测字数由 `word_counts.tsv` 动态给出（台账不硬编码）、内容等价 docx |
+| 5 | docx 可复现性 | ✅ `build_manuscript_docx.py` 固定 ZIP 时间戳后**三次生成 SHA-256 完全一致**；8 条内容级回读断言全 PASS（26 个标题、62 个表格单元格、69 个 `[A##]`、21 个 `[R##]`、21 条参考文献、作者块与关键数字）；发现并修掉自己写的两处错误断言（硬编码 `>200` 阈值、把「未核实任何期刊指标」的否定声明当成断言） |
+| 6 | Gate D 与封版 | ✅ 扫描器 SCAN[0] 改指 v1.0 并纳入补充材料/投稿包文本；新增 8 条完成度断言（逐字节补表、5 偏离、数字溯源状态、v1/v0 科学正文一致、包文件齐、docx 校验、B1–B14 齐、无编造 URL/DOI），**期望值全部由产物派生**；CORE 登记 23 个新产物；重生成 MANIFEST、跑 Gate A/B/C/E/D、commit + annotated tag |
+
+**封版前发现的内容级缺陷（已修）**：`supplement_index.tsv` 初版把 `scripts/make_manifest.sh` 记为 S9 的「源文件」并写入其哈希；本轮 CORE 登记恰好修改了该脚本，导致补充材料在完整重算链后字节漂移。S9 是**校验规程而非产物副本**，已改为不记录任何源哈希/行数，并在 `supplementary_numeric_audit.tsv` 中以脚本常量标注其 5 行来源。修复后：补充材料在「重算派生产物 → 重建审计表 → 重建投稿包 → 重建 docx → 重建补充材料」全链中逐字节稳定。**这是内容审发现的真实耦合，不是格式问题。**
+
+**诚实边界**：A 稿为 **content-complete / NOT submittable**。补充材料与投稿包不替代实名仓库 URL + Zenodo DOI、目标期刊及其 IF/JCR/分区/字数 live 核实、iThenticate、作者签字、期刊格式重排（含移除内部 §9 账本）、11-20 MIMIC 决策与 JWT 重签、ARDS 7 步链 `PENDING`。完整清单见 `draft/manuscript/submission/submission_checklist.md`。**未做**：任何期刊指标查询、`[R21]`/C1 全文数据提取、系统综述、任何分析重跑。

@@ -1,0 +1,10 @@
+check	status	detail
+docx_exists_and_nonempty	PASS	59421 bytes
+all_md_headings_present	PASS	26 headings, missing=[]
+all_md_table_cells_present	PASS	62 long cells, missing=[]
+all_audit_tags_present	PASS	69 tags, missing=[]
+all_reference_ids_present	PASS	21 ids, missing=[]
+all_numbered_references_present	PASS	21 lines, missing=0
+author_block_and_key_numbers_present	PASS	11 literals, missing=[]
+no_asserted_journal_metric	PASS	absent
+docx_text_unit_count	INFO	200 paragraphs/cells

@@ -21,6 +21,12 @@ Gate D passed.
     count such as "21" is hard-coded as a gate expectation. The N/N fraction
     check is context-restricted so analysis fractions (4/4 regions, 8/8 checks)
     are not mistaken for a reference count.
+  * 2026-11-09 (A-route completion): SCAN[0] now points at content v1.0 (v0.1
+    is retained as a release-frozen historical snapshot). Added assertions for
+    the supplementary material (byte copies vs hashed sources, deviation count,
+    numeric provenance), the journal-neutral submission package, DOCX content
+    equivalence, the open-items checklist, and the absence of invented URLs
+    or DOIs. Expectations come from the products themselves.
 
 Usage: python3 draft/config/gate_d_automated_scan.py
 """
@@ -34,9 +40,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DRAFT = ROOT / "draft"
 SCAN = [
-    DRAFT / "manuscript" / "shared-cxcl8-genetic-signals-model-dependent_v0.1.md",
+    DRAFT / "manuscript" / "shared-cxcl8-genetic-signals-model-dependent_v1.0.md",
     DRAFT / "manuscript" / "tables" / "table_legends.md",
     DRAFT / "manuscript" / "figures" / "figure_captions.md",
+    DRAFT / "manuscript" / "supplement" / "supplementary_material.md",
+    DRAFT / "manuscript" / "submission" / "title_page.md",
+    DRAFT / "manuscript" / "submission" / "cover_letter.md",
+    DRAFT / "manuscript" / "submission" / "submission_checklist.md",
 ]
 
 # Prohibited phrasings cumulative from outline section 10 + Gate D section 2.
@@ -259,6 +269,93 @@ F("new_competitor_cited_outside_reference_section",
   "PASS" if before_refs.count("[R21]") >= 2 else "FAIL",
   "R21 mentions before section 10 = %d (Introduction + Discussion expected)" %
   before_refs.count("[R21]"))
+
+# --- 5e. A-route completion: supplement + submission package ---------------
+# 2026-11-09. "Finish the A-route paper" means content-complete artefacts; it
+# does NOT authorise inventing a journal, a repository URL or a DOI. Every
+# expectation below is derived from an on-disk product, never a literal count.
+sup = DRAFT / "manuscript" / "supplement"
+subdir = DRAFT / "manuscript" / "submission"
+
+idx_rows = list(csv.DictReader(
+    open(sup / "supplement_index.tsv", encoding="utf-8"), delimiter="\t"))
+copies = [r for r in idx_rows if r["derivation"] == "BYTE_COPY"]
+
+
+def src_hash(rel):
+    return hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+
+
+bad_copies = []
+for r in copies:
+    p = sup / r["supplement_table"]
+    try:
+        ok = (p.exists() and
+              hashlib.sha256(p.read_bytes()).hexdigest() ==
+              src_hash(r["source_artifact"]) and
+              r["source_sha256"] == src_hash(r["source_artifact"]))
+    except OSError:
+        ok = False
+    if not ok:
+        bad_copies.append(r["supplement_table"])
+F("supplement_byte_copies_match_hashed_sources",
+  "PASS" if copies and not bad_copies else "FAIL",
+  "copies=%d bad=%s" % (len(copies), bad_copies[:5]))
+
+dev_rows = list(csv.DictReader(
+    open(sup / "tableS5_coloc_style_deviations.tsv", encoding="utf-8"),
+    delimiter="\t"))
+F("supplement_deviation_rows_parsed",
+  "PASS" if len(dev_rows) == 5 else "FAIL",
+  "rows=%d (five disclosed implementation deviations)" % len(dev_rows))
+
+sna = list(csv.DictReader(
+    open(sup / "supplementary_numeric_audit.tsv", encoding="utf-8"),
+    delimiter="\t"))
+F("supplement_numeric_claims_all_derived",
+  "PASS" if sna and all(r["status"] == "DERIVED" for r in sna) else "FAIL",
+  "claims=%d statuses=%s" % (len(sna), sorted({r["status"] for r in sna})))
+
+v01 = (DRAFT / "manuscript" /
+       "shared-cxcl8-genetic-signals-model-dependent_v0.1.md").read_text(
+           encoding="utf-8")
+
+
+def sci_core(s):
+    return s[s.index("## Abstract"):s.index("## 6 / Tables")]
+
+
+F("v1_scientific_body_identical_to_v0_1",
+  "PASS" if sci_core(manuscript_text) == sci_core(v01) else "FAIL",
+  "Abstract through Limitations unchanged; section 10 is compared separately")
+
+package_files = ["title_page.md", "cover_letter.md", "submission_checklist.md",
+                 "word_counts.tsv", "docx_content_check.tsv",
+                 "shared-cxcl8-genetic-signals-model-dependent_v1.0.docx"]
+missing_pkg = [f for f in package_files if not (subdir / f).is_file()]
+F("submission_package_files_present",
+  "PASS" if not missing_pkg else "FAIL",
+  "expected=%d missing=%s" % (len(package_files), missing_pkg))
+
+dc = list(csv.DictReader(
+    open(subdir / "docx_content_check.tsv", encoding="utf-8"), delimiter="\t"))
+dc_fail = [r["check"] for r in dc if r["status"] == "FAIL"]
+F("docx_content_checks_all_PASS",
+  "PASS" if dc and not dc_fail else "FAIL",
+  "checks=%d fail=%s" % (len(dc), dc_fail))
+
+checklist = (subdir / "submission_checklist.md").read_text(encoding="utf-8")
+missing_open = ["B%d" % i for i in range(1, 15)
+                if ("| B%d |" % i) not in checklist]
+F("submission_checklist_lists_all_open_items",
+  "PASS" if not missing_open else "FAIL",
+  "open items B1-B14; missing=%s" % missing_open)
+
+invented = re.findall(r"https://github\.com/yyx-4113/[A-Za-z0-9._-]+|"
+                      r"10\.5281/zenodo\.\d+", all_text)
+F("no_invented_repository_url_or_zenodo_doi",
+  "PASS" if not invented else "FAIL",
+  "hits=%s" % (invented[:3] or "none"))
 
 st = subprocess.check_output(["git", "status", "--porcelain"], text=True).splitlines()
 F("working_tree_state", "INFO",

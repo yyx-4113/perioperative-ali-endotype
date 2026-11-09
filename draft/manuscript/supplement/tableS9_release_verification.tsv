@@ -1,0 +1,6 @@
+item	command_or_rule	authoritative_source
+manifest_format	MANIFEST is a two-column 'SHA256  path' list; every path is git-tracked at the release tag.	MANIFEST
+recompute_all_hashes	sha256sum -c MANIFEST	MANIFEST
+independent_gate	Rscript gates/gate_e_repro.R	gates/gate_e_report.tsv
+row_count_and_tag	wc -l < MANIFEST ; git describe --tags --exact-match	MANIFEST + annotated tag
+no_fixed_counts_in_manuscript	Counts in the manuscript are derived by draft/config/build_numeric_audit_trail.py from the live repository.	draft/manuscript/numeric_audit_trail.tsv

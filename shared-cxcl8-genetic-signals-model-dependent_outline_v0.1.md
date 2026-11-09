@@ -293,7 +293,7 @@ changed; 13-site ARDS-landscape erratum applied. Gate D **not executed**.
 | Figure 1 | Analysis flow + evidence-tier / claim-boundary map | this outline + PROTOCOL §2 | **needs drawing** |
 | Figure 2 | CXCL8 region credible-set-pair PP.H3 / PP.H4 heat map (18 pairs) | `coloc_susie_official_all_pairs.tsv` | **needs drawing** |
 | Figure 3 | Permutation null vs observed Jaccard | `layer2/overlap_permutation.tsv` (null distribution not stored — must re-derive with seed 20261107 or state that only summary stats are available) | **needs derivation + drawing** |
-| Supplement | full 112-row panel, full 64-row replication, 9 ARDS coloc rows, LD diagnostics, 5 coloc deviations, MANIFEST summary, both amendment texts | `layer1/*.tsv`, `MANIFEST`, amendments | assembly **not started** |
+| Supplement | full 112-row panel, full 64-row replication, 9 ARDS coloc rows, LD diagnostics, 5 coloc deviations, release-verification protocol, both amendment texts | `layer1/*.tsv`, `layer2/*.tsv`, amendments | **DONE 2026-11-09**: 9 tables (S1-S9) + Methods S1 in `draft/manuscript/supplement/`, byte-derived from hashed artifacts; source hashes in `supplement_index.tsv`, every statistical value in `supplementary_numeric_audit.tsv` |
 
 > *Drafting-time state (2026-11-08), preserved as history:* **No figure or
 > table in this project has been produced yet as an image.** Five tables and
@@ -370,7 +370,7 @@ variant" without the H3/neutrophil qualifier.
 
 ---
 
-## 11. Declarations (to be drafted, none written yet)
+## 11. Declarations (DONE 2026-11-09; external placeholders remain explicit)
 
 Data availability (real named URL + tag + MANIFEST checksum; no "on request") ·
 Code availability (`yyx-4113` repository, language, software versions, caveats) ·
@@ -387,6 +387,17 @@ Registration / protocol statement (both post-hoc amendments, verbatim).
 > `ROADMAP.md` §7.8 and at tag `v0.3.0-a-route-re-registration`. The unconfirmed
 > items below (remote repository, Zenodo DOI, Gate D, journal verification, JWT,
 > MIMIC, ARDS 7-step chain) remain genuinely outstanding.
+>
+> **2026-11-09 dated superseding (rows below kept verbatim).** The full IMRaD
+> manuscript, all tables/figures, the verified reference list, the supplementary
+> material and a **journal-neutral** submission package were completed as
+> content v1.0: `draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_v1.0.md`
+> plus `draft/manuscript/submission/`. Gate D was executed to the automatable
+> extent. Still genuinely outstanding: named repository URL + Zenodo DOI,
+> target journal and live-verified format/metrics, iThenticate, author signature,
+> journal-specific restructuring, JWT renewal, MIMIC decision and the ARDS
+> 7-step chain. Enumerated with acceptance criteria in
+> `draft/manuscript/submission/submission_checklist.md` (items B1-B14).
 
 | Item | Status |
 |---|---|

@@ -1,0 +1,15 @@
+check	value
+official_coloc_version	5.2.3
+official_susieR_version	0.14.2
+official_n_CS_pQTL	2
+official_n_CS_outcome	9
+official_max_PP_H4	0.9681449918
+susie_style_max_PP_H4	0.963915
+abs_difference	0.00422999
+official_best_hit1	rs72652927
+official_best_hit2	rs72652916
+verdict	H4_CONFIRMED_by_official_coloc_susie
+aligned_CS_pairs	18
+max_abs_diff_H4_pair	0.00422981
+official_best_pair_shared_snps	rs72652916
+official_best_pair_intersection_size	1

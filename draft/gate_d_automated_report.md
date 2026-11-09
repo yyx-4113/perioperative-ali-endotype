@@ -1,4 +1,4 @@
-# Gate D — automated portion + live competitor re-check (2026-11-09, rev.2)
+# Gate D — automated portion + live competitor re-check (2026-11-09, rev.3)
 
 **Gate D is a MANUAL gate** (`gates/gate_d_novelty_check.md`). This report
 covers the automatable checks **and** the live competitor re-verification that
@@ -138,9 +138,9 @@ competitor) is resolved by `[R21]` + C1 and the two disclosure paragraphs; see
 
 ## 6. Scope and integrity of this round
 
-- `draft/` artefacts are **registered in CORE**, hashed in MANIFEST, git-tracked and covered by a release tag. The manuscript is still a **DRAFT, not a submission document**; its status block says so.
+- `draft/` artefacts are **registered in CORE**, hashed in MANIFEST, git-tracked and covered by a release tag. The A-route manuscript is **content-complete v1.0 but NOT submittable**; its status block says so, and `submission_checklist.md` enumerates the remaining external items.
 - `draft/gate_d_automated_scan.tsv` is a regenerated report and is **not** in CORE, matching the existing rule for `gates/*_report.tsv`.
-- Gate E was re-run after sealing; it verifies per-file hashes **and** per-file git tracking (the 2026-11-08 false-green fix remains in force). Final: 200/200 rows independently re-hashed and tracked.
+- Gate E was re-run after sealing; it verifies per-file hashes **and** per-file git tracking (the 2026-11-08 false-green fix remains in force). At rev.2 sealing: 200/200 rows independently re-hashed and tracked. The **current** row count is read from `MANIFEST` and `gates/gate_e_report.tsv`; no report hard-codes it.
 - **Independent recomputation at sealing (content-level audit, not a format check):** `draft/config/verify_derived_numbers.R` via the ASCII junction (`W0_ROOT`, needed because `fread` cannot open the Chinese real path) → **RCHECK 8/8 PASS, 0 FAIL, stored-column mismatches = 0**; `draft/config/recompute_derived_numbers.py` re-run left all seven derived TSVs byte-identical; `config/repair_replication_bh64.py` second run reported **0 cells needing write** and preserved the 40 `CHANGED` audit rows; `draft/config/build_numeric_audit_trail.py` is idempotent (only `[A72]=200`, `[A73]=204` changed from the previous release, 77 other rows byte-identical); `config/central_config.yaml` re-parses to all 9 top-level keys under both the official byte-reader and direct `yaml::read_yaml`.
 - **rev.2 bibliographic verification (live, not from memory):** Europe PMC returned **0 hits** for the ATS abstract, so `[R21]` was resolved through Crossref by DOI `10.1093/ajrccm/aamag162.4663` (AJRCCM 2026;212(Suppl 1):aamag162.4663, 8 authors, published 2026-05-01). The companion M.Sc. thesis has no DOI/PMID, so it was verified against the University of Manitoba MSpace **DSpace REST API** (title, author, 2026-08-15, handle `1993/39952`, item uuid) and is deliberately **not numbered**. `verify_references.py` re-run twice produced byte-identical `references_verified.tsv`, `references.md` and `companion_sources_verified.tsv`; **21/21 `VERIFIED`, 0 NOT_VERIFIED/ERROR, 1 companion `VERIFIED`**.
 - **Metadata correction, not a conclusion change:** `fetch_crossref` had discarded the volume/issue/pages already returned by Crossref. R16 now carries its real locator `1995;57(1):289-300`. §10 was rebuilt **from the generated list**, which also removed a pre-existing divergence (§10 had abbreviated R16's journal and omitted its volume/pages while `references.md` used the full title). Gate D now asserts §10 matches the generated list line-for-line.
@@ -148,3 +148,30 @@ competitor) is resolved by `[R21]` + C1 and the two disclosure paragraphs; see
 - Four content-level manuscript contradictions were corrected in place (section 2); these are recorded in the manuscript's §9 ledger item 6, not absorbed silently.
 - The manuscript contains no "Figure X shows…" evidence statement; figures are hashed but not yet cited as evidence.
 - **Not done this round (honest disclosure):** no full-text data extraction from `[R21]` or C1 (bibliographic metadata only); no systematic review; no journal metric, word limit, APC or SCIE status was looked up or stated.
+
+---
+
+## 7. rev.3 (2026-11-09) — A-route completion: content v1.0, supplement, submission package
+
+**Trigger.** The user asked to finish the A-route manuscript while they personally log in to the PhysioNet credentialing status page. That login requires the author's own credentials; this session did **not** log in, send mail, or alter the application. The manuscript chain was completed in parallel.
+
+**What was produced (all release-hashed, all reproducible from a script).**
+
+| Artefact | Generator / evidence |
+|---|---|
+| Supplementary material: 9 tables (S1–S9), Methods S1 (both post-hoc amendments verbatim), `supplement_index.tsv`, `supplementary_numeric_audit.tsv` (every statistical claim `DERIVED`; the row count is read from the TSV) | `draft/config/build_supplement.py`; 7 tables are byte-for-byte copies of `layer1/`/`layer2/` artifacts, S5 is a mechanical parse of `W0_PROBE_RESULTS` §14.1 asserted to be 5 rows; re-run byte-idempotent |
+| Content v1.0 manuscript | `draft/config/build_submission_package.py`; Abstract..Limitations and §10 are **byte-identical to v0.1** (asserted in the builder and again by Gate D). v0.1 is retained as a historical snapshot |
+| Journal-neutral submission package | title page, cover letter (no journal name / metric), `submission_checklist.md` (items B1–B14 with owner + acceptance criterion), `word_counts.tsv` (measured English word counts; the report does not hard-code them), content-equivalent DOCX |
+| DOCX | `draft/config/build_manuscript_docx.py`; fixed ZIP timestamps → **three consecutive builds produced the same SHA-256**; 8 content-level re-read assertions PASS (26 headings, 62 table cells, 69 `[A##]` tags, 21 `[R##]` ids, 21 numbered references, author block + key numeric literals, no asserted journal metric) |
+
+**Content-level corrections found while assembling (not formatting).** The artifacts showed that the withdrawn spurious replications are **6 nominal p-values**, not the 24 duplicate-source rows; and that the non-UKB panel has **6 `NOMINAL_REPLICATION` rows across ENPP2 and MMP9**, so quoting only ENPP2 `p = 0.949776 / NOT_replicated` would be selective reporting. The supplement now reports all 34 rows, gives the gene breakdown and derives PP.H4 range, permutation count, deviation count and package versions from the artifacts. Every statistical number in the supplement resolves to `supplementary_numeric_audit.tsv`.
+
+**Two of our own new assertions were wrong and were fixed, not relaxed.** A `len(parts) > 200` literal threshold (a hardcoded expectation, exactly the failure mode this project documents) was replaced by source-derived heading/table-cell checks; and a naive "no journal metric words" regex misread the manuscript's own *negation* ("No impact factor, JCR/CAS quartile, CiteScore or SCIE status is stated anywhere") as an assertion. The check now targets only an asserted metric carrying a number.
+
+**New Gate D assertions (8, all expectations derived from products):** supplement byte copies vs hashed sources; five deviation rows; all supplement numeric claims `DERIVED`; v1.0 scientific body identical to v0.1; submission-package files present; DOCX content checks all PASS; checklist B1–B14 present; no invented GitHub repository URL or Zenodo DOI. `SCAN` now reads v1.0 plus the supplement and the three journal-neutral submission documents.
+
+**Manual adjudication (measured, not assumed).** The final rev.3 run reports **31 PASS / 0 FAIL**, 14 `RULE_OR_NEGATION_MENTION` phrase hits, 11 `INFO` and **0 `NEEDS_MANUAL_REVIEW`**; the exact counts live in `draft/gate_d_automated_scan.tsv`. All 14 phrase hits were re-read line by line in this session: each is a rule, negation or prohibition ("are prohibited", "must not be written as", "do not claim", "no ... is claimed"), and none is an affirmative claim. The rev.2 report's single `NEEDS_MANUAL_REVIEW` item does **not** recur because the v1.0 status block wraps "are prohibited" into the scanner's centred 3-line window; that is a consequence of writing a new status block, **not** a scanner change. **No gate was relaxed, no phrase list was trimmed, and no sentence was rewritten to make the gate green.** The rev.2 adjudication remains in the historical record.
+
+**A second content-level defect was caught during the final recompute chain.** `supplement_index.tsv` originally recorded the SHA-256 of `scripts/make_manifest.sh` as the "source" of supplementary Table S9. Because CORE registration changed that script in the same round, sealing the release changed the supplement — a self-reference loop that a format-only check would never see. S9 is a verification **protocol**, not a copied artifact; it now records no source hash and no source row/column count, and its five rows are attributed to the generator's constant in `supplementary_numeric_audit.tsv`. After the fix, the supplement is byte-stable across the full recompute chain (derived numbers -> audit trail -> submission package -> DOCX -> supplement). **No gate was relaxed; the generator was corrected.**
+
+**Verdict unchanged: NEEDS MATERIALS.** Content completeness does not substitute for iThenticate, a named remote URL + Zenodo DOI, a target journal with live-verified metrics and format, the author's signature, journal-specific restructuring (including removal of the internal §9 ledger), the 11-20 MIMIC decision and JWT renewal, or the ARDS 7-step chain. All are enumerated in `submission_checklist.md`. No analysis was re-run, no conclusion changed, no `[A##]` value changed except the derived `[A72]`/`[A73]` release counters.

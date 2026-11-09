@@ -1,0 +1,5 @@
+scope	english_word_count	note
+abstract	370	measured by build_submission_package.py; no journal word limit has been verified live
+main_text_introduction_to_limitations	4133	measured by build_submission_package.py; no journal word limit has been verified live
+references_section	701	measured by build_submission_package.py; no journal word limit has been verified live
+whole_file	6090	measured by build_submission_package.py; no journal word limit has been verified live

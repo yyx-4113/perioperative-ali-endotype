@@ -1,0 +1,6 @@
+item	official_susieR_coloc_susie	this_implementation
+prior variance	EM / optim 估计（`scaled_prior_variance=0.2`）	固定 `tau2 = W_prior/median(varbeta)`，另做 0.25× / 4× 敏感性
+null component	`susie_rss` 默认 `null_weight=0`	`NULL_WEIGHT=0.5`
+`trim_by_posterior` / `overlap.min=0.5`	有	未实现；两性状共用同一 SNP 集，`isnps` 即全集，此步等价
+"`lbf_variable` 的 ""null"" 列归一化"	有	无 null 列；官方该列恒 0，归一化恒等
+LD 面板	应用 in-sample LD	1000G EUR（OpenGWAS）+ ridge 正定化

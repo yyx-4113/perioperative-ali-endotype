@@ -48,4 +48,4 @@
 
 **已做**：上表全部竞品的题名/标识/状态定向联网核对；两处注册编号纠错（合并 `proj=315873` 与 `ChiCTR2600133336`；移除误标的 `ChiCTR2500115627`）；新发现一条同基因 OLV 蛋白质组竞品；两条方法学邻近文献；`draft/config/gate_d_automated_scan.py` 的自动部分重跑；第 21 条参考文献经 Crossref 核实（Europe PMC 无收录）、伴随学位论文经机构 DSpace REST API 核实，21/21 `VERIFIED`，§10 / `references.md` / `references_verified.tsv` 与正文计数同步，并新增引用完整性自动断言。
 
-**未做（不得表述为已完成）**：系统综述 / PROSPERO 注册检索；Embase、Scopus、Web of Science 全库检索；任何期刊的 IF、JCR/CAS 分区、CiteScore、SCIE 状态、APC 或字数限制核实；iThenticate；竞品的全文数据提取（本轮仅核实 `[R21]` / C1 的书目元数据，未提取其蛋白定量结果）；本项目的正式投稿包与补充材料。
+**未做（不得表述为已完成）**：系统综述 / PROSPERO 注册检索；Embase、Scopus、Web of Science 全库检索；任何期刊的 IF、JCR/CAS 分区、CiteScore、SCIE 状态、APC 或字数限制核实；iThenticate；竞品的全文数据提取（本轮仅核实 `[R21]` / C1 的书目元数据，未提取其蛋白定量结果）；本项目的**期刊定稿版**投稿包与期刊格式排版（2026-11-09 已完成的是 `draft/manuscript/submission/` 下的**期刊中立内容包**与 `draft/manuscript/supplement/` 补充材料，二者均已封版，但不含期刊格式、实名 URL/DOI、iThenticate 与作者签字）。

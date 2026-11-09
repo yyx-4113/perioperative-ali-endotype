@@ -146,6 +146,32 @@ CORE=(
   draft/manuscript/figures/figure3_jaccard_and_sensitivities.png
   draft/manuscript/figures/figure_captions.md
   draft/gate_d_automated_report.md
+  # --- 2026-11-09: A-route content v1.0, supplement, submission package ----
+  # Explicit list, same rule as above: Gate D asserts that EVERY on-disk
+  # draft/ artefact appears in MANIFEST, so a forgotten entry is caught.
+  draft/config/build_supplement.py
+  draft/config/build_submission_package.py
+  draft/config/build_manuscript_docx.py
+  draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_v1.0.md
+  draft/manuscript/supplement/supplementary_material.md
+  draft/manuscript/supplement/supplement_index.tsv
+  draft/manuscript/supplement/supplementary_numeric_audit.tsv
+  draft/manuscript/supplement/methodsS1_amendments.md
+  draft/manuscript/supplement/tableS1_panel_112.tsv
+  draft/manuscript/supplement/tableS2_replication_64.tsv
+  draft/manuscript/supplement/tableS3_ards_coloc_9.tsv
+  draft/manuscript/supplement/tableS4_susie_ld_diagnostics.tsv
+  draft/manuscript/supplement/tableS5_coloc_style_deviations.tsv
+  draft/manuscript/supplement/tableS6_official_vs_style.tsv
+  draft/manuscript/supplement/tableS7_nonukb_replication.tsv
+  draft/manuscript/supplement/tableS8_layer2_overlap.tsv
+  draft/manuscript/supplement/tableS9_release_verification.tsv
+  draft/manuscript/submission/title_page.md
+  draft/manuscript/submission/cover_letter.md
+  draft/manuscript/submission/submission_checklist.md
+  draft/manuscript/submission/word_counts.tsv
+  draft/manuscript/submission/docx_content_check.tsv
+  draft/manuscript/submission/shared-cxcl8-genetic-signals-model-dependent_v1.0.docx
 )
 
 : > MANIFEST
