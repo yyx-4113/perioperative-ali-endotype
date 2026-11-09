@@ -293,7 +293,7 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 |---|---|---|
 | 1 | Gate D 竞品 live 联网复核 | ✅ 7 项竞品逐一核对；`gates/gate_d_novelty_check.md` 全面更新，明确「定向检索非系统综述，不得写无人做过/first」 |
 | 2 | 竞品表两处事实纠错 | ✅ `ChiCTR proj=315873` 与 `ChiCTR2600133336` 为**同一注册**（项目 ID vs 注册号），旧清单重复计数 → 合并；`ChiCTR2500115627` 实为**颈椎手术 PACU 低氧血症风险预测模型**，非围术期 ALI 系列 → 移出竞品表 |
-| 3 | **新发现同基因竞品** | ✅ ATS/AJRCCM 2026 A103-03 + University of Manitoba 硕士论文：人类 OLV 术后呼吸衰竭 BALF 蛋白质组 **ENPP2 / PSME2 上调**（14 例/27 对照，嵌套于 556 例队列）。硬约束：**不得声称首次关联或优先权**；仅作方向性背景，非本项目验证。投稿前须显式引用 → **PENDING 作者确认**（需第 21 条经核实参考文献） |
+| 3 | **新发现同基因竞品** | ✅ ATS/AJRCCM 2026 A103-03 + University of Manitoba 硕士论文：人类 OLV 术后呼吸衰竭 BALF 蛋白质组 **ENPP2 / PSME2 上调**（14 例/27 对照，嵌套于 556 例队列）。硬约束：**不得声称首次关联或优先权**；仅作方向性背景，非本项目验证。投稿前须显式引用 → **PENDING 作者确认**（需第 21 条经核实参考文献）【**2026-11-09 dated superseding**：作者已确认，见 §7.12，此项 **CLOSED**；历史原文保留】 |
 | 4 | 稿件内容级自相矛盾修正 | ✅ 状态块「Abstract/Introduction/Discussion/参考文献尚未撰写」、Limitations #10「无已核实参考文献列表」、§6「图未哈希」、§4.3 硬编码 `168/172/4` 与 §5.5「不硬编码计数」冲突 → 全部就地改正；§9 ledger 增 #6/#7。这四处是**内容矛盾**，不是格式问题 |
 | 5 | Gate D 自动扫描脚本修订 | ✅ 去掉硬编码 `len(man)==168`（改为逐文件哈希 + tracked 断言，行数仅 INFO）；工作树洁净度改 INFO（归 Gate E / release commit）；新增 `draft_artefacts_all_in_MANIFEST` 与 4 条 `stale_status_claim` 内容级断言 |
 | 6 | 上游遗留勘误 | ✅ `config/decode_mr_replication.py` BUGFIX 注释 `41/55` → 实测 `40/55`；`config/central_config.yaml` 追加 `12_errata_20261109` / `13_gate_d_live_recheck_20261109` 两个 dated superseding 键，显式覆盖历史字符串中的 `0.208` 与 `all 40 DISEASE null`（**历史原文逐字保留**）；顺手把既有的 em dash 改为 ASCII，使文件真正符合自身 ASCII-only 声明，消除直接 `yaml::read_yaml` 在中文 locale 下静默截断的隐患 |
@@ -303,7 +303,7 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 
 **封版标识**：annotated tag `v0.3.1-a-route-draft-sealed`，`git status --porcelain` 为空，tag 指向最终 HEAD。按纪律，上述计数以 `MANIFEST`、`gates/*_report.tsv`、`draft/gate_d_automated_scan.tsv` 与 commit message 为准，**不作为任何 gate 的硬编码期望值**。
 
-**仍 PENDING（不阻塞封版，阻塞投稿）**：iThenticate、实名远端仓库 URL + Zenodo DOI、目标期刊及其 IF/JCR/分区/字数的 live 核实、作者签字、第 21 条竞品参考文献的作者确认、补充材料、11-20 MIMIC 结果与 JWT 重签决策点、ARDS 7 步链 `PENDING`。
+**仍 PENDING（不阻塞封版，阻塞投稿）**：iThenticate、实名远端仓库 URL + Zenodo DOI、目标期刊及其 IF/JCR/分区/字数的 live 核实、作者签字、第 21 条竞品参考文献的作者确认、补充材料、11-20 MIMIC 结果与 JWT 重签决策点、ARDS 7 步链 `PENDING`。【**2026-11-09 dated superseding**：其中「第 21 条竞品参考文献的作者确认」已由 §7.12 闭合；上列其余项不变。历史原文保留】
 
 
 ## 7.12 2026-11-09 第 21 条参考文献与伴随来源（作者确认后执行）
