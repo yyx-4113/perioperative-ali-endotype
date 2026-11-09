@@ -371,3 +371,18 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 | 7 | 封版 | ✅ 仅追加两份台账（均在 CORE 内，无新文件、无 CORE 变更）；重生成 MANIFEST、重跑 Gate A/B/C/E/D、commit + annotated tag；**未重跑任何分析、未改任何科学 `[A##]` 值**。唯一数值变更是派生发布计数 `[A74]` 因新建第 7 个 annotated tag 由 6→7，由 `build_numeric_audit_trail.py` 从 `git tag -l` 派生（非手动填写），`[A72]`=223 / `[A73]`=227 不变 |
 
 **仍 PENDING（阻塞投稿，不阻塞封版）**：同 §7.14 清单；本轮新增的「决定：待定」维持不变，不因登记声明而提前裁决。Layer 3 保持 `LOCKED`，MIMIC 零留存红线不变；11-13 满一周触发 FAQ Q2 排查，11-20 为 G2 决策点 + JWT 到期同日。
+
+## 7.16 2026-11-09 A 稿候选期刊联网核实（不封版、不改已封版产物）
+
+**触发**：作者确认「决定待定」不锁投稿准备，选「联网核实 A 稿候选期刊」。
+
+| # | 动作 | 状态 |
+|---|---|---|
+| 1 | 候选刊范围 | ✅ 适配 claim 类型（hypothesis-generating / methodological、全 null/indeterminate 主干、MR+coloc+GO、无湿实验验证）：PLOS ONE、Genetic Epidemiology、BMC Medical Genomics、Scientific Reports、Respiratory Research、PLOS Genetics、Bioinformatics、European Journal of Human Genetics |
+| 2 | SCIE 收录核实 | ✅ 8 本全部经 WebSearch 抓取出版社官方页 / Web of Science JCR 网关 / Clarivate JCR 2025 确认 **SCIE（Science Citation Index Expanded）**，无编造、无非 SCI 冒充 |
+| 3 | JIF / JCR / 中科院分区 | ✅ 逐本记录 2025 JIF（JCR 2026 发布周期）+ JCR Q + 中科院(2025)；来源间不一致已标注（如 PLOS Genetics 3.494 vs 3.9、Genetic Epidemiology 3.151 vs 3.4） |
+| 4 | APC / 字数 / 格式 | ⚠️ APC 已记录区间；**字数/格式凡未从官网抓取者标「需 Author Guidelines 实测」**；投稿网址一律不凭记忆写，标「选定后实测」（投稿网址纪律） |
+| 5 | 适配与风险判定 | ✅ 推荐排序：PLOS ONE（哲学最佳匹配，收 null）> Genetic Epidemiology（主题本家）≈ BMC Medical Genomics（医学基因组 OA）；Scientific Reports（既往 desk-reject）/ Respiratory Research（偏临床）为权衡项；**EJHG 因明示拒收纯计算无验证研究 → 不推荐**；Bioinformatics 仅当重构为方法/工具论文 |
+| 6 | 落盘 | ✅ `draft/manuscript/submission/journal_candidates_verified_2026-11-09.md`（可勾选清单 + 推荐 + 待实测项 + 来源清单）；本文件为工作文档，**不进入 v1.0 发布 MANIFEST、不重跑 Gate、不新建 release tag** |
+
+**仍 PENDING（阻塞投稿）**：选定刊后的投稿网址实测、Author Guidelines 字数/格式、APC/waiver、把刊名写入 A 稿 title page/cover letter 并做期刊专属重排（含移除 §9 账本）、Gate D 新增目标期刊 live 指标断言；以及 11-20 MIMIC 决策、JWT 重签、Zenodo DOI、iThenticate、作者签字。
