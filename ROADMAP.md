@@ -368,6 +368,6 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 | 4 | 内容级一致性核对 | ✅ 逐条对照 `PROTOCOL.md` §6.2/§6.3/§6.4：发现两处**实质差异**（非措辞）——声明的「单肺通气相关肺损伤」在 MIMIC-IV 只能以「胸科肺切除」手术类型替代（OLV 无 ICD 码）；「ALI/ARDS 发生率」只能报基于 P/F 的低氧血症表型（不得称 Berlin ARDS）。另附 OLV 错分、CPB 时长不可用、`itemid` 全 `UNRESOLVED`、聚类预设阈值等不得删除的限制 |
 | 5 | 合规承诺实测映射 | ✅ `git ls-files` 中 MIMIC 相关仅 6 个文档/SQL/代码文件，无个体级数据、无凭据、无渲染 SQL；`mimic_zero_retention` / `no_individual_level_pub` / `no_cloud_llm_on_mimic` / `mimic_ext_suffix: Ext` 四项开关实测为真；本会话未接触任何 MIMIC 记录 |
 | 6 | 条件式裁决规则 | ✅ 预指定 11-20 三种分支（G2 Go / No-Go / 结果迟到不得回插）+ JWT 重签独立项；不预设结论、不 outcome shopping |
-| 7 | 封版 | ✅ 仅追加两份台账（均在 CORE 内，无新文件、无 CORE 变更）；重生成 MANIFEST、重跑 Gate A/B/C/E/D、commit + annotated tag；**未重跑任何分析、未改任何 `[A##]` 值** |
+| 7 | 封版 | ✅ 仅追加两份台账（均在 CORE 内，无新文件、无 CORE 变更）；重生成 MANIFEST、重跑 Gate A/B/C/E/D、commit + annotated tag；**未重跑任何分析、未改任何科学 `[A##]` 值**。唯一数值变更是派生发布计数 `[A74]` 因新建第 7 个 annotated tag 由 6→7，由 `build_numeric_audit_trail.py` 从 `git tag -l` 派生（非手动填写），`[A72]`=223 / `[A73]`=227 不变 |
 
 **仍 PENDING（阻塞投稿，不阻塞封版）**：同 §7.14 清单；本轮新增的「决定：待定」维持不变，不因登记声明而提前裁决。Layer 3 保持 `LOCKED`，MIMIC 零留存红线不变；11-13 满一周触发 FAQ Q2 排查，11-20 为 G2 决策点 + JWT 到期同日。

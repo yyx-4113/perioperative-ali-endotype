@@ -380,4 +380,4 @@
 
 ### 15.8 本轮未做（诚实边界）
 
-未改 `PROTOCOL.md`、A 稿 v1.0 / 补充材料 / 投稿包 / DOCX、`central_config.yaml`、任何 gate 期望值；未重跑任何分析；未改任何 `[A##]` 值；未登录 PhysioNet、未发信、未改动申请；未查询任何期刊 IF / JCR / 分区 / 字数；未裁决 G2。**决定：待定，维持不变。**
+未改 `PROTOCOL.md`、A 稿 v1.0 / 补充材料 / 投稿包 / DOCX、`central_config.yaml`、任何 gate 期望值；未重跑任何分析；未改任何 `[A##]` **科学数值**（唯一例外是派生发布计数 `[A74]` 因封版新建第 7 个 annotated tag 由 6→7，由生成器从 `git tag -l` 派生）；未登录 PhysioNet、未发信、未改动申请；未查询任何期刊 IF / JCR / 分区 / 字数；未裁决 G2。**决定：待定，维持不变。**
