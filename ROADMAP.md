@@ -284,3 +284,23 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **零改动**：所有 MR 估计、效应量、OR/CI、coloc 后验、Layer 2 数值、阈值、`config/central_config.yaml`、Gate A/B/C/E 判定逻辑；未重跑任何分析。
 
 **本轮其余步骤（Results / Methods+Limitations / 5 表 3 图 / 声明 / Gate D / CORE 登记 / 封版）**：产物位于 `draft/`，封版行数、Gate 通过数与 commit/tag 见本次封版 commit message 与 `gates/*_report.tsv`——按「gate 期望值须派生自权威产物」纪律，此处不重复硬编码。
+
+### 7.11 2026-11-09 封版轮：Gate D live 复核、内容级自相矛盾修正与 CORE 登记（append-only）
+
+**背景**：承接「逐项完成」第 4/5 项（Gate D 人工项中可联网完成的部分；`draft/` 产物登记 CORE 并统一封版）。本轮**未重跑任何分析、未改变任何科学结论**；§7.10 的「零改动 `config/central_config.yaml`」仅描述上一轮修 bug 的范围，本轮对该文件有下表中的显式追加。
+
+| # | 动作 | 状态 |
+|---|---|---|
+| 1 | Gate D 竞品 live 联网复核 | ✅ 7 项竞品逐一核对；`gates/gate_d_novelty_check.md` 全面更新，明确「定向检索非系统综述，不得写无人做过/first」 |
+| 2 | 竞品表两处事实纠错 | ✅ `ChiCTR proj=315873` 与 `ChiCTR2600133336` 为**同一注册**（项目 ID vs 注册号），旧清单重复计数 → 合并；`ChiCTR2500115627` 实为**颈椎手术 PACU 低氧血症风险预测模型**，非围术期 ALI 系列 → 移出竞品表 |
+| 3 | **新发现同基因竞品** | ✅ ATS/AJRCCM 2026 A103-03 + University of Manitoba 硕士论文：人类 OLV 术后呼吸衰竭 BALF 蛋白质组 **ENPP2 / PSME2 上调**（14 例/27 对照，嵌套于 556 例队列）。硬约束：**不得声称首次关联或优先权**；仅作方向性背景，非本项目验证。投稿前须显式引用 → **PENDING 作者确认**（需第 21 条经核实参考文献） |
+| 4 | 稿件内容级自相矛盾修正 | ✅ 状态块「Abstract/Introduction/Discussion/参考文献尚未撰写」、Limitations #10「无已核实参考文献列表」、§6「图未哈希」、§4.3 硬编码 `168/172/4` 与 §5.5「不硬编码计数」冲突 → 全部就地改正；§9 ledger 增 #6/#7。这四处是**内容矛盾**，不是格式问题 |
+| 5 | Gate D 自动扫描脚本修订 | ✅ 去掉硬编码 `len(man)==168`（改为逐文件哈希 + tracked 断言，行数仅 INFO）；工作树洁净度改 INFO（归 Gate E / release commit）；新增 `draft_artefacts_all_in_MANIFEST` 与 4 条 `stale_status_claim` 内容级断言 |
+| 6 | 上游遗留勘误 | ✅ `config/decode_mr_replication.py` BUGFIX 注释 `41/55` → 实测 `40/55`；`config/central_config.yaml` 追加 `12_errata_20261109` / `13_gate_d_live_recheck_20261109` 两个 dated superseding 键，显式覆盖历史字符串中的 `0.208` 与 `all 40 DISEASE null`（**历史原文逐字保留**）；顺手把既有的 em dash 改为 ASCII，使文件真正符合自身 ASCII-only 声明，消除直接 `yaml::read_yaml` 在中文 locale 下静默截断的隐患 |
+| 7 | CORE 登记 | ✅ 29 个 `draft/` 产物 + `config/repair_replication_bh64.py` 进 CORE（显式清单，非 glob）；`layer1/replication_bh64_repair_audit.tsv` 由 optional loop 收录；`draft/gate_d_automated_scan.tsv` 作为每次重跑的报告被 `.gitignore` 排除（与 `gates/*_report.tsv` 同规则） |
+
+**封版结果**：MANIFEST 由 168 → **199 行**（+30 CORE +1 optional）；独立 Python SHA-256 全量重算与系统 `sha256sum -c` 均 199/199 OK、0 缺失、0 未跟踪、0 重复；Gate A/B/C/E 全 PASS（Gate E 199/199 逐文件重哈希 + tracked）；Gate D 自动部分 **16 PASS / 0 FAIL**，1 条 `NEEDS_MANUAL_REVIEW` 已人工裁定为规则提及（否定词落在 3 行窗口外），**未放宽扫描器、未改写正文过门**。数字审计表 `[A72]=199 / [A73]=203 / [A74]=5` 由生成器从仓库状态动态回读，其余 76 行逐字节不变；R `p.adjust` 独立复核 8/8 PASS、派生产物重算字节不变、修复脚本二次运行 0 单元格需写入且保留 40 条 CHANGED 审计证据；`config/central_config.yaml` 在官方字节读取器与直接 `yaml::read_yaml` 下均解析出全部 9 个顶层键。
+
+**封版标识**：annotated tag `v0.3.1-a-route-draft-sealed`，`git status --porcelain` 为空，tag 指向最终 HEAD。按纪律，上述计数以 `MANIFEST`、`gates/*_report.tsv`、`draft/gate_d_automated_scan.tsv` 与 commit message 为准，**不作为任何 gate 的硬编码期望值**。
+
+**仍 PENDING（不阻塞封版，阻塞投稿）**：iThenticate、实名远端仓库 URL + Zenodo DOI、目标期刊及其 IF/JCR/分区/字数的 live 核实、作者签字、第 21 条竞品参考文献的作者确认、补充材料、11-20 MIMIC 结果与 JWT 重签决策点、ARDS 7 步链 `PENDING`。
