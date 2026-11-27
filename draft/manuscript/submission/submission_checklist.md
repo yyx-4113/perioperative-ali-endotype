@@ -28,7 +28,7 @@
 | B8 | Data-availability statement | author | real URL + tag + checksums (B1–B2); placeholder removed |
 | B9 | iThenticate / similarity report | author | report obtained and reviewed |
 | B10 | Author signature on cover letter and declarations | author | signed; funding and conflict-of-interest statements confirmed |
-| B11 | 2026-11-20 decision point | author | MIMIC credentialing decision and G2 status; if approved and G2 met, hold the A-route submission and merge into a three-layer paper; otherwise execute the §5.5 downgrade and submit as-is |
+| B11 | 2026-11-20 decision point | author | **DONE (2026-11-27):** G2 = **No-Go** under `PROTOCOL.md` §5.5 — credentialing refused 2026-11-17, no MIMIC-IV DUA signed, BigQuery inactive, two-subcohort P/F coverage unmeasurable. The A-route submission proceeds as a two-layer (Layers 1–2) paper; Layer 3 stays LOCKED and no MIMIC-IV result may be inserted retroactively (post-hoc revision or separate paper only). Recorded in `MIMIC-IV_CREDENTIALING.md` §15.12 and ROADMAP §7.20. |
 | B12 | OpenGWAS JWT renewal before 2026-11-20 expiry | author | new token verified against `/profile/`; never store it in the repository |
 | B13 | ARDS 7-step trigger chain | author | remains PENDING until a larger ARDS GWAS with public full summary statistics appears; `config/new_ards_outcome.yaml` stays PENDING |
 | B14 | Human-participants / ethics checklist if the journal requires one | author | public de-identified data only, no institutional IRB; disclose transparently |

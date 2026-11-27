@@ -405,3 +405,63 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 | 10 | 提交 | ✅ commit（无新建 release tag；仍 NOT submittable） |
 
 **仍 PENDING（阻塞投稿）**：B1（实名仓库 URL + tag）、B2（Zenodo DOI）、B8（Data Availability 填实）、B9（iThenticate）、B10（作者签字）、B11（11-20 MIMIC 决策）、B12（JWT 重签）、B13（ARDS 7 步链）、B14（伦理清单若刊要求）；且 v1.1 头部 119 个 `[A##]` 审计标签与 derivative 说明将在终稿 copyedit 时剥离。本回合**未重跑任何分析、未改任何科学 `[A##]` 值**，仅期刊格式化与投稿准备。
+
+## 7.18 2026-11-11 CITI training 批准邮件登记（D2 进度 1/2）
+
+**触发**：作者转发 PhysioNet 官方邮件，确认 CITI「Data or Specimens Only Research」training 已 approved（收件 2026-11-11，GMT+8 19:58）。
+
+| # | 动作 | 状态 |
+|---|---|---|
+| 1 | 邮件核验 | ✅ 官方发件（The PhysioNet Team, MIT Laboratory for Computational Physiology），链接为官方 `https://physionet.org/credential-application/`；内容与 §14.2「training 与 credentialing 是两条独立审核、training report 也须 approved 才能签 DUA」一致 |
+| 2 | D2 状态更新 | ✅ training 审核 2026-11-11 APPROVED（D2 两条独立审核中 **1/2 已批**）；credentialing 申请仍 Pending（邮件明示「you will also need to complete the credentialing process」）→ D2 仍 PENDING |
+| 3 | 台账登记 | ✅ `MIMIC-IV_CREDENTIALING.md` §0 增 S2.2b、§15.3 D2 行改「PENDING（1/2 已批）」、新增 §15.9 记录邮件原文与诚实边界；D1（G2 MIMIC 授权）仍 LOCKED（training 批准是必要非充分条件） |
+| 4 | 时间线 | ⏳ 11-11 training 批准早于 §14.3 的 11-13 首周触发点；**11-20 的 G2 决策点 + OpenGWAS JWT 到期点不变** |
+| 5 | 未解项 | ⚠️ §14.4 reference 邮箱 `suda-edu.cn` 疑点依旧未解，training 批准不触及该环节；仍待作者登录状态页核实/更正 |
+
+**本轮未做（诚实边界）**：未登录 PhysioNet、未发信、未改动 credentialing 申请、未重跑分析、未改 `[A##]` 值或任何 gate 期望值；仅据作者转发的官方邮件更新档案状态。是否 commit 由作者确认。
+
+## 7.19 2026-11-17 credentialing 被拒（ORCID 姓名不匹配）+ 数据使用字段模板
+
+**触发**：① 作者贴出申请表中「数据使用计划」字段需答复；② 随后转发 PhysioNet 拒信（ORCID 姓名不匹配）。
+
+| # | 动作 | 状态 |
+|---|---|---|
+| 1 | 数据使用字段答复 | ✅ `MIMIC-IV_CREDENTIALING.md` §15.10：英文 139 词 / 中文 213 汉字（实测，远超最少 20 字），以 §3 已提交声明为基准，只增补数据集名 MIMIC-IV v3.1、仅结构化表、不用课程数据、排除 Note/ED/自由文本 |
+| 2 | 拒信根因（API 实测） | ✅ ORCID 0009-0004-9698-6552 主名为中文「永新 / 杨」，**无 credit name、无 other names**；申请填英文 `Yongxin Yang` → 字面不符被拒。CITI 侧小写英文名仅差大小写故 11-11 通过，反证 mismatch 只在 ORCID 一路 |
+| 3 | 官方口径 live 核实 | ✅ 拒信要求修正后**新开申请**；首页 2026-06-18 公告审核显著延迟；FAQ：加机构邮箱 / 链含机构隶属的 ORCID 助核验；管理员案例建议补 ORCID 信息 + 有公开档案的 reference |
+| 4 | 修复方案 | ✅ §15.11.3 路线 A（推荐）：ORCID 主名改大写英文 `Yongxin`/`Yang` + Other names 加中英双写 + 补机构隶属 → 重开申请填完全一致姓名；共同必做：复核 §14.4 reference 邮箱疑点 |
+| 5 | 状态/时间线 | ⚠️ D2 → NOT APPROVED（可修复）；D1/G2 仍 LOCKED；官方延迟 + 重提排队 → **11-20 前获批概率很低，No-Go 降级应作为基准情形准备** |
+| 6 | 台账更新 | ✅ `MIMIC-IV_CREDENTIALING.md` §0 S3、§15.3 D2 行、新增 §15.11 |
+
+**本轮未做（诚实边界）**：未登录 PhysioNet / ORCID、未发信、未改申请、未重开申请、未重跑分析、未改 `[A##]` 值或 gate 期望值；诊断基于拒信原文 + ORCID 公开 API + 官方页 live 核实。修复全需作者本人执行。
+
+---
+
+## 7.20 2026-11-27 G2 = No-Go 裁决（D1 闭合、A 稿解除 MIMIC 等待）
+
+**触发**：作者引用 §15.6 预指定规则并明确批准登记——「把 G2 = No-Go 正式写进档案（§15.6 台账 + ROADMAP + D1 状态），并把 A 稿标记为『解除 MIMIC 等待、按降级路径推进』」。
+
+**依据（`PROTOCOL.md` §5.5 三条达标条件，实测 0/3）**：
+
+| # | 条件 | 状态 |
+|---|---|---|
+| 1 | DUA 已签 | ✗ credentialing 2026-11-17 被拒 → DUA 入口未解锁 |
+| 2 | BigQuery 可用 | ✗ 无 DUA → 无 `physionet-data` 访问权；`mimic_hard_gate` 仍拦阻 |
+| 3 | 两亚群 P/F 覆盖足以聚类 | ✗ **无法测量**（证据缺失不当作乐观证据） |
+
+叠加 11-20 决定点已过 7 天、官方审核显著延迟，§15.6 第 2 行（No-Go）条件成立。
+
+| # | 动作 | 状态 |
+|---|---|---|
+| 1 | D1 台账 | ✅ G2 = No-Go（2026-11-27）；Layer 3 仍 `LOCKED` |
+| 2 | D3 随之裁决 | ✅ A 稿作 **Layer 1 + Layer 2 两层**论文提交，**不做三层合并、不等待 MIMIC** |
+| 3 | claim 降级 | ✅ 全文禁用「临床 endotype 验证」措辞；MIMIC 线降为公开组学机制对比 + 文献 marker 方向性检验 |
+| 4 | 不回插条款 | ✅ 将来 MIMIC 结果只能作 post-hoc revision 或独立第二篇 |
+| 5 | A 稿文件 | ✅ v1.1 头部新增 Status update 块并移除 B11（构建脚本重生成，`diff` 证实正文零改动）；cover letter 两处改写；checklist B11 → DONE |
+| 6 | 档案 | ✅ `MIMIC-IV_CREDENTIALING.md` §15.3 D1/D3、§15.6 裁决落地块、§15.11.4 D1、新增 §15.12 |
+
+**No-Go ≠ 放弃申请**：credentialing 线仍可按 §15.11.6 独立推进（先改 ORCID 主名 + 复核 reference 邮箱），只是不再约束 A 稿投稿时点。
+
+**仍阻塞 A 稿投稿**：B1/B2/B8/B9/B10/B12/B13/B14 未闭；**B12（OpenGWAS JWT 重签）为独立维护项，不因本次裁决豁免**。
+
+**本轮未做（诚实边界）**：未登录 PhysioNet / ORCID、未提交或撤回申请、未发信、未重跑分析、未改任何 `[A##]` 科学数值或 gate 期望值；「未签 DUA / BigQuery 未开通」由 credentialing 未通过这一已知状态 + PhysioNet 访问控制规则推出，非本轮登录观测。
