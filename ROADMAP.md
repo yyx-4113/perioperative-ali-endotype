@@ -511,3 +511,19 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **未做**：未铸 Zenodo DOI（需作者 OAuth）、未填 PLOS 伦理表单的最终勾选（Q3 行号待 v1.2 定稿后填）、未签任何声明、未推送任何 tag 之外的凭据。
 
 **遗留**：B2（DOI）、B9（iThenticate）、B10（签字）为账号/订阅级动作；B14 表单可在 v1.2 行号确定后一次性填妥。
+
+---
+
+## 7.23 2026-11-27 B14 完成：PLOS 伦理清单填写 + B2 交接
+
+| # | 动作 | 结果 |
+|---|---|---|
+| 1 | 政策核实 | ✅ PLOS ONE *Human Subjects Research* 原文：「Complete the Human Participants Checklist and submit it with your manuscript.」→ 必交，非可选 |
+| 2 | 表单填写 | ✅ `submission/ethics/…_2026_filled.pdf`：Q1 无伦理批准 + N/A 勾选 + 豁免理由（含来源国说明）；Q2 = N/A；Q3 = Completed，Methods 4.4 **line 160**（访问窗口 5–9 Nov 2026 + 无可识别信息） |
+| 3 | 可见性处理 | ⚠️ pypdf 写 `/V` 不生成外观流，某些阅读器显示空白 → 追加 reportlab 文字层并 `merge_page`，文字已可从页面内容抽取（实测 6 行完整、结尾 "479)" 未截断） |
+| 4 | 可核对性 | ✅ 空洞的字段名与版面标签并不对应，故另写 `ethics/answers_2026-11-27.md` 逐题对照，便于作者上传前自查 |
+| 5 | 原始空白表单 | ✅ 保留未改（作为"官方版本"参照），填好版另存，两者均入 MANIFEST |
+
+**B2 交接（无法代做）**：仓库与 tag 已就绪，`.zenodo.json` 已就位。作者只需在 `https://zenodo.org/account/settings/github/` 授权 `yyx-4113` → 打开本仓库开关 → 在 GitHub 发布 Release（tag 用 `v0.5.0-a-route-plosone-v1.2` 或后续 tag）→ Zenodo 自动铸 DOI。铸出后需再做一次小改把 DOI 写入 §8 与 `CITATION.cff`（Gate D 的 `no_unminted_zenodo_doi` 会强制这一步，不会漏）。
+
+**仍未做**：未铸 DOI、未签声明、未做 iThenticate、未新增图表引用、未改任何 `[A##]` 科学值。

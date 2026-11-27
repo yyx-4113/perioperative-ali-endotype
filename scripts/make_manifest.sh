@@ -180,6 +180,8 @@ CORE=(
   draft/manuscript/submission/journal_target_metrics.json
   draft/manuscript/submission/journal_candidates_verified_2026-11-09.md
   draft/manuscript/submission/ethics/PLOS_Human_Participants_Research_Checklist_2026.pdf
+  draft/manuscript/submission/ethics/PLOS_Human_Participants_Research_Checklist_2026_filled.pdf
+  draft/manuscript/submission/ethics/answers_2026-11-27.md
 )
 
 : > MANIFEST
