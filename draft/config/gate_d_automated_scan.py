@@ -54,6 +54,8 @@ SCAN = [
     DRAFT / "manuscript" / "submission" / "title_page.md",
     DRAFT / "manuscript" / "submission" / "cover_letter.md",
     DRAFT / "manuscript" / "submission" / "submission_checklist.md",
+    DRAFT / "manuscript" /
+    "shared-cxcl8-genetic-signals-model-dependent_plosone_v1.2.md",
 ]
 
 # Prohibited phrasings cumulative from outline section 10 + Gate D section 2.
@@ -358,11 +360,31 @@ F("submission_checklist_lists_all_open_items",
   "PASS" if not missing_open else "FAIL",
   "open items B1-B14; missing=%s" % missing_open)
 
-invented = re.findall(r"https://github\.com/yyx-4113/[A-Za-z0-9._-]+|"
-                      r"10\.5281/zenodo\.\d+", all_text)
-F("no_invented_repository_url_or_zenodo_doi",
-  "PASS" if not invented else "FAIL",
-  "hits=%s" % (invented[:3] or "none"))
+# --- 5e. Repository URL / DOI provenance (2026-11-27) --------------------
+# A cited repository URL is acceptable only if it is the URL actually
+# configured as the git remote. Expectations are derived from repository
+# state; nothing is hardcoded, so the check cannot bless a URL that does not
+# exist, and it cannot bless a second, stale URL either.
+remote_out = subprocess.run(["git", "remote", "-v"], cwd=ROOT,
+                            capture_output=True, text=True).stdout
+allowed_urls: set[str] = set()
+for m in re.finditer(r"git@github\.com:([\w.-]+/[\w.-]+?)(?:\.git)?\s",
+                     remote_out):
+    allowed_urls.add("https://github.com/" + m.group(1))
+for m in re.finditer(r"https://github\.com/[\w.-]+/[\w.-]+?(?=\.git|\s|$)",
+                     remote_out):
+    allowed_urls.add(m.group(0))
+cited_urls = set(re.findall(r"https://github\.com/[\w.-]+/[\w.-]+", all_text))
+unbacked = sorted(cited_urls - allowed_urls)
+F("repository_urls_match_configured_remote",
+  "PASS" if allowed_urls and not unbacked else "FAIL",
+  "remote=%s cited=%s unbacked=%s"
+  % (sorted(allowed_urls), sorted(cited_urls), unbacked))
+
+zen = re.findall(r"10\.5281/zenodo\.\d+", all_text)
+F("no_unminted_zenodo_doi", "PASS" if not zen else "FAIL",
+  "hits=%s (a DOI may only appear once it has actually been minted and is "
+  "recorded in the deposit record)" % (zen[:3] or "none"))
 
 # --- 5f. PLOS ONE target-journal live metrics (2026-11-09) ----------------
 # Validates the journal-specific derivative v1.1 against the live-verified
@@ -419,6 +441,72 @@ F("metrics_record_internally_consistent",
                 "https://submit.plos.org"))
   else "FAIL",
   "doi_prefix / journal_code / submission_url cross-check")
+
+# --- 5g. PLOS ONE v1.2 compliance derivative (2026-11-27) ----------------
+# v1.2 must equal v1.1 plus exactly the spans declared in its builder. The gate
+# does not trust the committed file: it imports the builder, re-derives v1.2
+# from v1.1, and then reverses every declared span to prove nothing else moved.
+# Declared spans live in the builder (single source of truth); their count is
+# reported so silent growth of the allow-list is visible in the gate output.
+import importlib.util
+
+v12_path = (DRAFT / "manuscript" /
+            "shared-cxcl8-genetic-signals-model-dependent_plosone_v1.2.md")
+v12 = v12_path.read_text(encoding="utf-8") if v12_path.is_file() else ""
+v12_header = v12.split("## Abstract")[0] if v12 else ""
+
+_b12_spec = importlib.util.spec_from_file_location(
+    "build_plosone_v12", ROOT / "config" / "build_plosone_v12.py")
+b12 = importlib.util.module_from_spec(_b12_spec)
+_b12_spec.loader.exec_module(b12)
+rebuilt, undo = b12.apply(v11)
+
+F("v1.2_matches_declared_builder",
+  "PASS" if v12 and rebuilt == v12 else "FAIL",
+  "declared_spans=%d builder=%s" % (len(b12.SPANS), "config/build_plosone_v12.py"))
+
+back = rebuilt
+for _i, _j, _orig in reversed(undo):
+    back = back[: _i] + _orig + back[_j:]
+F("v1.2_blast_radius_is_declared_spans_only",
+  "PASS" if back == v11 else "FAIL",
+  "reversing the declared spans restores v1.1 byte-for-byte")
+
+F("v1.2_header_declares_target_journal",
+  "PASS" if tj in v12_header else "FAIL",
+  "header mentions %s" % tj)
+F("v1.2_header_declares_SCIE",
+  "PASS" if (vm["scie"] and "SCIE" in v12_header) else "FAIL",
+  "scie=%s" % vm["scie"])
+F("v1.2_header_declares_JIF",
+  "PASS" if jif_token in v12_header else "FAIL",
+  "jif_2025=%s token=%s" % (vm["jif_2025"], jif_token))
+F("v1.2_header_declares_JCR_quartile",
+  "PASS" if vm["jcr_quartile"] in v12_header else "FAIL",
+  "jcr_quartile=%s" % vm["jcr_quartile"])
+F("v1.2_header_declares_APC",
+  "PASS" if apc_token in v12_header else "FAIL",
+  "apc_usd=%s token=%s" % (vm["apc_usd"], apc_token))
+_v12_abs = v12.split("## Abstract")[1].split("---")[0] if v12 else ""
+_v12_abs_words = len(re.findall(r"\S+", _v12_abs))
+F("v1.2_abstract_within_word_limit",
+  "PASS" if _v12_abs and _v12_abs_words <= vm["abstract_max_words"] else "FAIL",
+  "words=%d limit=%s" % (_v12_abs_words, vm["abstract_max_words"]))
+F("v1.2_abstract_has_no_citations",
+  "PASS" if not re.search(r"\[\d+\]", _v12_abs) else "FAIL",
+  "citation tokens found in abstract")
+# The data-availability statement must cite the URL that actually resolves and
+# the tag that will actually be created -- both derived, neither hardcoded.
+F("v1.2_data_availability_names_configured_remote",
+  "PASS" if allowed_urls and v12 and all(u in v12 for u in allowed_urls)
+  else "FAIL",
+  "expected=%s" % sorted(allowed_urls))
+F("v1.2_names_release_tag",
+  "PASS" if v12 and b12.RELEASE_TAG in v12 else "FAIL",
+  "tag=%s" % b12.RELEASE_TAG)
+F("v1.2_has_no_placeholder_text",
+  "PASS" if v12 and "[PLACEHOLDER" not in v12 else "FAIL",
+  "no unfilled placeholder remains in the submission file")
 
 st = subprocess.check_output(["git", "status", "--porcelain"], text=True).splitlines()
 F("working_tree_state", "INFO",

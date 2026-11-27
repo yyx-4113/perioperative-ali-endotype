@@ -154,8 +154,10 @@ CORE=(
   draft/config/build_submission_package.py
   draft/config/build_manuscript_docx.py
   config/build_plosone_manuscript.py
+  config/build_plosone_v12.py
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_v1.0.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.1.md
+  draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.2.md
   draft/manuscript/supplement/supplementary_material.md
   draft/manuscript/supplement/supplement_index.tsv
   draft/manuscript/supplement/supplementary_numeric_audit.tsv

@@ -111,7 +111,7 @@ Rscript gates/gate_e_repro.R                    # independently re-hashes every 
 - **No-JWT alternative**: GWAS Catalog CC0 outcome + directly downloaded deCODE / UKB-PPP pQTL summary statistics + local `TwoSampleMR::read_exposure_data()`; the JWT is then needed only for eQTL colocalisation and FinnGen sensitivity. Hosts, licences and instrument counts are tracked in `config/pqtl_source_registry.tsv`.
 - Public: CPB GEO (`GSE143780`, `GSE262146`, `GSE297377`) and the seven mouse VILI GEO sets (see `data_manifest.tsv`).
 - Credentialed: MIMIC-IV v3.1 (PhysioNet). **DUA is NOT yet signed** — application under review; Layer 3 is prepared but not executable.
-- Repository status: **planned**. This repository has not yet been created under `yyx-4113`; do not cite a GitHub URL until it exists (see `CITATION.cff`). All analysis code will live here under MIT.
+- Repository status: **live** at https://github.com/yyx-4113/perioperative-ali-endotype (public, created 2026-11-27). Cite the release tag you used; `CITATION.cff` and `MANIFEST` travel with every tag. MIT licence. Note that the manuscript in this repository is **not yet submitted** and the Zenodo DOI is not yet minted.
 
 ## Author
 

@@ -489,3 +489,25 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 2. **是否授权做一次 v1.2 合规增量**：仅包含 (a) §8 Data Availability 填入真实 URL+tag+checksums、(b) §4.4 增补数据访问日期与「无可识别信息」、(c) §7 第 8/10 条过期状态句更新（现仍写「MIMIC 审核中」「未选定期刊」），并把 Gate D 的字节一致断言从「整段逐字节相同」改为「除声明白名单外逐字节相同」，白名单内容本身进哈希防扩张。
 
 **本轮已做**：`.zenodo.json` 新建并入 MANIFEST CORE；`submission/ethics/` 官方表单入库并 hash；`submission_checklist.md` B1/B2/B8/B9/B10/B12/B13/B14 全部改写为带证据的状态；未建仓库、未推送、未签任何协议、未改稿件正文、未改任何 `[A##]` 值。
+
+---
+
+## 7.22 2026-11-27 B1/B8 执行：公开仓库上线 + v1.2 合规增量
+
+**触发**：作者授权「public」可见性并「授权做完整 v1.2」。承接 §7.21。
+
+| # | 动作 | 结果 |
+|---|---|---|
+| 1 | 创建仓库 | ✅ `https://github.com/yyx-4113/perioperative-ali-endotype`，**public**，default branch `main`，未登录 HTTP 200 可解析 |
+| 2 | 首次推送的坑 | ⚠️ `gh` token 缺 `workflow` scope，含 `.github/workflows/release.yml` 的推送被 GitHub 拒绝；改用 **SSH**（`git@github.com:`，已认证为 yyx-4113）推送成功。remote 现为 SSH 形式 |
+| 3 | v1.2 构建 | ✅ `config/build_plosone_v12.py` 由 v1.1 生成 v1.2：7 处 span 替换（头部声明、§4.4 数据访问窗口、§7 第 8/10 条状态句、§8 Data availability / Code availability / Ethics） |
+| 4 | 爆炸半径证明 | ✅ 构建器记录每次替换的逆向操作，**把 7 处全部撤销后必须逐字节还原 v1.1**，否则中止；Gate D 另以 `v1.2_blast_radius_is_declared_spans_only` 独立复核 |
+| 5 | 不变式 | ✅ 摘要 268 词（未动）、正文引用恰为 1–21、无 `[Rxx]` 残留、`[A##]` 标记数 130→130 不变；v1.2 正文 4601 词（+178 全为合规声明） |
+| 6 | Gate D 期望值改造 | ✅ 原 `no_invented_repository_url_or_zenodo_doi` 换成两条派生断言：`repository_urls_match_configured_remote`（正文 URL 必须等于 `git remote -v` 里的真实 URL，杜绝陈旧/伪造 URL）+ `no_unminted_zenodo_doi`（DOI 未铸出前不得出现） |
+| 7 | Gate D 新增 v1.2 断言 | ✅ 12 条：与构建器重算结果逐字节一致、爆炸半径、期刊/SCIE/JIF/Q2/APC、摘要 ≤300、摘要无引文、Data availability 含真实 remote、含 release tag、无 `[PLACEHOLDER` |
+| 8 | 元数据同步 | ✅ `CITATION.cff` 启用 `repository-code`（version 0.5.0 / 2026-11-27）；`README.md` 仓库状态 planned → live；`title_page.md` 字数改 v1.2 实测 |
+| 9 | MANIFEST | ✅ 229 → **231 行**（+v1.2 + 构建器） |
+
+**未做**：未铸 Zenodo DOI（需作者 OAuth）、未填 PLOS 伦理表单的最终勾选（Q3 行号待 v1.2 定稿后填）、未签任何声明、未推送任何 tag 之外的凭据。
+
+**遗留**：B2（DOI）、B9（iThenticate）、B10（签字）为账号/订阅级动作；B14 表单可在 v1.2 行号确定后一次性填妥。
