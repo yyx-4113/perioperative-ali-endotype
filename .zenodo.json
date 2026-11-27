@@ -1,0 +1,28 @@
+{
+  "title": "Shared CXCL8 genetic signals and model-dependent colocalization in perioperative acute lung injury: reproducible analysis package",
+  "description": "<p>Reproducible analysis package for a single-author methodological re-analysis of public summary genetic data. Contents: two-sample Mendelian randomisation of eight plasma proteins against an acute respiratory distress syndrome (ARDS) GWAS (716 cases, 4399 controls) with binary-outcome power calculations; official <code>coloc</code>/<code>susieR</code> re-analysis of four pre-specified high-signal regions under single-causal and multi-signal models; a pre-specified 14-outcome x 8-gene panel (112 tests) and a 64-test replication panel with a byte-level source-duplication audit; and two-arm transcriptomic overlap with size-matched gene-ontology permutations.</p><p>Headline results are deliberately negative or boundary-setting: all ARDS Mendelian randomisation estimates are null at a minimum detectable odds ratio of 1.89 (80% power); colocalisation verdicts that are robust to prior choice are not robust to the number-of-causal-variants model; six apparent replications are byte-identical re-uploads of their discovery source and are withdrawn; no test in the 112-test panel survives false-discovery-rate correction. The package ships a MANIFEST of SHA-256 checksums for every artefact, and five automated gates (data accessions, MR quality, analysis completeness, automated scan, reproducibility) re-verify the repository state.</p><p>The repository is a code-and-summary-statistics package only. It contains no individual-level or protected health data. MIMIC-IV (credentialed access) is not used in this release: the pre-specified G2 No-Go branch of the study protocol applies, and no clinical endotype-verification claim is made.</p>",
+  "creators": [
+    {
+      "name": "Yang, Yongxin",
+      "orcid": "0009-0004-9698-6552",
+      "affiliation": "The Second Affiliated Hospital of Fujian University of Traditional Chinese Medicine, Fuzhou, Fujian 350003, China"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "upload_type": "software",
+  "language": "eng",
+  "keywords": [
+    "colocalisation",
+    "coloc",
+    "susieR",
+    "Mendelian randomization",
+    "acute respiratory distress syndrome",
+    "perioperative acute lung injury",
+    "pQTL",
+    "reproducibility",
+    "pseudo-replication",
+    "transcriptomics"
+  ],
+  "notes": "Single author. This deposit accompanies a manuscript that is not yet submitted. Version tag and DOI are minted per release; the MANIFEST file lists every hashed artefact and is itself under version control."
+}

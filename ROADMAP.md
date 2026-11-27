@@ -465,3 +465,27 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **仍阻塞 A 稿投稿**：B1/B2/B8/B9/B10/B12/B13/B14 未闭；**B12（OpenGWAS JWT 重签）为独立维护项，不因本次裁决豁免**。
 
 **本轮未做（诚实边界）**：未登录 PhysioNet / ORCID、未提交或撤回申请、未发信、未重跑分析、未改任何 `[A##]` 科学数值或 gate 期望值；「未签 DUA / BigQuery 未开通」由 credentialing 未通过这一已知状态 + PhysioNet 访问控制规则推出，非本轮登录观测。
+
+---
+
+## 7.21 2026-11-27 投稿阻塞项 B1–B14 逐项推进（可做已做，账号级动作待授权）
+
+**触发**：作者指令「逐项完成」B1/B2/B8/B9/B10/B12/B13/B14。
+
+| 项 | 本轮结果 | 证据 / 卡点 |
+|---|---|---|
+| B1 仓库 URL + tag | **审计完成、执行待授权** | `git remote -v` 为空，仓库未建；231 个 tracked 文件、`git grep` 无 token/key/password（仅叙述性文字）、无 `.env`/`JWT`/`Renviron` 入库、最大对象 32 MB（`official_susie_ENPP2_Platelet_count_LD.bin`）远低于 GitHub 100 MB 硬限；`gh` 已认证为 `yyx-4113`（scope `repo`）；仓库名由 `GITHUB_DEPOSIT_SOP.md` §1 固定。**唯一缺口：可见性需作者定（public 才能满足数据可用性）** |
+| B2 Zenodo DOI | **元数据已就位，DOI 需作者 OAuth** | 新增 `.zenodo.json`（标题/creator+ORCID/MIT/keywords/含 G2 No-Go 的诚实范围描述），Zenodo GitHub 集成会优先读它；环境无 `ZENODO_TOKEN`，DOI 必须在 `zenodo.org/account/settings/github/` 授权后由 release 触发 |
+| B8 Data Availability | **仍 BLOCKED** | 依赖 B1/B2 的真实 URL 与 DOI；现在写任何 URL 都是伪造 |
+| B9 iThenticate | **不可由助教完成** | 订阅制/机构账号，无公开 API；无可替代的本地等价物 |
+| B10 签字 | **仅作者可做** | cover letter 仍为 `[AUTHOR SIGNATURE — PENDING]` |
+| B12 OpenGWAS JWT | **已验证过期（精确到秒）** | 本地 token 解码 `iat=2026-11-06T03:03:52Z` / **`exp=2026-11-20T03:03:52Z`**；`GET /api/user` 返回 **401 Invalid token**，而 `/api/status` 返回 200 → 是过期不是网络；token 格式正常（3 段、无杂字符）。**范围澄清：没有任何已完成分析依赖该 token**，它只影响 LD clumping / eQTL 重跑；不阻塞投稿，只阻塞重算 |
+| B13 ARDS 触发链 | **已复核，仍 PENDING** | GWAS Catalog 性状 `MONDO_0006502`：12 项研究 / 6 项有全量统计；最大可直接用者仍是 `GCST90700332`（Guillen-Guio 2025，716 例，已在使用）；Du 2021 `GCST012418`（1,637 例）仍无公开全量；FinnGen ARDS 终点仅 165–431 例；2026-01 medRxiv 为 209 例脓毒症 pQTL（非 ARDS 结局）。均未达 2,185 例阈值，`config/new_ards_outcome.yaml` 保持 `PENDING` 正确 |
+| B14 伦理清单 | **已确认必交 + 表单已下载 + 发现一处正文缺口** | PLOS ONE 政策原文「Complete the Human Participants Checklist and submit it with your manuscript」；官方 2026 表单存于 `submission/ethics/`（2 页、9 个文本框）；Q1 无伦理批准需说明豁免理由、Q2 = N/A、Q3 需 Methods 给出**数据访问日期**与「未接触可识别信息」。**§4.4 现只写公开/去标识化，未给访问日期窗口** → Q3 无法如实填，需在 Methods 加一句；该改动会触及已冻版 v1.0 正文，须作者批准 |
+
+**由此产生的两个待决问题（须作者定）**：
+
+1. **仓库可见性**：public（立刻满足 B1/B8 的可解析要求，但未发表稿与凭证档案公开可见）vs private（安全，但 URL 不能作为可用数据源，B1 仍不算完成）。
+2. **是否授权做一次 v1.2 合规增量**：仅包含 (a) §8 Data Availability 填入真实 URL+tag+checksums、(b) §4.4 增补数据访问日期与「无可识别信息」、(c) §7 第 8/10 条过期状态句更新（现仍写「MIMIC 审核中」「未选定期刊」），并把 Gate D 的字节一致断言从「整段逐字节相同」改为「除声明白名单外逐字节相同」，白名单内容本身进哈希防扩张。
+
+**本轮已做**：`.zenodo.json` 新建并入 MANIFEST CORE；`submission/ethics/` 官方表单入库并 hash；`submission_checklist.md` B1/B2/B8/B9/B10/B12/B13/B14 全部改写为带证据的状态；未建仓库、未推送、未签任何协议、未改稿件正文、未改任何 `[A##]` 值。

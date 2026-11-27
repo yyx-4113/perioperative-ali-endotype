@@ -15,6 +15,7 @@ CORE=(
   MIMIC-IV_CREDENTIALING.md
   README.md
   CITATION.cff
+  .zenodo.json
   LICENSE
   GITHUB_DEPOSIT_SOP.md
   author_verification_statement.md
@@ -176,6 +177,7 @@ CORE=(
   draft/manuscript/submission/shared-cxcl8-genetic-signals-model-dependent_v1.0.docx
   draft/manuscript/submission/journal_target_metrics.json
   draft/manuscript/submission/journal_candidates_verified_2026-11-09.md
+  draft/manuscript/submission/ethics/PLOS_Human_Participants_Research_Checklist_2026.pdf
 )
 
 : > MANIFEST
