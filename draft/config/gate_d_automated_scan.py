@@ -354,11 +354,11 @@ F("docx_content_checks_all_PASS",
   "checks=%d fail=%s" % (len(dc), dc_fail))
 
 checklist = (subdir / "submission_checklist.md").read_text(encoding="utf-8")
-missing_open = ["B%d" % i for i in range(1, 15)
+missing_open = ["B%d" % i for i in range(1, 16)
                 if ("| B%d |" % i) not in checklist]
 F("submission_checklist_lists_all_open_items",
   "PASS" if not missing_open else "FAIL",
-  "open items B1-B14; missing=%s" % missing_open)
+  "open items B1-B15; missing=%s" % missing_open)
 
 # --- 5e. Repository URL / DOI provenance (2026-11-27) --------------------
 # A cited repository URL is acceptable only if it is the URL actually
