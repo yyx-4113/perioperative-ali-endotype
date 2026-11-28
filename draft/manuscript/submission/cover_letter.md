@@ -1,4 +1,4 @@
-# Cover letter — PLOS ONE (2026-11-09 draft)
+# Cover letter — PLOS ONE (2026-11-09 draft; signed 2026-11-28)
 
 **Addressee:** The Editorial Team, PLOS ONE
 **Submission system:** https://submit.plos.org/ (PLOS ONE uses its own platform; do not use Editorial Manager)
@@ -16,11 +16,13 @@ PLOS ONE compliance notes: the abstract is a narrative of 268 words with no cita
 
 Declarations: public de-identified summary data only; no institutional IRB approval was obtained and this is disclosed in the manuscript. The work is not under consideration elsewhere and has not been published previously. Single author, who approves the submission.
 
-**Outstanding before final submission (author actions, not assistant-invented):** (1) insert the real named repository URL, release tag and Zenodo DOI into the Data Availability statement once they actually exist (currently an explicit placeholder); (2) author signature on this letter and the declarations; (3) iThenticate / similarity report. Item (4), the 2026-11-20 MIMIC-IV decision point, was resolved on 2026-11-27: G2 = No-Go under `PROTOCOL.md` §5.5, so the submission proceeds as a two-layer paper without waiting for MIMIC-IV authorisation. No URL, DOI, journal metric or citation was written from memory; all PLOS ONE descriptors above were verified live on 2026-11-09.
+**Status before final submission.** One item remains: the Zenodo DOI, to be inserted into the Data Availability statement once the deposit is published and resolvable (the repository URL, release tag and MANIFEST checksums are already in place in the v1.2 statement, not placeholders). The author's signature was applied to this letter on 2026-11-28. No author-supplied similarity report is part of this package: PLOS screens submitted content itself with Crossref Similarity Check, powered by iThenticate, per the PLOS Ethical Publishing Practice policy, so the earlier iThenticate line item is an optional self-check, not a submission requirement. The 2026-11-20 MIMIC-IV decision point was resolved on 2026-11-27: the pre-specified G2 = No-Go branch applies under `PROTOCOL.md` §5.5, so the submission proceeds as a two-layer paper without waiting for MIMIC-IV authorisation. No URL, DOI, journal metric or citation was written from memory; all PLOS ONE descriptors above were verified live on 2026-11-09.
 
 Sincerely,
 
-[AUTHOR SIGNATURE — PENDING]
+/s/ Yongxin Yang
+
+*(Typed electronic signature applied 2026-11-28 on the author's explicit instruction; this is a typed name, not a handwritten or cryptographic signature. The attesting party is the author.)*
 
 Yongxin Yang, B.M.
 The Second Affiliated Hospital of Fujian University of Traditional Chinese Medicine

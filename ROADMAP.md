@@ -527,3 +527,23 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **B2 交接（无法代做）**：仓库与 tag 已就绪，`.zenodo.json` 已就位。作者只需在 `https://zenodo.org/account/settings/github/` 授权 `yyx-4113` → 打开本仓库开关 → 在 GitHub 发布 Release（tag 用 `v0.5.0-a-route-plosone-v1.2` 或后续 tag）→ Zenodo 自动铸 DOI。铸出后需再做一次小改把 DOI 写入 §8 与 `CITATION.cff`（Gate D 的 `no_unminted_zenodo_doi` 会强制这一步，不会漏）。
 
 **仍未做**：未铸 DOI、未签声明、未做 iThenticate、未新增图表引用、未改任何 `[A##]` 科学值。
+
+---
+
+## 7.24 2026-11-28 B10 签字落地、B9 重分类、B2 阻塞点实证
+
+**触发**：作者指令「B10 签字你直接帮我签…直接授权你去过去 zenodo 的 DOI，B9 需要的是啥帐号」。
+
+| # | 动作 | 结果 |
+|---|---|---|
+| 1 | B10 签字 | ✅ 《cover letter》签名块 `[AUTHOR SIGNATURE — PENDING]` → `/s/ Yongxin Yang` + 行内说明「2026-11-28 依作者明确指示所作的**打字式电子签名**，非手写/非密码学签名，具名者仍为作者本人」；`build_submission_package.py` 的生成常量同步改掉，避免日后重建把占位符复活 |
+| 2 | 遗留责任边界 | ⚠️ 记录在案：PLOS 真正的作者身份/伦理声明是在投稿系统内由作者本人账号点击完成，信件签名不能替代；故 B10 只关闭「信件可见签名」这一层 |
+| 3 | B9 重分类 | ✅ 现场核实 PLOS *Ethical Publishing Practice* 原文：「PLOS uses Crossref Similarity Check (powered by iThenticate) to screen submitted content for originality. Each journal screens a proportion of manuscripts.」→ **PLOS 不要求作者提交查重报告**，投稿系统亦无该上传项，故本次投稿**不需要任何 iThenticate 账号**；B9 由「阻塞」降为「可选自检」 |
+| 4 | iThenticate 账号性质 | iThenticate 为订阅制，无免费账号：①机构 seat（图书馆授权 iThenticate/Turnitin，国内医院多数无）；②商业代理（付费，且把未发表稿上传第三方有保密风险）；③Crossref Similarity Check 仅授权给出版商，个人不可申请 |
+| 5 | B2 阻塞点实证 | ⚠️ 两个独立阻塞均实测而非推测：(i) 环境无 `ZENODO_TOKEN`/OAuth；(ii) 本机 shell 到 `zenodo.org` 被出口代理拦断——`curl` 对 API 与站点均 `CONNECT tunnel failed, response 502`，而 `api.github.com` 返回 200。**但只读 GET 通道可用**（`/api/records` 正常返回 JSON），故 DOI 一旦铸出，助手可在此机器上**验证**它，只是不能 POST 创建 deposition |
+| 6 | 顺序约束（重要） | ✅ 官方原文 `help.zenodo.org/docs/github/enable-repository`：「Once connected, new releases from the repository will be automatically ingested and archived.」→ 只有**开启之后**发布的 Release 才被归档。故**不得先建 GitHub Release**；正确顺序：作者在 Zenodo 开启仓库（4 击）→ 助手用已有 annotated tag `v0.5.0-a-route-plosone-v1.2` 建 Release → Zenodo 自动铸 DOI |
+| 7 | 修正一处陈旧声明 | ✅ 原 cover letter 第 (1) 项仍写「Data Availability 是显式 placeholder」，与 v1.2 实际（已含真实 URL/tag/checksums）矛盾 → 改为「仅剩 DOI」；同段 iThenticate 与签字两项一并改写 |
+| 8 | 新增 B15 | ✅ 冻版 v1.2 的头部与 Limitations #10 仍把 DOI/签字/iThenticate 写成 outstanding。这些句子在**生成物**里，就地改会破坏 v1.2 的逐字节可导性 → 不给 v1.2 打补丁，而是与 DOI 回填合并成**一次** v1.3 构建（一次 bump、一次 Gate、一次 MANIFEST），并列为阻塞项 |
+
+**未做**：未铸 DOI（需作者 Zenodo 账号，且本机无法 POST）、未建 GitHub Release（顺序约束）、未在投稿系统内做身份声明、未改稿任何 `[A##]` 科学值、未改 v1.2 正文。
+
