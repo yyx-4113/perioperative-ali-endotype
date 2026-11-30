@@ -788,3 +788,35 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **门禁**：新增 16 项 `r9_*`（含：全文不得出现 conference/meeting abstract 或 `[abstract]`；ref 5 必须是论文且带 handle；ref 21 必须是 Gieger `10.1038/nature10659`；首次出现顺序 1..22 现算；Table 4 点估计不得回归；cover letter 不得残留「conference abstract」）。Gate A/B/C/E PASS；Gate D 0 FAIL；refs 1–22；DOCX 134 段、5 表。
 
 **未改**：任何 MR 估计、p 值、coloc 后验、检验数、阈值、结论方向。
+
+### 7.35 2026-12-01 第 10 轮：量化唯一可估的独立非 UKB 检验（v2.3 → v2.4）
+
+**触发**：用户确认「无资助、无利益冲突」，并要求处理「新增文献让单队列单结局的非复制更显眼」这一风险。
+
+**核查（按细胞读 S7，而不是读汇总句）**：`S7_Table.tsv` 全部 34 行按来源分层：
+
+| 来源层级 | 行数 | 可估结果 |
+|---|---|---|
+| `INDEPENDENT_NON_UKB` | 3 | **仅 1**：ENPP2–PLT / Gieger 2011（`ieu-a-1008`），3/5 工具，n=66,867，p=0.949776 |
+| 同上（HMOX1–FER、TLR2–FER / `ieu-a-1050`） | 2 | 0 个工具，`NO_INSTRUMENT_COVERAGE`，无估计 |
+| `UKB_CONTAINING_DISTINCT` | 8 | 4 名义复制（含 UKB，仅技术复制） |
+| `CROSS_ANCESTRY_EAS` | 20 | 15 行覆盖度过低不可解释 |
+| `UNVERIFIED_NON_UKB_CLAIM` | 3 | 来源未核实 |
+
+也就是说：真正独立的证据只有**一个细胞**，而这个细胞本身是**宽零**——b=−0.34327415，SE=5.44978548，95% CI −11.024854 至 +10.338305，跨度 21.4 个单位。
+
+**缺陷（R10-1）**：v2.3 摘要/Results/Limitations 均只写「the genuinely non-UK-Biobank attempt was null」。"attempt" 是单数，但读者听不到「只有一个细胞、且区间宽到无法区分无效应与大效应」；审稿人查 S7 一算 SE 就知道，属于**用汇总句掩盖精度**。
+
+**修复（仅 Limitations 第 4 条，7 行净增）**：改为「Only one independent non-UK-Biobank test could be estimated at all, and it was null as a wide null rather than as evidence of no effect: it rests on one cohort (Gieger 2011), one outcome (platelet count) and 3 of 5 instruments (n = 66,867), and its 95% CI spans −11.02 to +10.34 on that study's platelet scale. The other two independently tiered targets had no usable instrument coverage and yielded no estimate. The absence of independent replication is therefore an absence of evidence, not a failed replication.」
+
+**所有数字在构建时从 S7 读出，不手打**：`config/build_submission_v24.py` 直接读 `effect_lo`/`effect_hi`/`n_iv`/`n_iv_total`/`n`/`p`，并断言「把新条目换回旧条目后必须与 v2.3 逐字节相同」——保证全文只有这一段变化。
+
+**独立复算（Gate D 内做，不是读正文）**：`r10_ci_recomputed_from_beta_se` 用 β±1.959964·SE 重算区间，与存储的 `effect_lo/effect_hi` 差 <0.01 单位；`r10_independent_non_ukb_evidence_is_one_cell` 重新数 S7 得出 1 个可估 + 2 个无覆盖。
+
+**代价（如实记录）**：这一句让「非复制」的表述变弱，等于承认无法判断 ENPP2–PLT 效应是否存在。这与本文主旨一致（反对过度解读），但会使「我们做了独立复制」的说服力下降。用户已知悉并选择写入。
+
+**同时锁定**：Funding「The author received no specific funding for this work.」/ Competing interests「The author has declared that no competing interests exist.」——用户确认为事实，按 PLOS 标准句保留。
+
+**门禁**：新增 10 项 `r10_*`；Gate D 0 FAIL；A/B/C/E PASS；MANIFEST 重算；refs 1–22 不变；摘要 299 词不变；DOCX 134 段、5 表、0 反引号。
+
+**未改**：任何 MR 估计、p 值、coloc 后验、检验数、阈值、结论方向、摘要、文献表。

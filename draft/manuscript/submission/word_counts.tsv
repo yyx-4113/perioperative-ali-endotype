@@ -1,5 +1,5 @@
 scope	english_word_count	note
-abstract	299	whitespace-token count from submission v2.3; PLOS ONE sets no strict word limit for Research Articles (abstract limit 300)
-main_text_introduction_to_limitations	7021	whitespace-token count from submission v2.3; PLOS ONE sets no strict word limit for Research Articles (abstract limit 300)
-references_section	680	whitespace-token count from submission v2.3; PLOS ONE sets no strict word limit for Research Articles (abstract limit 300)
-whole_file	7648	whitespace-token count from submission v2.3; PLOS ONE sets no strict word limit for Research Articles (abstract limit 300)
+abstract	299	whitespace-token count from submission v2.4; PLOS ONE sets no strict word limit for Research Articles (abstract limit 300)
+main_text_introduction_to_limitations	7102	whitespace-token count from submission v2.4; PLOS ONE sets no strict word limit for Research Articles (abstract limit 300)
+references_section	680	whitespace-token count from submission v2.4; PLOS ONE sets no strict word limit for Research Articles (abstract limit 300)
+whole_file	7729	whitespace-token count from submission v2.4; PLOS ONE sets no strict word limit for Research Articles (abstract limit 300)

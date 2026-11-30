@@ -1,10 +1,10 @@
-# PLOS ONE upload manifest — v2.3 submission copy
+# PLOS ONE upload manifest — v2.4 submission copy
 
 ## Upload these files only
 
 | PLOS file type | Local path | Note |
 |---|---|---|
-| Manuscript | `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.3.docx` | Clean submission copy. Tables 1–5 are embedded as real Word tables (Table 4 carries OR point estimates). References 1–22 in first-appearance order; no conference-abstract citation (the human BALF evidence is cited to the M.Sc. thesis, ref 5). Funding and Competing interests declarations are in the manuscript. No internal audit markers. |
+| Manuscript | `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.4.docx` | Clean submission copy. Tables 1–5 are embedded as real Word tables (Table 4 carries OR point estimates). References 1–22 in first-appearance order; no conference-abstract citation (the human BALF evidence is cited to the M.Sc. thesis, ref 5). Funding and Competing interests declarations are in the manuscript. Limitations item 4 states the precision of the only estimable independent non-UK-Biobank test (wide null, 3 of 5 instruments, n = 66,867). No internal audit markers. |
 | Cover Letter | `cover_letter.md` | ≤1 page. |
 | Figure | `../figures/Fig1.png` | Label `Fig 1`; caption in manuscript. |
 | Figure | `../figures/Fig2.png` | Label `Fig 2`. |
@@ -23,7 +23,7 @@
 
 **Do not upload the five main tables as separate files.** PLOS ONE requires main tables to be embedded in the manuscript file, directly after the paragraph of first citation. The DOCX already contains them.
 
-## Main-table numbering in v2.3
+## Main-table numbering in v2.4
 
 | Label | Content | Underlying artifact |
 |---|---|---|
@@ -45,9 +45,10 @@
 
 The following files are project records, credentialing history, internal notes or superseded versions. Several contain personal email addresses, institutional contact details, token/secret descriptions or unreleased drafting history. They must not be attached to the PLOS submission.
 
-- `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.md` and `.docx` (superseded by v2.2)
-- `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.md` and `.docx` (superseded by v2.3)
-- `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.2.md` and `.docx` (superseded by v2.3)
+- `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.md` and `.docx` (superseded by v2.4)
+- `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.md` and `.docx` (superseded by v2.4)
+- `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.2.md` and `.docx` (superseded by v2.4)
+- `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.3.md` and `.docx` (superseded by v2.4)
 - `submission_checklist.md`
 - `title_page.md`
 - `word_counts.tsv`, `journal_target_metrics.json`

@@ -1375,6 +1375,123 @@ if V23DOCX.exists():
 else:
     F("r9_v23_docx_content", "FAIL", "v2.3 DOCX missing")
 
+# ---------------------------------------------------------------------------
+# Round 10: the one estimable independent non-UKB test must carry its own
+# precision in Limitations, and that precision must be recomputed here from
+# beta and SE rather than read back out of the prose.
+# ---------------------------------------------------------------------------
+V24 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.4.md"
+V24DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.4.docx"
+BUILDER24 = ROOT / "config/build_submission_v24.py"
+DOCXBUILDER24 = ROOT / "config/build_submission_docx_v24.py"
+
+S7P = SUB2 / "supplementary/S7_Table.tsv"
+with open(S7P, encoding="utf-8", newline="") as _fh10:
+    _s7_10 = [r for r in csv.DictReader(_fh10, delimiter="\t")
+              if r["source_tier"] == "INDEPENDENT_NON_UKB"]
+_est10 = [r for r in _s7_10 if (r["p"] or "").strip()]
+_nocov10 = [r for r in _s7_10 if not (r["p"] or "").strip()]
+
+F("r10_independent_non_ukb_evidence_is_one_cell",
+  "PASS" if len(_est10) == 1 and len(_nocov10) == 2
+  and all(r["verdict"] == "NO_INSTRUMENT_COVERAGE" for r in _nocov10) else "FAIL",
+  "estimable=%d no-coverage=%d of %d independent-tier rows"
+  % (len(_est10), len(_nocov10), len(_s7_10)))
+
+_lo_txt, _hi_txt = "", ""
+if _est10:
+    _c10 = _est10[0]
+    _b10, _se10 = float(_c10["b"]), float(_c10["se"])
+    _lo_re = _b10 - 1.959964 * _se10
+    _hi_re = _b10 + 1.959964 * _se10
+    _lo_st, _hi_st = float(_c10["effect_lo"]), float(_c10["effect_hi"])
+    F("r10_ci_recomputed_from_beta_se",
+      "PASS" if abs(_lo_re - _lo_st) < 0.01 and abs(_hi_re - _hi_st) < 0.01
+      else "FAIL",
+      "beta=%.8f se=%.8f -> %.4f/%.4f; stored %.4f/%.4f"
+      % (_b10, _se10, _lo_re, _hi_re, _lo_st, _hi_st))
+
+    _lo_txt = ("%+.2f" % _lo_st).replace("-", "\u2212")
+    _hi_txt = "%+.2f" % _hi_st
+    if V24.exists():
+        _v24 = V24.read_text(encoding="utf-8")
+        _v24_flat = " ".join(_v24.split())
+        _lim24 = _v24.split("## 5. Limitations", 1)[1].split(
+            "## 6. Data availability", 1)[0]
+        _lim24_flat = " ".join(_lim24.split())
+        _need10 = ["one cohort (Gieger 2011)", "one outcome (platelet count)",
+                   "%d of %d instruments" % (int(_c10["n_iv"]),
+                                             int(_c10["n_iv_total"])),
+                   "n = %s" % format(int(_c10["n"]), ","),
+                   "95%% CI spans %s to %s" % (_lo_txt, _hi_txt),
+                   "absence of evidence, not a failed replication"]
+        _miss10 = [t for t in _need10 if t not in _lim24_flat]
+        F("r10_limitations_quantifies_single_independent_test",
+          "PASS" if not _miss10 else "FAIL",
+          "expected values derived from S7; missing=%s" % (_miss10 or "none"))
+
+        F("r10_no_unqualified_null_claim_in_limitations",
+          "PASS" if "non-UK-Biobank attempt was null." not in _lim24_flat
+          else "FAIL",
+          "'attempt was null' must not stand unqualified in Limitations")
+
+        _abs24 = _v24.split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
+        _ref24 = _v24.split("## 7. References", 1)[1].split(
+            "## Supporting Information", 1)[0]
+        _same10 = True
+        if V23.exists():
+            _v23s = V23.read_text(encoding="utf-8")
+            _same10 = (_abs24 == _v23s.split("## Abstract\n", 1)[1].split(
+                "## Abbreviations", 1)[0]
+                and _ref24 == _v23s.split("## 7. References", 1)[1].split(
+                "## Supporting Information", 1)[0])
+        F("r10_abstract_and_references_untouched",
+          "PASS" if _same10 else "FAIL",
+          "Round 10 must change nothing outside Limitations item 4")
+
+        _rn24 = [int(m) for m in re.findall(r"(?m)^(\d+)\. ", _ref24)]
+        F("r10_v24_reference_numbering_1_to_22",
+          "PASS" if _rn24 == list(range(1, 23)) else "FAIL",
+          "%d entries" % len(_rn24))
+    else:
+        for _ck in ("r10_limitations_quantifies_single_independent_test",
+                    "r10_no_unqualified_null_claim_in_limitations",
+                    "r10_abstract_and_references_untouched",
+                    "r10_v24_reference_numbering_1_to_22"):
+            F(_ck, "FAIL", "v2.4 Markdown missing")
+
+F("r10_v24_builders_exist",
+  "PASS" if BUILDER24.exists() and DOCXBUILDER24.exists() else "FAIL",
+  "deterministic Markdown/DOCX builders for v2.4")
+
+if V24DOCX.exists():
+    try:
+        from docx import Document as _D24
+        _d24 = _D24(V24DOCX)
+        _dt24 = "\n".join(p.text for p in _d24.paragraphs)
+        _refD24 = _dt24.split("7. References", 1)[1].split(
+            "Supporting Information", 1)[0]
+        _rnD24 = [int(m) for m in re.findall(r"(?m)^(\d+)\. ", _refD24)]
+        _needD24 = ["one cohort (Gieger 2011)", "one outcome (platelet count)",
+                    "3 of 5", "n = 66,867",
+                    "%s to %s" % (_lo_txt, _hi_txt),
+                    "absence of evidence, not a failed replication"]
+        _missD24 = [t for t in _needD24 if t not in _dt24]
+        F("r10_v24_docx_content",
+          "PASS" if len(_d24.tables) == 5 and _rnD24 == list(range(1, 23))
+          and not _missD24 and "`" not in _dt24 else "FAIL",
+          "tables=%d refs=%d missing=%s backticks=%d"
+          % (len(_d24.tables), len(_rnD24), _missD24 or "none",
+             _dt24.count("`")))
+        _paras24 = [x for x in (p.text for p in _d24.paragraphs) if x.strip()]
+        F("r10_v24_docx_not_line_wrapped",
+          "PASS" if 110 <= len(_paras24) <= 200 else "FAIL",
+          "non-empty paragraphs=%d" % len(_paras24))
+    except Exception as _e:  # pragma: no cover
+        F("r10_v24_docx_content", "FAIL", "cannot read DOCX: %s" % _e)
+else:
+    F("r10_v24_docx_content", "FAIL", "v2.4 DOCX missing")
+
 with open(DRAFT / "gate_d_automated_scan.tsv", "w", encoding="utf-8",
           newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=["check", "status", "detail", "file",

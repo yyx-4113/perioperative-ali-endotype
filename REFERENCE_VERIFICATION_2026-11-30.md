@@ -156,3 +156,20 @@ was therefore deleted rather than dressed up as a journal article, and the
 M.Sc. thesis (`1993/39952`, full text, methods and data included) became the
 sole human source at reference 5. Renumbering: thesis 6->5, old 7..22 -> 6..21,
 Liu 23->22. Authoritative table: `references_verified_final_v3.tsv` (22 rows).
+
+## 7. Round 10 addendum (2026-12-01): what the single independent test can carry
+
+Reference numbering did not change in this round. What changed is the sentence
+that describes the only estimable independent non-UK-Biobank result.
+
+`S7_Table.tsv` contains 34 rows in four source tiers, but exactly one row is
+both `INDEPENDENT_NON_UKB` and estimable: ENPP2-PLT against Gieger 2011
+(`ieu-a-1008`), 3 of 5 instruments, n = 66,867, p = 0.949776. The other two
+independent-tier rows (HMOX1-FER, TLR2-FER against `ieu-a-1050`) have no
+instrument coverage and produce no estimate.
+
+That single cell is a wide null: b = -0.34327415, SE = 5.44978548, so the 95%
+CI is -11.02 to +10.34 on that study's platelet scale. Limitations item 4 now
+states this, names the n = 1 structure (one cohort, one outcome, 3 of 5
+instruments) and calls the result an absence of evidence rather than a failed
+replication. Every number is read from the artefact at build time.

@@ -174,6 +174,8 @@ CORE=(
   config/build_submission_docx_v22.py
   config/build_submission_v23.py
   config/build_submission_docx_v23.py
+  config/build_submission_v24.py
+  config/build_submission_docx_v24.py
   EDITORIAL_REVIEW_ROUND1_2026-11-30.md
   EDITORIAL_REVIEW_ROUND4_2026-11-30.md
   EDITORIAL_REVIEW_ROUND8_2026-11-30.md
@@ -207,6 +209,8 @@ CORE=(
   draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.2.docx
   draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.3.md
   draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.3.docx
+  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.4.md
+  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.4.docx
   draft/manuscript/submission/supplementary/S1_Table.tsv
   draft/manuscript/submission/supplementary/S2_Table.tsv
   draft/manuscript/submission/supplementary/S3_Table.tsv
