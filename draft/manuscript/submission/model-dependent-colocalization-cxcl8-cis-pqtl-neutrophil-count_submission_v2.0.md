@@ -1,0 +1,437 @@
+# Model-Dependent Colocalization of a CXCL8 *cis*-pQTL with Neutrophil Count: A Hypothesis-Generating Public-Data Re-analysis in the Context of Perioperative Lung Injury
+
+**Author.** Yongxin Yang · ORCID 0009-0004-9698-6552
+**Affiliation.** The Second Affiliated Hospital of Fujian University of Traditional Chinese Medicine, Fuzhou, Fujian 350003, China
+**Correspondence.** 960856791@qq.com
+
+## Abstract
+Acute respiratory distress syndrome (ARDS) after surgery and critical illness remains common and lethal, yet genetic studies are constrained by difficult case ascertainment and small case counts. Whether cardiopulmonary bypass and one-lung ventilation are mechanistically separable endotypes is unresolved. **This study did not test that clinical question and analysed no perioperative patient data.** It was not prospectively registered. After all analyses were complete, the primary question was reformulated post hoc and disclosed in full: how model-dependent are colocalisation verdicts for plasma-protein *cis* signals, and how should endophenotype-level evidence be graded when the ARDS endpoint is underpowered? LD-clumped *cis* protein-quantitative-trait-locus instruments were used for two-sample Mendelian randomisation on the ARDS genome-wide association study (716 cases, 4,399 controls), with binary-outcome power calculations and reporting guided by STROBE-MR. Four endophenotype regions selected for outcome-side signal were re-tested with the official coloc and susieR implementations using 1000 Genomes European linkage disequilibrium. A pre-specified 14-outcome by 8-gene panel (112 tests), a 64-test replication panel with a source-duplication audit, and paired transcriptomes with size-matched gene-ontology permutations were analysed under global multiplicity control. Eight-protein ARDS Mendelian randomisation was null, but the minimum detectable odds ratio was 1.89 at 80% power, so the nulls are underpowered. Under a single-causal-variant model three regions supported distinct variants, whereas official multi-signal analysis identified one exploratory, outcome-selected CXCL8–neutrophil credible-set pair with a high shared-signal posterior at that pair; ENPP2–platelet remained H3-dominant. No test in the 112-test panel survived false-discovery-rate correction. Six apparent replications were withdrawn as byte-identical re-uploads; one distinct-source technical replication survives but overlaps UK Biobank, and the genuinely non-UK-Biobank attempt was null. Transcriptomic overlap was hypothesis-generating only, with a degenerate permutation null. Colocalisation verdicts robust to prior choice were not robust to the causal-variant model. All clinical-causal and endotype-verification claims remain unsupported.
+
+## Abbreviations
+ARDS, acute respiratory distress syndrome; BH, Benjamini–Hochberg; CPB, cardiopulmonary bypass; *cis*-pQTL, *cis* protein quantitative trait locus; GO-BP, Gene Ontology biological process; IVW, inverse-variance weighted; LD, linkage disequilibrium; MR, Mendelian randomisation; OLV, one-lung ventilation; PP.H3 / PP.H4, posterior probability of distinct / shared causal variants; SuSiE, sum of single effects.
+
+A *credible set* is the smallest group of variants that contains the putative causal variant with a specified probability (here 95%). A high PP.H4 for one credible-set pair therefore means only that the two traits probably share a variant **within that pair**; it does not establish that the protein causes the disease, nor that the whole region shows a shared signal.
+
+## 1. Introduction
+
+ARDS is defined by timing, oxygenation, bilateral opacities and an identifiable
+risk factor `[1]`, and accounts for a substantial burden of intensive-care
+mortality `[2]`. Perioperative lung injury after CPB and after OLV/thoracic
+resection offers two mechanistically plausible but clinically overlapping
+insults. A recent plasma-proteomic prediction model in CPB-ARDS identified
+early biomarkers `[3]`, while integrative omics studies have proposed
+molecular subphenotypes `[4]`. A 2026 conference abstract `[5]` and its
+companion thesis (reference 22) reported increased ENPP2 and PSME2 in bronchoalveolar
+lavage fluid after OLV in patients who developed postoperative respiratory
+failure. Those are protein-level observations from a separate human cohort;
+they make no claim about genetic instruments or colocalisation, and we do not
+treat them as validation of, or as priority for, any result reported here.
+Whether these two surgical contexts constitute separable endotypes, however,
+cannot be settled without paired human observations and an adequately powered
+disease endpoint.
+
+Genetic evidence could in principle separate shared from context-specific
+mechanisms. Large plasma pQTL resources `[6], [7], [8]`, curated GWAS summary
+statistics `[9]` and two-sample MR frameworks `[10], [11]` make it feasible
+to test protein-to-outcome effects using *cis* instruments. Colocalisation
+testing `[12]` is the standard guard against interpreting a *cis* MR
+association as a shared causal variant. Its most widely used single-causal-
+variant formulation is known to be fragile in regions with multiple independent
+signals; sum-of-single-effects variable selection `[13]` and the broader
+omnigenic view of complex-trait architecture `[14]` both motivate a
+multi-signal treatment.
+
+Two further problems are specific to re-analysis of public resources. First,
+the largest directly usable ARDS GWAS has 716 cases and 4,399 controls, and a larger
+study exists but without publicly downloadable full summary statistics `[4]`;
+binary-outcome power `[15]` therefore sets a hard ceiling on what a null can
+mean. Second, public GWAS repositories can contain byte-identical re-uploads of
+the same study under different accessions, which would turn a "replication"
+into a circular comparison, and many blood-cell GWAS share UK Biobank
+participants with the discovery datasets.
+
+**This is a public-data re-analysis, not a clinical cohort study: no perioperative patient records, no MIMIC-IV data and no new patient-level measurements were analysed.** The perioperative framing identifies the biological context and an unmet clinical need; it does not imply that the two surgical endotypes were tested here. We therefore reformulated the primary question **after all analyses had been completed** (Materials and Methods, Disclosure of post hoc amendments; Limitations) to: (i) determine whether
+colocalisation verdicts are model-dependent, (ii) grade the endophenotype-level
+evidence without upgrading it to ARDS causality, and (iii) quantify the power
+boundary that any future ARDS claim must cross. This paper is explicitly
+hypothesis-generating and methodological; it does not claim to validate two
+endotypes, to replicate a causal protein effect in independent samples, or to
+change the ARDS conclusion.
+
+---
+
+## 2. Materials and Methods
+
+### Disclosure of post hoc amendments
+
+> **Methods disclosure (post-hoc reformulation, 2026-11-08).** The primary
+> research question was reformulated on 2026-11-08, after all analyses had been
+> completed, because the originally registered endotype-separation question was
+> rendered untestable at the registered claim level by the absence of human OLV
+> paired transcriptomes, six-dimensional cross-arm non-comparability, and an
+> ARDS GWAS limited to 716 cases. The reformulation changed only which question
+> was designated primary; no estimate, threshold, region, or test was added,
+> removed, or re-run, and all pre-specified results — including all null results
+> — are reported with their original multiplicity corrections.
+
+> **Methods disclosure (post-hoc estimator amendment, 2026-11-07).** After the
+> instrument-count probe showed that the original protocol's expectation of
+> fewer than one instrument per protein was wrong, the primary MR estimator was
+> amended: `n_iv == 1` → Wald ratio, `n_iv >= 3` → fixed-effect IVW, and
+> `n_iv == 2` → `EXPLORATORY_ONLY`. This changed the estimator, not the
+> estimates; the original 8-protein family corrections are retained as
+> historical, the amended 7-protein PRIMARY family is the reporting family, and
+> a parallel strict single-lead Wald track is reported alongside it. All three
+> sets of numbers are reported separately and are never mixed.
+
+### Data sources and pre-processing
+
+Plasma pQTL summary statistics were obtained from deCODE; the Excluded variants
+list was applied and effect-allele / effect-allele-frequency annotation was
+corrected before harmonisation. LD clumping used the 1000 Genomes EUR reference [16]
+(r² = 0.001, 1000 kb, p < 5×10⁻⁸) via the OpenGWAS `/ld/clump` endpoint. This
+yielded **19 independent cis leads across 8 MR-eligible proteins**.
+CD163 contributed no clumped lead because only roughly 13–22% of its Icelandic *cis* variants were represented in the 1000 Genomes European LD panel; 304 variants were harmonised but none survived clumping.
+
+The ARDS outcome was Guillen-Guio 2025 [17] (`GCST90700332`): **716 cases / 4,399
+controls**, K = **0.139980**. No larger directly usable outcome was substituted. The largest published study with more cases (Du 2021,
+`GCST012418`, 1,637 cases) has no publicly downloadable full summary statistics;
+the correct statement is that **no directly usable larger ARDS GWAS exists**, not
+that no larger GWAS exists.
+
+### Statistical analysis
+
+MR used Wald ratios for single-instrument proteins and fixed-effect IVW for proteins with ≥3 instruments, and an **exploratory-only** designation for the two-instrument protein (PSME2). MR-Egger intercept tests were available for the three proteins with ≥3 instruments; one was borderline (HMOX1 intercept p = 0.053), and MR-PRESSO detected no outlier in any protein, so no distortion-corrected estimate was produced. Correction families were the 7-protein primary family (BH [18] and Bonferroni), global BH(112) for the endophenotype panel, BH(64) for the replication panel, and a parallel strict single-lead Wald track. No correction family was chosen after seeing outcome associations; the 7-protein primary family was designated following the instrument-count probe, as disclosed above.
+
+Colocalisation was computed first under the single-causal-variant assumption (`coloc.abf`) and then with the official coloc 5.2.3 / susieR 0.14.2 / coloc.susie implementation using exported 1000 Genomes European LD matrices for four endophenotype regions selected for outcome-side signal. The single-causal results were evaluated over a 27-point prior grid; the official multi-signal run used the package default p12 = 5×10⁻⁶ and no p12 sensitivity analysis was performed for its PP.H4. ΣPP = 1 was asserted for the nine single-causal ARDS coloc rows. LD eigenvalue diagnostics, credible-set overlap and the five disclosed per-region deviations are reported in the supplementary material. The four regions were selected because they showed the strongest outcome-side association signal among eight pre-specified panel pairs; this selection is outcome-dependent and therefore exploratory. The SuSiE-style decomposition applied a ridge projection to enforce positive definiteness, whereas the official coloc.susie run used raw near-positive-semidefinite LD matrices (minimum eigenvalues −9.3×10⁻⁶ to −4.0×10⁻⁵; 37–168 negative eigenvalues per region). The small discrepancy between the two implementations therefore reflects both implementation and LD-preprocessing differences. Power used the mRnd binary-outcome formula with thresholds derived from archived artifacts.
+
+Replication required a per-SNP beta/SE comparison between replication and
+discovery GWAS; byte-identical re-uploads were classified
+`DUPLICATE_SOURCE_NOT_A_REPLICATION` and withdrawn. Layer 2 used a
+patient-within-paired limma model [19] for CPB (effective n = patients, **not**
+samples), dataset-level limma followed by Stouffer z meta-analysis for OLV,
+babelgene ortholog mapping, GO-BP term-set Jaccard [20], and **10,000** size-matched
+random gene-set permutations with seed **20261107**. Timepoint,
+platform and same-source-drop sensitivities were executed; tissue/cell and
+species matching were not executable and are reported as such.
+
+Software: R 4.4.3, Python 3.x, coloc 5.2.3, susieR 0.14.2, and MendelianRandomization::mr_ivw as an independent IVW check.
+
+### Ethics and data use
+
+Only public summary GWAS statistics and de-identified public GEO data were analysed; the study involved no recruitment, specimen collection or access to identifiable individual-level data, and was therefore exempt from institutional review. The source studies obtained their own ethics approvals and informed consent. MIMIC-IV access was not obtained: the PhysioNet credentialing application was declined on 17 November 2026, no data use agreement was signed, and BigQuery access was not activated. Under a pre-specified stopping rule Layer 3 remained locked; **no MIMIC-IV data were used**, and its absence from this paper is a data-access limitation rather than a quiet omission.
+
+Public summary statistics and de-identified GEO data were accessed for research purposes between 5 November 2026 and 9 November 2026. The author had no access to information that could identify individual participants at any point during or after data collection, and no individual-level records were obtained for any analysis reported here.
+
+---
+
+## 3. Results
+
+Order follows the re-registered evidence tiers: primary → secondary → boundary
+→ sensitivity. All null results are retained.
+ Fig 1 shows the two public inputs, the executed layers and the claim boundary.
+
+**Fig 1. Analysis flow and claim boundaries.** The diagram traces the two public inputs — deCODE plasma pQTL summary statistics (19 LD-clumped cis leads, 8 MR-eligible proteins) and the Guillen-Guio 2025 ARDS GWAS (GCST90700332; 716 cases, 4,399 controls) — into Layer 1 (MR and regional/official colocalisation), Layer 2 (paired public CPB and OLV transcriptomes) and the dashed, locked Layer 3 (MIMIC-IV). The red claim-boundary box records that the primary question was re-registered post hoc on 2026-11-08 and that no confirmatory or ARDS-causal inference is made. Layer 3 is locked because credentialing was declined on 2026-11-17; no MIMIC-IV data or result appear in this paper. Abbreviations: CPB, cardiopulmonary bypass; OLV, one-lung ventilation; MR, Mendelian randomisation; MIMIC-IV, Medical Information Mart for Intensive Care IV.
+
+### Colocalisation in four outcome-selected regions
+
+Official `coloc.susie` re-tested four endophenotype regions selected for outcome-side signal (Table 1; Table 2). In the **CXCL8 × neutrophil count** region (2 pQTL × 9 outcome
+credible sets = **18** pairs), one credible-set pair shared the variant
+**rs72652916** and reached **PP.H4 = 0.968144991843966**. The
+SuSiE-style approximation gave 0.963915, an absolute difference of
+0.00422999184396655. **The same region also contains distinct signals**: the maximum PP.H3 across its other pairs was **0.999806357751737**. The trait is **neutrophil count, not ARDS**. The LD matrix for this region had a small negative eigenvalue (minimum −1.2451035×10⁻⁵); this is reported, not hidden.
+Accordingly, this is **one shared credible-set pair**, not a confirmed shared
+causal variant and not a region-wide H4 verdict. Fig 2 shows the official PP.H3 and PP.H4 values for all 18 evaluable credible-set pairs in this region.
+
+**Fig 2. Official PP.H3 and PP.H4 by credible-set pair at CXCL8.** (A) Official PP.H3 and (B) official PP.H4 for the 18 CXCL8 × neutrophil-count credible-set pairs in `layer1/coloc_susie_official_all_pairs.tsv`. Axes show the 0-based credible-set indices as stored (`cs_i` ∈ {0, 1}; `cs_j` ∈ {0, 1, 2, 3, 5, 6, 7, 8, 9}); blank cells are pairs absent from the artefact. One pair (`cs_i = 1`, `cs_j = 5`, shared variant rs72652916) reaches PP.H4 = 0.968144991843966, whereas the other evaluable pairs are H3-dominant. This is a single shared credible-set pair for neutrophil count, not a region-wide H4 verdict and not an ARDS finding. Abbreviations: PP.H3 / PP.H4, coloc posterior probability of distinct / shared causal variants.
+
+
+For **ENPP2 × platelet count** (10 × 2 = **20** pairs), the official
+model gave **PP.H3 = 0.999823889391707** with maximum PP.H4
+**2.510638×10⁻⁴**: decisive H3, no H4 support. **ENPP2 × CRP** (9 pQTL
+credible sets, 0 outcome credible sets) and **CD163 × monocyte count** (0 pQTL
+credible sets, 2 outcome credible sets) yielded 0 evaluable pairs each and are
+`INDETERMINATE_no_credible_set_official`. Thus prior-robustness under a
+single-causal model did **not** imply model-robustness: the decidable verdicts
+changed from region-level H3 to a per-credible-set-pair mixture.
+
+Layer 1 provides **shared causal background only** and has **no discriminative
+power between the CPB and OLV arms**; no three-layer mutual validation is
+claimed anywhere in this paper.
+
+### Source duplication in a public GWAS resource
+
+All **64** replication tests are reported (Table 3). **24** rows used a source
+that was byte-identical to its discovery GWAS; within these, **6** had
+nominal p < 0.05 and would have been counted as "replications". Three identifier pairs accounted for the duplicates
+(`ieu-b-30 ≡ ebi-a-GCST90002374`, `ieu-b-34 ≡ ebi-a-GCST90002351`,
+`ieu-b-32 ≡ ebi-a-GCST90002316`; **3** pairs). All were reclassified
+`DUPLICATE_SOURCE_NOT_A_REPLICATION` and withdrawn (Table 3).
+
+Of **12** pre-specified replication targets, only **5** had a distinct
+source (two of those had no usable instrument), and **2** replicated
+nominally: ENPP2–platelet (discovery p = 0.00224686;
+replication p = 2.58681e-07) and ENPP2–GlycA (0.00434847 /
+0.00772905). In a genuinely
+non-UKB cohort (Gieger 2011 platelet), ENPP2 gave **p = 0.949776**,
+`NOT_replicated`. Two further distinct-source nominal associations lay outside the 12 pre-specified targets (TXNDC5–platelet p = 0.0017; ANXA1–CRP p = 0.023); both were reported in the supplementary panel and neither survived BH(64). UK Biobank overlap therefore makes the nominal results **technical/analytical replication, not independent-sample replication**.
+
+**Correction applied 2026-11-09.** Recomputing BH(64) from the reported p values gives a minimum q of **1.6555584×10⁻⁵** for ENPP2–platelet and one FDR survivor. The BH(64) denominator retained all 64 pre-specified replication cells, including the 24 rows later withdrawn as byte-identical duplicates; those rows were excluded from the replication interpretation but retained in the multiplicity denominator, which is conservative. The originally stored q column was misaligned by an index/rank write-back bug. That column produced a now-withdrawn statement of "minimum BH(64) = 0.208 with no survival". On 2026-11-09 the generating script was corrected and only the affected q cells of the archived artifact were rebuilt from the reported p values: 40 of the 55 tested cells changed, while every other column was byte-identical. Before repair, 41 rows differed at full precision; one of these was a six-significant-digit formatting difference rather than a rank miswrite. Independent R `p.adjust(p, "BH", n = 64)` reproduced the repaired column across all 55 tested rows (maximum absolute difference 4.8×10⁻⁷, attributable to six-significant-digit storage); the post-repair mismatch count is zero. No MR estimate was re-run and no threshold was changed. The
+single survivor remains a UK Biobank-overlapping distinct-source *technical*
+replication, not independent-sample replication; the genuinely non-UKB result
+is null.
+
+### Two-arm transcriptomic overlap
+
+CPB arm: GSE143780, **5 patients / 10 paired samples** (Table 4). OLV arm:
+**7** datasets assessed, **6** included; one was excluded for
+missing probe→symbol annotation. The common human ortholog space contained
+**13,013** genes. The primary GO-BP term-set Jaccard was
+**0.265927977839335** (CPB 497 terms, OLV 874 terms, 288 shared). With
+**10,000** permutations the permutation p was 9.999×10⁻⁵;
+because this equals the resolution floor 1/(n_perm+1) and the null median was 0 with 95% interval [0, 0], it is reported as **p ≤ 1×10⁻⁴**, not as an exact p or strong evidence. Random size-matched gene sets rarely yield any BH-significant GO-BP term, so the null distribution is degenerate at zero; cases where both arms lacked a significant term were mapped to zero. The permutation test therefore cannot discriminate degrees of shared biology, and the reported bound is not evidence of the magnitude or robustness of shared biology. Fig 3 shows the primary estimate and the three executed sensitivities on the same scale.
+
+**Fig 3. Primary GO-BP overlap and executed sensitivities.** Observed GO-BP term-set Jaccard for the primary CPB-versus-OLV comparison (0.265927977839335) and the three executed sensitivities — timepoint-matched (0.0741324921135647), platform-matched (0.265182186234818) and exclusion of GSE9368 (0.264270613107822) — from `layer2/overlap_permutation.tsv`. No null density is drawn: the 10,000-permutation null distribution was not retained, so p ≤ 1e-4 is reported as the resolution floor 1/(10,000 + 1), not an exact p. Tissue/cell and species matching were `NOT_EXECUTABLE` and are not plotted. The ≈3.6-fold lower timepoint-matched estimate is why the overlap is hypothesis-generating, not confirmatory. Abbreviation: GO-BP, Gene Ontology biological process.
+
+
+Three sensitivities were executed: timepoint-matched **0.0741324921135647**, platform-matched 0.265182186234818, and dropping GSE9368
+0.264270613107822. The timepoint-matched estimate is ≈3.6× smaller
+with **both** arms re-run, so the overlap magnitude is strongly
+analysis-choice-dependent. Tissue/cell and species matching were
+**NOT_EXECUTABLE** and are reported, not omitted. The single-cell arm
+(GSE262146) was not executable with the available toolchain and would require
+an independent split to avoid double-dipping. The two arms differ in six
+dimensions (species, tissue, cell composition, platform, age and timepoint);
+the endotype-separation hypothesis H1 is therefore **hypothesis-generating,
+not validated**, unless human same-species / same-tissue data with matched
+sensitivities become available.
+
+### ARDS power boundary and all null results
+
+All **8** proteins were null. Three correction families are reported separately and must not be mixed (Table 5):
+
+| Family | min p | min BH q | min Bonferroni |
+|---|---|---|---|
+| Historical 8-protein (IVW primary) | 0.116325540663952 | 0.76154781914077696 | **0.93060432531161597** |
+| Amended **7-protein PRIMARY** (reporting family) | 0.116325540663952 | 0.76154781914077696 | 0.81427878464766401 |
+| Parallel strict single-lead Wald (7) | 0.116325540663952 | 0.63180535026102114 | 0.81427878464766057 |
+
+The historical family's minimum Bonferroni is **0.9306, not 1**: seven of eight rows are clipped to 1 by min(1, p×8), while MMP9 sets the family minimum. The amended 7-protein and historical 8-protein families share the same minimum BH q (0.7615) because the largest p value sets the reverse cumulative minimum in both; this numerical identity does not imply that the families were pooled. Independent R `p.adjust` verification covered 14 rows with maximum absolute difference 1.11×10⁻¹⁶. PSME2 was exploratory-only; HMOX1 changed direction between the estimator tracks (OR 0.789 → 2.081) and had a borderline MR-Egger intercept (p = 0.053), consistent with possible directional pleiotropy, so its null is not interpretable as a null causal effect. Tier-stratified BH columns are retained in the supplementary panel but are not co-primary; a post-hoc inflammatory-tier BH would give two q < 0.05 results, which are not used for inference.
+
+All **9** ARDS regional coloc rows had PP.H4 below the 0.70 reporting
+threshold (maximum 0.103340632432629) and are **INDETERMINATE**, which
+must not be written as "no colocalisation". The 14-outcome × 8-gene panel
+comprised **112** tests, **109** with a p value and **3** with
+no harmonised instrument. **13** nominal p < 0.05 were observed against 5.45 expected under the null (2.3853×), but the
+global **BH(112) minimum q was 0.105479024** with **0** FDR survivors. Of the **40** disease-endpoint tests, **1** was nominally
+significant — PSME2 × Sepsis_critical_care, p = 0.0430228 — and
+**0** survived BH(112). The earlier phrasing "all 40 disease-endpoint
+tests null" is accurate **only after multiplicity correction** and has been
+corrected here.
+
+The minimum detectable OR at 80% power was **1.894674** at ENPP2's
+combined cis R² = 0.01862801. Detecting OR ≤ 1.5 / 1.3 / 1.2 would
+require **2,185 / 5,852 / 12,885** cases using the best instrument basis, or 7,918 / 21,206 / 46,694 using the median instrument basis. These projections hold the case fraction fixed at 0.14, so each case count implies a proportionally larger at-risk control number. These nulls are
+therefore **underpowered**, not evidence of no effect; they cannot be converted
+into a positive ARDS claim by changing estimators.
+
+---
+
+## 4. Discussion
+
+### Principal interpretation
+
+The central finding is methodological rather than causal. Under a
+single-causal-variant model, three protein–trait regions were H3-dominant and
+appeared robust to a 27-point prior grid. Re-analysing the same regions
+with the official `coloc.susie` implementation split that apparent uniformity:
+one CXCL8–neutrophil credible-set pair reached PP.H4 = 0.968144991843966 and shared rs72652916, while ENPP2–platelet remained H3-dominant with a maximum PP.H4 of 0.000251063802260055, and two regions had no usable credible sets. **Prior robustness is
+not model robustness.** A reviewer who sees only the single-causal-variant
+result would conclude "no shared variant"; the multi-signal result supports a
+shared signal for one specific pair while leaving the others H3-dominant or
+indeterminate. Both statements are conditional on the LD reference, the prior
+`p12` and the credible-set definition.
+
+Crucially, the CXCL8 pair concerns **neutrophil count**, not ARDS. The same
+region contains H3-dominant pairs, so even this result is a mixture of
+shared and distinct signals. It is a statement about the genetic architecture
+of a blood-cell trait in a region that also carries a plasma CXCL8 pQTL; it is
+not evidence that CXCL8 causes ARDS, and it must not be used to upgrade the
+ARDS MR nulls.
+
+### Grading the evidence
+
+All protein MR tests against ARDS were null. This is not evidence of
+absence: the minimum detectable OR at 80% power was 1.894674, and detecting OR ≤ 1.5 would require 2,185 cases with the best instrument basis. The pre-specified 112-test endophenotype panel produced 13 nominal hits against 5.45 expected under a global null, but none survived BH(112) at minimum q 0.105479024. The replication panel adds one distinct-source result that
+survives BH(64); because the cohorts overlap UK Biobank and the
+genuinely non-UKB attempt was null, it is a technical replication, not
+independent-sample replication. Reporting these three levels separately —
+ARDS underpowered null, endophenotype nominal signals with no global FDR
+survival, and one technical replication with an FDR-surviving q — is the main
+substantive reason for the paper.
+
+The two-arm transcriptomic overlap with permutation p ≤ 1e-4 is likewise
+hypothesis-generating. Its value depends strongly on analysis choices:
+timepoint matching reduces it to 0.0741324921135647, whereas platform matching (0.265182186234818) and removal of one study (0.264270613107822) leave it essentially unchanged. We report this instability rather than selecting the most favourable number; with 5 CPB patients and six-dimensional cross-arm non-comparability, the overlap cannot
+support an endotype claim.
+
+### Relation to existing work and to public resources
+
+A recent ventilator-induced lung injury study reused overlapping GEO datasets
+to nominate inflammatory hub genes `[21]`, and the CAPS cohort built a plasma
+proteomic prediction model for CPB-ARDS `[3]`. We do not reproduce either
+gene set or prediction model, do not claim external validation of CAPS, and do
+not re-use their numerical results; they serve only as literature anchors for
+the biological plausibility of the two surgical contexts.
+
+The same two genes appear in the 2026 human OLV bronchoalveolar-lavage proteomics report [5] (with its companion thesis [22]). Concordance in gene
+identity is directional background only: protein abundance and *cis*-pQTL
+instruments are different measurement layers, the outcome definitions and data
+sources differ, and no individual-level data are shared. This is neither a
+replication nor a validation of our colocalisation findings, and no novelty or
+priority is claimed for the ENPP2/PSME2–OLV association.
+
+A more transferable result is the resource audit. 24 of the 64 replication rows used a source byte-identical to its discovery GWAS; 6 of these had nominal p < 0.05 and would otherwise have been reported as
+replications. Three accession pairs accounted for them. Studies that
+treat two OpenGWAS IDs as two cohorts without a byte-level comparison can
+therefore manufacture apparent replication. We recommend that MR replication
+papers report an explicit source-identity check alongside sample-overlap
+assessment.
+
+A related lesson came from our own pipeline. A rank/index misalignment in the BH write-back produced a plausible but wrong q column and a false "no global FDR significance" statement; it was found only because every document-derived number was recomputed from the underlying table and checked independently in R. The 2026-11-09 repair changed only the corrected q values, left every estimate untouched, and is disclosed above and in Limitations. Numeric self-consistency is not correctness.
+
+### What would change the conclusion
+
+Two conditions are pre-specified in the project record and neither is met here.
+First, a directly usable ARDS GWAS with at least 2,185 cases (full genome-wide
+summary statistics, no duplicate cohorts) would trigger the registered seven-
+step re-analysis chain; a larger study exists `[4]` but its full statistics
+are not public, and its case fraction and phenotype are not compatible with the
+current projection. Second, a continuous oxygenation or severity phenotype
+would have substantially higher power than a binary ARDS endpoint, but no such
+publicly usable full summary statistics were identified. Controlled clinical data were not accessible for this study; their absence is a data-access limitation,
+not a promise of future analyses. Until either condition holds, the ARDS
+conclusion is unchanged and no estimator change can manufacture a positive
+finding at 716 cases.
+
+### Conclusion
+
+In this public-data re-analysis, colocalisation conclusions depended on the
+number-of-causal-variants model, one shared CXCL8–neutrophil credible-set pair
+was identified, apparent replications were partly artefacts of duplicate
+public uploads, and the ARDS endpoint was demonstrably underpowered. The
+appropriate claim is hypothesis-generating and methodological. Confirmatory
+claims require a prospectively registered question and independent data.
+
+---
+
+## 5. Limitations
+
+> **Limitations disclosure (post-hoc reformulation, 2026-11-08).** The
+> reformulated primary question is post hoc. Consequently all findings,
+> including the CXCL8–neutrophil shared-signal credible-set pair, are
+> hypothesis-generating and model-dependent, and no confirmatory or
+> ARDS-causal inference is made. An earlier post-hoc amendment (2026-11-07)
+> changed the primary MR estimator after an instrument-count probe; both
+> estimator tracks are reported and all eight proteins remain null under both.
+
+1. **Post-hoc status.** The primary question was reformulated after all results
+   were known (2026-11-08), and the primary MR estimator was amended after the
+   instrument-count probe (2026-11-07). Both disclosures appear in Materials and Methods and here.
+   The paper is hypothesis-generating and methodological. A confirmatory claim would require prospective registration on independent data.
+2. **Power.** 716 cases and minimum detectable OR 1.894674
+   make all ARDS MR nulls uninformative about modest effects; all 9 ARDS coloc
+   rows are INDETERMINATE.
+3. **CXCL8 interpretation.** The endpoint is neutrophil count, not ARDS; the
+   same region contains H3-dominant pairs. SuSiE/coloc results depend
+   on the LD reference, `p12` prior and credible-set definition; LD matrices
+   have small negative eigenvalues.
+4. **Multiplicity and replication.** Panel minimum global q = 0.105479024 with no FDR survival; the 13 nominal hits may be chance.
+   Replication sources overlap UK Biobank or are cross-ancestry with low
+   coverage; the genuinely non-UKB result was null.
+5. **Upstream `p_BH64` defect — repaired 2026-11-09, disclosed here because it
+   affected earlier statements.** A rank/index misalignment in
+   had scrambled the stored BH(64) column and produced the false claim "min BH(64) = 0.208, no global FDR significance". The script now writes q values back by original row index; only the affected cells of the archived artefact were rebuilt, with a byte-level diff confirming that no estimate changed. BH(64) in this paper is derived from the reported p values, independent R `p.adjust(n = 64)` agrees, and the post-repair mismatch count is zero. The remaining limitation is interpretive, not numerical:
+   one distinct-source **technical** replication survives BH(64), but
+   the cohorts overlap UK Biobank, so this is not independent-sample
+   replication. Stored q-values carry six-significant-digit formatting
+   precision, not full floating-point precision.
+6. **Document errata — applied 2026-11-09.** Earlier documents stated
+   "Bonferroni = 1" for the historical 8-protein family (the artefact value is 0.9306) and "all 40 disease-endpoint tests null" (there is one nominal hit with no FDR survivors). Both have been corrected. None of these corrections changes any estimate or ARDS conclusion.
+7. **Layer 2.** Only 5 CPB patients; species / tissue / cell / platform
+   / age / timepoint mismatch; timepoint matching reduces Jaccard ≈3.6×; two matching sensitivities NOT_EXECUTABLE; the permutation p is at
+   its resolution floor; the single-cell arm was not executable. Three
+   GEO datasets were excluded (GSE85269 no probe annotation; GSE297377 RAW.tar
+   truncation; GSE262146 toolchain/independence) — each is reported.
+8. **Layer 3.** MIMIC-IV credentialing was declined on 17 November 2026, no data use agreement was signed, and BigQuery access was not activated, so a pre-specified stopping rule was triggered: Layer 3 is locked and absent from this paper by design. There is no clinical endotype clustering, no Berlin ARDS phenotyping, no CAPS external validation and no AUC reproduction. This is a data-access limitation, not a quiet omission.
+9. **Ethics.** The study was exempt from institutional review because it used only public, de-identified summary-level data; no participants were recruited and no specimens were collected.
+
+---
+
+## Supporting Information
+
+Tables 1–5 and Figs 1–3 are cited in ascending order in the Results. Supporting Tables S1–S9 and Methods S1 reproduce the full panel, replication, colocalisation, LD-diagnostic, overlap and amendment records. The 10,000-permutation null distribution was not retained; only its median, interval and count are reported.
+
+---
+
+## 6. Data availability
+
+**Data availability.** All analysis code, derived summary statistics and audit artefacts for this manuscript are archived at Zenodo as version 0.5.1 (DOI `10.5281/zenodo.24673454`; archived source package, 32,021,604 bytes, MD5 `fd2e500c…`). The concept DOI `10.5281/zenodo.24671639` resolves to the latest version of the same deposit. The source repository is `https://github.com/yyx-4113/perioperative-ali-endotype` (MIT licence). Public inputs are deCODE, UK Biobank and INTERVAL plasma-proteome pQTL summary statistics; OpenGWAS/IEU GWAS summary statistics; the Guillen-Guio 2025 ARDS GWAS (GWAS Catalog GCST90700332); and GEO series GSE143780 for CPB and GSE11434, GSE11662, GSE85269, GSE86229, GSE9314, GSE9368 and GSE297377 for the OLV arm. No individual-level or protected health data and no MIMIC-IV data were used. Every archived artefact is listed with a SHA-256 checksum in the MANIFEST at the cited tag.
+
+**Ethics.** The study was exempt from institutional review because it analysed only public, de-identified summary-level and transcriptomic data; no participants were recruited, no specimens were collected and no identifiable individual-level data were accessed. The originating studies obtained their own ethics approvals and informed consent.
+
+**Author contributions.** Yongxin Yang: conceptualisation, data curation, formal analysis, methodology, software, validation, visualisation, writing – original draft, writing – review and editing (single author).
+
+**Acknowledgments.** None.
+
+**Registration.** This study was not prospectively registered. Two post hoc amendments (2026-11-07 estimator contract; 2026-11-08 primary question) are disclosed in Materials and Methods and Limitations.
+
+---
+
+## 7. References
+
+References are numbered in order of first appearance.
+
+[1]. ARDS Definition Task Force, Ranieri VM, Rubenfeld GD, et al. Acute respiratory distress syndrome: the Berlin Definition. JAMA. 2012;307:2526-2533. doi:10.1001/jama.2012.5669. PMID: 22797452.
+
+[2]. Bellani G, Laffey JG, Pham T, et al. Epidemiology, Patterns of Care, and Mortality for Patients With Acute Respiratory Distress Syndrome in Intensive Care Units in 50 Countries. JAMA. 2016;315:788-800. doi:10.1001/jama.2016.0291. PMID: 26903337.
+
+[3]. Wang Y, Chen L, Yao C, et al. Early plasma proteomic biomarkers and prediction model of acute respiratory distress syndrome after cardiopulmonary bypass: a prospective nested cohort study. Int J Surg. 2023;109:2561-2573. doi:10.1097/js9.0000000000000434. PMID: 37528797.
+
+[4]. Du M, Garcia JGN, Christie JD, et al. Integrative omics provide biological and clinical insights into acute respiratory distress syndrome. Intensive Care Med. 2021;47:761-771. doi:10.1007/s00134-021-06410-5. PMID: 34032881.
+
+[5]. Chernet D, Rosa S D S, Kormish J, et al. A103-03 The Impact of One-Lung Ventilation on Development of Postoperative Respiratory Failure During Lung Surgery: A Proteomic Approach for Uncovering Biomarkers. Am J Respir Crit Care Med. 2026;212(Supplement_1):aamag162.4663. doi:10.1093/ajrccm/aamag162.4663.
+
+[6]. Ferkingstad E, Sulem P, Atlason BA, et al. Large-scale integration of the plasma proteome with genetics and disease. Nat Genet. 2021;53:1712-1721. doi:10.1038/s41588-021-00978-w. PMID: 34857953.
+
+[7]. Sun BB, Maranville JC, Peters JE, et al. Genomic atlas of the human plasma proteome. Nature. 2018;558:73-79. doi:10.1038/s41586-018-0175-2. PMID: 29875488.
+
+[8]. Sun BB, Chiou J, Traylor M, et al. Plasma proteomic associations with genetics and health in the UK Biobank. Nature. 2023;622:329-338. doi:10.1038/s41586-023-06592-6. PMID: 37794186.
+
+[9]. Sollis E, Mosaku A, Abid A, et al. The NHGRI-EBI GWAS Catalog: knowledgebase and deposition resource. Nucleic Acids Res. 2023;51:D977-D985. doi:10.1093/nar/gkac1010. PMID: 36350656.
+
+[10]. Hemani G, Zheng J, Elsworth B, et al. The MR-Base platform supports systematic causal inference across the human phenome. Elife. 2018;7:e34408. doi:10.7554/elife.34408. PMID: 29846171.
+
+[11]. Skrivankova VW, Richmond RC, Woolf BAR, et al. Strengthening the Reporting of Observational Studies in Epidemiology Using Mendelian Randomization: The STROBE-MR Statement. JAMA. 2021;326:1614-1621. doi:10.1001/jama.2021.18236. PMID: 34698778.
+
+[12]. Giambartolomei C, Vukcevic D, Schadt EE, et al. Bayesian test for colocalisation between pairs of genetic association studies using summary statistics. PLoS Genet. 2014;10:e1004383. doi:10.1371/journal.pgen.1004383. PMID: 24830394.
+
+[13]. Wang G, Sarkar A, Carbonetto P, et al. A simple new approach to variable selection in regression, with application to genetic fine mapping. J R Stat Soc Series B Stat Methodol. 2020;82:1273-1300. doi:10.1111/rssb.12388. PMID: 37220626.
+
+[14]. Boyle EA, Li YI, Pritchard JK. An Expanded View of Complex Traits: From Polygenic to Omnigenic. Cell. 2017;169:1177-1186. doi:10.1016/j.cell.2017.05.038. PMID: 28622505.
+
+[15]. Brion MJ, Shakhbazov K, Visscher PM. Calculating statistical power in Mendelian randomization studies. Int J Epidemiol. 2013;42:1497-1501. doi:10.1093/ije/dyt179. PMID: 24159078.
+
+[16]. 1000 Genomes Project Consortium, Auton A, Brooks LD, et al. A global reference for human genetic variation. Nature. 2015;526:68-74. doi:10.1038/nature15393. PMID: 26432245.
+
+[17]. Guillen-Guio B, Suarez-Pajes E, Tosco-Herrera E, et al. Genome-wide association study of susceptibility to acute respiratory distress syndrome. EBioMedicine. 2025;120:105951. doi:10.1016/j.ebiom.2025.105951. PMID: 41033104.
+
+[18]. Benjamini Y, Hochberg Y. Controlling the false discovery rate: a practical and powerful approach to multiple testing. J R Stat Soc Series B Stat Methodol. 1995;57(1):289-300. doi:10.1111/j.2517-6161.1995.tb02031.x.
+
+[19]. Ritchie ME, Phipson B, Wu D, et al. limma powers differential expression analyses for RNA-sequencing and microarray studies. Nucleic Acids Res. 2015;43:e47. doi:10.1093/nar/gkv007. PMID: 25605792.
+
+[20]. Wu T, Hu E, Xu S, et al. clusterProfiler 4.0: A universal enrichment tool for interpreting omics data. Innovation (Camb). 2021;2:100141. doi:10.1016/j.xinn.2021.100141. PMID: 34557778.
+
+[21]. Liu W, Liu Y, Zeng Z. The Identification and Experimental Validation of Monocyte/Macrophage-Related Inflammatory Hub Genes in Ventilator-Induced Lung Injury. Cureus. 2026;18:e112627. doi:10.7759/cureus.112627. PMID: 42597971.
+
+[22]. Chernet D. Effect of one-lung ventilation in developing postoperative respiratory failure after lung resection surgery [thesis]. 2026. http://hdl.handle.net/1993/39952. Reports the same nested case-control study as reference 5, not an independent replication.

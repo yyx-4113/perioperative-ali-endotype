@@ -207,7 +207,7 @@ stale_claims = [
     ("verified_reference_list_declared_absent",
      r"no\s+word count, similarity report or verified reference list exists"),
     ("draft_declared_unregistered",
-     r"not\*\* registered in `MANIFEST`"),
+     r"not\s+(?:\*\*\s*)?registered in [`]?MANIFEST[`]?"),
 ]
 for name, pat in stale_claims:
     hit = re.search(pat, all_text, re.I | re.S)
@@ -351,9 +351,32 @@ F("submission_package_files_present",
 dc = list(csv.DictReader(
     open(subdir / "docx_content_check.tsv", encoding="utf-8"), delimiter="\t"))
 dc_fail = [r["check"] for r in dc if r["status"] == "FAIL"]
-F("docx_content_checks_all_PASS",
+# This TSV documents the superseded v1.0 DOCX, not the file being uploaded.
+F("legacy_v1_docx_checks_all_PASS",
   "PASS" if dc and not dc_fail else "FAIL",
-  "checks=%d fail=%s" % (len(dc), dc_fail))
+  "legacy v1.0 checks=%d fail=%s (NOT the submitted DOCX)" % (len(dc), dc_fail))
+
+# The submitted DOCX is verified from its own text, not from a stale TSV.
+_SUB_DOCX = (DRAFT / "manuscript/submission/"
+             "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.docx")
+try:
+    from docx import Document as _DocxDocument
+    _dx = "\n".join(p.text for p in _DocxDocument(_SUB_DOCX).paragraphs)
+    _need = ["Model-Dependent Colocalization of a CXCL8", "Yongxin Yang",
+             "Materials and Methods", "10.5281/zenodo.24673454",
+             "10.5281/zenodo.24671639", "rs72652916", "0.968144991843966",
+             "0.105479024", "1.6555584×10⁻⁵", "GCST90700332"]
+    _bad = [t for t in ("[A14]", "NOT SUBMITTABLE", "G2 = No-Go", "copyedit")
+            if t in _dx]
+    _missing_refs = [n for n in range(1, 23)
+                     if not re.search(r"^\[%d\]" % n, _dx, flags=re.M)]
+    F("submitted_docx_content_verified",
+      "PASS" if not _bad and not _missing_refs
+      and all(t in _dx for t in _need) else "FAIL",
+      "paragraphs=%d bad=%s missing_refs=%s" %
+      (len(_dx.splitlines()), _bad, _missing_refs))
+except Exception as _e:  # pragma: no cover - dependency/parse failure is a FAIL
+    F("submitted_docx_content_verified", "FAIL", "cannot read DOCX: %s" % _e)
 
 checklist = (subdir / "submission_checklist.md").read_text(encoding="utf-8")
 missing_open = ["B%d" % i for i in range(1, 16)
@@ -704,6 +727,78 @@ F("working_tree_state", "INFO",
 F("draft_paths_in_working_tree", "INFO",
   "%d draft/ path(s) modified or untracked" %
   sum(1 for s in st if "draft/" in s))
+
+# ---------------------------------------------------------------------------
+# v2.0 clean submission copy (2026-11-30 editorial review round 1).
+# The frozen v1.4 audit derivative stays untouched; these assertions police
+# the file that will actually be uploaded to PLOS ONE.
+# ---------------------------------------------------------------------------
+SUB2 = DRAFT / "manuscript/submission"
+V20 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.md"
+V20DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.docx"
+BUILDER20 = ROOT / "config/build_submission_v20.py"
+
+if not V20.exists():
+    F("v2.0_submission_copy_exists", "FAIL", "clean submission copy missing")
+else:
+    v20 = V20.read_text(encoding="utf-8")
+    F("v2.0_submission_copy_exists", "PASS", "%d bytes" % V20.stat().st_size)
+
+    audit_tokens = re.findall(r"\[A\d{2}", v20)
+    F("v2.0_no_internal_audit_tags", "PASS" if not audit_tokens else "FAIL",
+      "tags=%d (internal labels must not reach the journal)" % len(audit_tokens))
+
+    internal = [t for t in ("G2 = No-Go", "W0 ", "PROTOCOL.md", "B11",
+                            "copyedit", "derivative v1.", "NOT SUBMITTABLE",
+                            "JIF", "APC USD", "credentialed and `LOCKED`")
+                if t in v20]
+    F("v2.0_no_internal_ledger", "PASS" if not internal else "FAIL",
+      "hits=%s" % (internal or "none"))
+
+    # The MIMIC contradiction (P5 C3) must be resolved everywhere.
+    cred_claims = re.findall(r"MIMIC-IV[^\n]{0,120}credentialed", v20)
+    F("v2.0_mimic_status_consistent", "PASS" if not cred_claims else "FAIL",
+      "credentialed-claim hits=%d" % len(cred_claims))
+
+    # PLOS: funding/COI facts belong in the form, not the manuscript file.
+    funding = re.findall(r"(?:received no specific funding|declares no competing interests)", v20)
+    F("v2.0_funding_coi_not_in_body", "PASS" if not funding else "FAIL",
+      "funding/COI fact hits=%d" % len(funding))
+
+    ab = v20.split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
+    F("v2.0_abstract_plos_compliant",
+      "PASS" if len(ab.split()) <= 300 and not re.search(r"\[\d+\]", ab) else "FAIL",
+      "words=%d, citations=%d" % (len(ab.split()), len(re.findall(r"\[\d+\]", ab))))
+
+    heads = re.findall(r"^## (.+)$", v20, flags=re.M)
+    want_heads = ["Abstract", "Abbreviations", "1. Introduction",
+                  "2. Materials and Methods", "3. Results", "4. Discussion",
+                  "5. Limitations", "Supporting Information",
+                  "6. Data availability", "7. References"]
+    F("v2.0_section_order", "PASS" if heads == want_heads else "FAIL",
+      "%d headings, sequence %s" % (len(heads), "ok" if heads == want_heads else "wrong"))
+
+    table_refs = [int(m) for m in re.findall(r"Table (\d)", v20)]
+    firsts = [table_refs.index(n) if n in table_refs else -1 for n in (1, 2, 3, 4, 5)]
+    F("v2.0_table_citations_ascending",
+      "PASS" if firsts == sorted(firsts) and all(x >= 0 for x in firsts) else "FAIL",
+      "first-appearance order=%s" % firsts)
+
+    v20refs = [int(m) for m in re.findall(r"^\[(\d+)\]\.", v20, flags=re.M)]
+    F("v2.0_references_contiguous",
+      "PASS" if v20refs == list(range(1, 23)) else "FAIL",
+      "references=1..%d" % (v20refs[-1] if v20refs else 0))
+
+    # Both DOI forms must appear: exact version for the archived analysis,
+    # concept DOI as the "latest version" pointer.
+    for label, doi in (("version", dep_doi), ("concept", dep_concept)):
+        F("v2.0_cites_%s_doi" % label,
+          "PASS" if doi in v20 else "FAIL", "doi=%s" % doi)
+
+F("v2.0_docx_exists", "PASS" if V20DOCX.exists() else "FAIL",
+  "clean DOCX for upload: %s" % ("present" if V20DOCX.exists() else "missing"))
+F("v2.0_builder_exists", "PASS" if BUILDER20.exists() else "FAIL",
+  "deterministic builder: %s" % ("present" if BUILDER20.exists() else "missing"))
 
 with open(DRAFT / "gate_d_automated_scan.tsv", "w", encoding="utf-8",
           newline="") as fh:

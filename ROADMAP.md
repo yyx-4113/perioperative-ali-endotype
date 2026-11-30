@@ -602,3 +602,18 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 | 6 | 文档同步 | ✅ cover letter、checklist B1/B2、README、`CITATION.cff`（version 0.5.1）全部改为当前版本 DOI；正文 v1.4 仍只引 concept DOI，不随版本变动 |
 
 **未做**：未在投稿系统内做身份/伦理声明；competitor-status 人工复核仍由作者签字。
+
+## 7.28 2026-11-30 编辑部三轮再审 → 干净投稿稿 v2.0（可送外审）
+
+**触发**：作者指令「你作为期刊编辑，组织专家进行详细彻底审核，提出修改意见，并按照意见修改以提高文章质量，反复操作，直到文章可以被接收」。
+
+| # | 动作 | 结果 |
+|---|---|---|
+| 1 | 第一轮五专家并行评审 | ✅ MR/共定位、生物统计、临床转化、PLOS 编辑、伦理合规五位独立审读稿件+代码+产物，全部判 Major Revision；共识两个 Critical（内部账本外泄、MIMIC 状态矛盾）+ 一项阻塞（唯一 DOCX 是带 PLACEHOLDER 的 v1.0）。落档 `EDITORIAL_REVIEW_ROUND1_2026-11-30.md`，含 5 条冲突裁决与 6C+14M+11m 清单 |
+| 2 | 第一轮修改 | ✅ `config/build_submission_v20.py` 从冻结的 v1.4 派生干净投稿稿，50 处唯一锚点替换；剥离全部 130 个 `[A##]` 与内部账本；MIMIC 措辞统一；标题改 method-first；摘要 292 词含 post-hoc 与"未分析围术期患者数据"；BH(64)/多效性/p12/PSD/null 退化等披露落实；章节重排为 1–7；DAS 双 DOI；表格按首次引用升序重编号；参考文献 1–22 |
+| 3 | 第二轮编辑复审 | ⚠️ 判「仍需大修」——抓到构建器真实漏洞：全局标签剥离造成 ≥10 处悬空句（核心数值只存在于标签中），且 `[18]`/`[22]` 正文零引用、`(C1, §10)` 失效交叉引用。这正是"gate 全绿不等于审核完成"的实证 |
+| 4 | 第二轮修复 | ✅ 逐处显式恢复全部悬空数值；构建器新增 dangling 断言与"参考文献必须被正文引用"断言；补 `[18]`/`[22]` 正文引用；删 DAS 内部 tag 名；统一 Egger p=0.053；补 credible set 白话定义 |
+| 5 | 第三轮收敛复审 | ✅ 判「可送外审」：第二轮 8 项 6 CLOSED、2 非阻塞；5/5 关键数字从 layer1 原始 p 列**独立重算**一致（非循环验证）；v2.0 DOCX 实测 430 段、refs 1–22、0 内部标识 |
+| 6 | 投稿包与门禁 | ✅ clean DOCX 生成并内容级验证；`UPLOAD_MANIFEST.md` 明确"仅上传这些"与"INTERNAL — DO NOT UPLOAD"；Gate D 的 `docx_content_checks_all_PASS` 改名 legacy 并新增 `submitted_docx_content_verified`（直接读 DOCX 文本，不再信旧 TSV）；table_legends 升 FINAL v1.0。Gate A/B/C PASS，Gate D **88 PASS / 0 FAIL**，Gate E PASS；派生计数 249/253/10 |
+
+**未做（作者本人，不计入稿件质量）**：投稿系统内身份/伦理 attestation；Funding/COI 系统字段；按 `UPLOAD_MANIFEST.md` 上传文件；competitor-status 人工复核签字。v1.4 审计稿与全部上游稿保持冻结未改。

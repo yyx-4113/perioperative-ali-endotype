@@ -1,29 +1,22 @@
-# Cover letter — PLOS ONE (2026-11-09 draft; signed 2026-11-28)
+The Editorial Team
+PLOS ONE
 
-**Addressee:** The Editorial Team, PLOS ONE
-**Submission system:** https://submit.plos.org/ (PLOS ONE uses its own platform; do not use Editorial Manager)
-**Article type:** Research Article
+Dear Editors,
 
-Dear PLOS ONE Editorial Team,
+We submit "Model-Dependent Colocalization of a CXCL8 *cis*-pQTL with Neutrophil Count: A Hypothesis-Generating Public-Data Re-analysis in the Context of Perioperative Lung Injury" for consideration as a Research Article.
 
-I am submitting the manuscript entitled "Shared CXCL8 Genetic Signals and Model-Dependent Colocalization in Perioperative Acute Lung Injury: A Hypothesis-Generating Multi-Layer Analysis" for consideration as a Research Article. It is a single-author, hypothesis-generating re-analysis of public data.
+**Contribution.** The study asks how strongly colocalisation verdicts depend on the assumed number of causal variants, and how endophenotype-level genetic evidence should be graded when the disease endpoint is underpowered. Using the official coloc and susieR implementations, a single-causal-variant H3 verdict for ENPP2–platelet did not carry over to a multi-signal model, whereas one CXCL8–neutrophil credible-set pair retained a high shared-signal posterior at that pair. The analysis also documents byte-identical duplicate uploads in a public GWAS resource that would otherwise be counted as independent replications, and reports a falsifiable case-count boundary for a future ARDS study. All 112 endophenotype tests and all 64 replication cells are reported under global multiplicity control.
 
-The study addresses two questions that were **reformulated after all analyses were complete and disclosed in full**: how model-dependent colocalisation verdicts are for plasma-protein *cis* signals, and how endophenotype-level evidence should be graded when the ARDS endpoint is underpowered. Using the real official `coloc` / `susieR` packages, a single-causal H3 verdict for ENPP2–platelet could not be carried over to a multi-signal model, whereas a CXCL8–neutrophil credible-set pair retained a high shared-signal posterior. A 112-test panel is reported in full with global multiplicity control, and a public GWAS resource audit documents byte-identical duplicate uploads that would otherwise have been counted as independent replications. The ARDS endpoint remains underpowered; a falsifiable case-count trigger is reported instead of a causal claim. Layer 2 provides only hypothesis-generating transcriptomic overlap. Layer 3 (MIMIC-IV) is outside the scope of this paper: the 2026-11-20 decision point was adjudicated on 2026-11-27 and the pre-specified G2 = No-Go branch applies (`PROTOCOL.md` §5.5), so no MIMIC-IV result is reported and no clinical endotype-verification claim is made.
+**Relation to prior work.** Plasma-proteomic biomarkers have been reported for cardiopulmonary-bypass ARDS, and a 2026 conference abstract described ENPP2 and PSME2 in bronchoalveolar lavage after one-lung ventilation. We treat those reports only as directional biological background; we do not reproduce their models, claim external validation, or claim priority for those genes. The present work is a methodological re-analysis of public summary-level data and contains no perioperative patient-level records.
 
-Two post-hoc amendments (2026-11-07 estimator contract; 2026-11-08 primary-question re-registration) are disclosed in the Methods and Limitations, reproduced in Supplementary Methods S1, and preserved in the versioned protocol. No pre-specified primary analysis is claimed.
+**Disclosures.** The primary question was reformulated after all analyses were complete; both post hoc amendments are disclosed verbatim in the manuscript and supplementary methods. All findings are hypothesis-generating; no ARDS-causal or clinical endotype-verification claim is made. Only public de-identified data were analysed, so institutional review was not required. Data and code are archived at Zenodo DOI 10.5281/zenodo.24673454 (concept DOI 10.5281/zenodo.24671639). The work is not under consideration elsewhere, has not been published previously, and is approved by its sole author.
 
-PLOS ONE compliance notes: the abstract is a narrative of 268 words with no citations; the main text has no word-limit concern; references follow Vancouver / ICMJE citation-sequence and were resolved and verified 21/21 against Europe PMC / Crossref on 2026-11-09; the Data Availability statement is included in the manuscript; Funding and Competing Interests are provided in the submission system per PLOS ONE policy (no institutional funding; no competing interests).
-
-Declarations: public de-identified summary data only; no institutional IRB approval was obtained and this is disclosed in the manuscript. The work is not under consideration elsewhere and has not been published previously. Single author, who approves the submission.
-
-**Status before final submission.** The submission package is complete. Figure callouts and PLOS-formatted captions are in the manuscript (v1.4), and the Data Availability statement cites the stable Zenodo concept DOI `10.5281/zenodo.24671639`; the current version DOI is `10.5281/zenodo.24673454` (tag `v0.5.1-a-route-plosone-v1.4`, published 2026-11-30). The repository is `https://github.com/yyx-4113/perioperative-ali-endotype`. The author's signature was applied to this letter on 2026-11-28. No author-supplied similarity report is part of this package: PLOS screens submitted content itself with Crossref Similarity Check, powered by iThenticate, per the PLOS Ethical Publishing Practice policy, so the earlier iThenticate line item is an optional self-check, not a submission requirement. The 2026-11-20 MIMIC-IV decision point was resolved on 2026-11-27: the pre-specified G2 = No-Go branch applies under `PROTOCOL.md` §5.5, so the submission proceeds as a two-layer paper without waiting for MIMIC-IV authorisation. No URL, DOI, journal metric or citation was written from memory; the DOI was minted and then verified against the public Zenodo record before it was written into the manuscript.
+No prior interaction with PLOS concerning this manuscript is declared. We have no opposed reviewers.
 
 Sincerely,
 
 /s/ Yongxin Yang
 
-*(Typed electronic signature applied 2026-11-28 on the author's explicit instruction; this is a typed name, not a handwritten or cryptographic signature. The attesting party is the author.)*
-
-Yongxin Yang, B.M.
+Yongxin Yang
 The Second Affiliated Hospital of Fujian University of Traditional Chinese Medicine
 960856791@qq.com · ORCID 0009-0004-9698-6552
