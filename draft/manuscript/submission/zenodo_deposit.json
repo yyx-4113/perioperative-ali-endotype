@@ -1,16 +1,16 @@
 {
-  "deposition_id": 24671640,
+  "deposition_id": 24673454,
   "conceptrecid": "24671639",
-  "doi": "10.5281/zenodo.24671640",
-  "doi_url": "https://doi.org/10.5281/zenodo.24671640",
+  "doi": "10.5281/zenodo.24673454",
+  "doi_url": "https://doi.org/10.5281/zenodo.24673454",
   "conceptdoi": "10.5281/zenodo.24671639",
   "conceptdoi_url": "https://doi.org/10.5281/zenodo.24671639",
-  "record_url": "https://zenodo.org/records/24671640",
+  "record_url": "https://zenodo.org/records/24673454",
   "status": "published",
   "state": "done",
   "submitted": true,
-  "tag": "v0.5.0-a-route-plosone-v1.2",
-  "version": "0.5.0",
+  "tag": "v0.5.1-a-route-plosone-v1.4",
+  "version": "0.5.1",
   "publication_date": "2026-11-30",
   "license": "mit-license",
   "creator": {
@@ -19,25 +19,48 @@
     "affiliation": "The Second Affiliated Hospital of Fujian University of Traditional Chinese Medicine, Fuzhou, Fujian 350003, China"
   },
   "file": {
-    "key": "perioperative-ali-endotype-0.5.0-a-route-plosone-v1.2.zip",
-    "bytes": 31668898,
-    "zenodo_checksum": "md5:89e79a7c6e2a8794ed5741ee05066767"
+    "key": "perioperative-ali-endotype-0.5.1-a-route-plosone-v1.4.zip",
+    "bytes": 32021604,
+    "zenodo_checksum": "md5:fd2e500c64b2d485a1cac43115e54513"
   },
+  "previous_version": {
+    "deposition_id": 24671640,
+    "doi": "10.5281/zenodo.24671640",
+    "version": "0.5.0",
+    "tag": "v0.5.0-a-route-plosone-v1.2",
+    "publication_date": "2026-11-30",
+    "record_url": "https://zenodo.org/records/24671640",
+    "file": {
+      "key": "perioperative-ali-endotype-0.5.0-a-route-plosone-v1.2.zip",
+      "bytes": 31668898,
+      "zenodo_checksum": "md5:89e79a7c6e2a8794ed5741ee05066767"
+    },
+    "note": "Retained because the frozen v1.3 manuscript cites this version DOI. It is a lineage DOI, not a candidate for the submitted manuscript, which cites only the concept DOI."
+  },
+  "previous_version_dois": [
+    "10.5281/zenodo.24671640"
+  ],
   "provenance": {
-    "minted_by": "GitHub Actions run 46358382332 (.github/workflows/zenodo-doi.yml) calling scripts/zenodo_deposit.py",
+    "minted_by": "GitHub Actions run 46369887785 (.github/workflows/zenodo-doi.yml) calling scripts/zenodo_deposit.py with PARENT_ID=24671640",
+    "method": "POST /api/deposit/depositions/24671640/actions/newversion, then GET links.latest_draft, replace file, PUT metadata, POST actions/publish; a plain POST /depositions would have minted a different concept DOI",
     "reason_for_runner": "the author's workstation cannot reach zenodo.org: its egress proxy answers HTTP 502 for CONNECT zenodo.org:443 while api.github.com returns 200",
-    "verified_at_utc": "2026-11-30T05:16:04Z",
-    "verified_by": "independent unauthenticated GET of https://zenodo.org/api/records/24671640",
+    "verified_at_utc": "2026-11-30T06:58:00Z",
+    "verified_by": "independent unauthenticated GET of https://zenodo.org/api/records/24673454 plus doi.org resolution of 10.5281/zenodo.24673454",
     "verified_fields": [
       "status=published",
       "state=done",
       "submitted=true",
-      "doi=10.5281/zenodo.24671640",
-      "metadata.version=0.5.0",
-      "files[0].size=31668898",
+      "doi=10.5281/zenodo.24673454",
+      "conceptdoi=10.5281/zenodo.24671639 (unchanged from v0.5.0)",
+      "conceptrecid=24671639",
+      "metadata.version=0.5.1",
+      "metadata.relations.version[0].parent.pid_value=24671639",
+      "metadata.related_identifiers[0]=https://github.com/yyx-4113/perioperative-ali-endotype/tree/v0.5.1-a-route-plosone-v1.4",
+      "files[0].size=32021604",
+      "files[0].checksum=md5:fd2e500c64b2d485a1cac43115e54513",
       "metadata.license.id=mit-license",
       "metadata.creators[0].orcid=0009-0004-9698-6552"
     ],
-    "note": "This file is the authoritative record of the deposit. Gate D derives the expected DOI from here; no DOI literal is hardcoded in the gate."
+    "note": "Authoritative record of the current deposit. Gate D derives every DOI expectation from this file and its lineage; no DOI literal is hardcoded in the gate."
   }
 }

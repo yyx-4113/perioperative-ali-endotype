@@ -587,3 +587,18 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 | 8 | 元数据同步 | ✅ `title_page.md` 词数按已写明规则重算为 5081；`submission_checklist.md` B7/B8/B15 关闭，全部 B 项无 OPEN；`make_manifest.sh` CORE 纳入 v1.4、构建器与三个 `FigN.png` |
 
 **未做**：v0.5.1 版本 DOI 尚未铸造（下一步 §7.27）；未在投稿系统内做身份声明；competitor-status 人工复核仍由作者签字。
+
+## 7.27 2026-11-30 铸造 v0.5.1 版本 DOI（concept DOI 不变）
+
+**触发**：作者确认采用上一轮提出的方案——「dispatch 一次，铸造 v0.5.1 的版本 DOI（concept DOI 不变），再把正文改引 concept DOI，彻底消除版本差」。
+
+| # | 动作 | 结果 |
+|---|---|---|
+| 1 | API 路径核实 | ✅ 官方文档：`POST /api/deposit/depositions/:id/actions/newversion`，响应体是**原记录**，新草稿在 `links.latest_draft`；发布走 `POST .../actions/publish`。普通 `POST /depositions` 会铸出**另一个 concept DOI**，因此不可用于版本升级 |
+| 2 | 脚本改造 | ✅ `scripts/zenodo_deposit.py` 增加 `PARENT_ID`：先 GET 父记录（已发布）取 `conceptrecid`/`conceptdoi` → newversion → GET 新草稿并核对 conceptrecid → 删除继承的旧文件 → 上传新 archive → PUT metadata → publish → 再次核对 concept DOI 相同。`find_open_draft` 增加 conceptrecid 过滤，重试不会串到别的草稿；结果 JSON 记录 parent 与 lineage |
+| 3 | 执行 | ✅ workflow dispatch `tag=v0.5.1-a-route-plosone-v1.4 / publish=yes / parent_id=24671640`，run 46369887785 success。新草稿 24673454 继承 conceptrecid 24671639，删除 v0.5.0 文件，上传 `perioperative-ali-endotype-0.5.1-a-route-plosone-v1.4.zip`（32,021,604 B） |
+| 4 | 铸号与独立验证 | ✅ **版本 DOI `10.5281/zenodo.24673454`；concept DOI 仍为 `10.5281/zenodo.24671639`**。未认证 GET 公开记录 + `doi.org` 解析双重确认：published / state=done / version=0.5.1 / `relations.version[0].parent.pid_value=24671639` / 文件 md5 `fd2e500c…` / ORCID 一致 / MIT |
+| 5 | 权威记录回填 | ✅ `submission/zenodo_deposit.json` 更新为当前版本，并把 v0.5.0 作为 `previous_version` + `previous_version_dois` 保留（冻结的 v1.3 仍合法引用旧版本 DOI）。Gate D 的 DOI lineage 从该文件派生，不再硬编码 |
+| 6 | 文档同步 | ✅ cover letter、checklist B1/B2、README、`CITATION.cff`（version 0.5.1）全部改为当前版本 DOI；正文 v1.4 仍只引 concept DOI，不随版本变动 |
+
+**未做**：未在投稿系统内做身份/伦理声明；competitor-status 人工复核仍由作者签字。

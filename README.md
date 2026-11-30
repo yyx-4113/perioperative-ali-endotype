@@ -102,7 +102,7 @@ Rscript gates/gate_e_repro.R                    # independently re-hashes every 
 - **There is NO guaranteed "positive backbone"**: Sun 2018 `prot-a` contains 2,995 proteins but only **1,927 pQTL** (<1 instrument per protein on average). The primary Layer 1 analysis is a single cis-instrument Wald ratio + colocalisation; IVW / Cochran Q / MR-Egger / MR-PRESSO apply ONLY to the subset with >=3 instruments. Power is computed from the real case count and the ACTUAL instrument count (`layer1/02_power_probe.R`); all results are reported regardless of direction or significance. Gate C is a completeness gate, not a positivity gate.
 - **`prot-a` / `eqtl-a` are ID PREFIXES, not datasets.** Full enumeration found **3,282 `prot-a-*`** and **19,935 `eqtl-a-ENSG*`** concrete IDs (existence verified 2026-11-06; per-protein instrument counts NOT yet measured). `GCST90085490` is a Rheumatoid Arthritis exome-burden study, NOT a deCODE pQTL accession (secondary literature mis-cited it). Every ID is host-verified before use.
 - **Layer 2's two arms are NOT directly comparable** (human neonatal blood cells vs adult mouse whole lung across six dimensions). H1 is therefore **hypothesis-generating**, supported by a pre-registered Jaccard + permutation null and four matching sensitivity analyses. See `PROTOCOL.md` 3.3b / 5.4 / 5.5.
-- Public layers and all code are released under MIT and deposited on Zenodo — DOI `10.5281/zenodo.24671640` (release v0.5.0; concept DOI `10.5281/zenodo.24671639`), minted 2026-11-30.
+- Public layers and all code are released under MIT and deposited on Zenodo — current version DOI `10.5281/zenodo.24673454` (release v0.5.1, tag `v0.5.1-a-route-plosone-v1.4`); concept DOI `10.5281/zenodo.24671639` is stable across versions, minted 2026-11-30.
 
 ## Data availability
 
@@ -111,7 +111,7 @@ Rscript gates/gate_e_repro.R                    # independently re-hashes every 
 - **No-JWT alternative**: GWAS Catalog CC0 outcome + directly downloaded deCODE / UKB-PPP pQTL summary statistics + local `TwoSampleMR::read_exposure_data()`; the JWT is then needed only for eQTL colocalisation and FinnGen sensitivity. Hosts, licences and instrument counts are tracked in `config/pqtl_source_registry.tsv`.
 - Public: CPB GEO (`GSE143780`, `GSE262146`, `GSE297377`) and the seven mouse VILI GEO sets (see `data_manifest.tsv`).
 - Credentialed: MIMIC-IV v3.1 (PhysioNet). **Credentialing was refused on 2026-11-17 and no DUA was signed**, so the pre-specified G2 = No-Go branch applies: Layer 3 is `LOCKED` and is absent from this release. No MIMIC-IV data were used.
-- Repository status: **live** at https://github.com/yyx-4113/perioperative-ali-endotype (public, created 2026-11-27). Cite the release tag you used; `CITATION.cff` and `MANIFEST` travel with every tag. MIT licence. The archived release is on Zenodo under DOI `10.5281/zenodo.24671640` (published 2026-11-30). The manuscript in this repository is **not yet submitted**.
+- Repository status: **live** at https://github.com/yyx-4113/perioperative-ali-endotype (public, created 2026-11-27). Cite the release tag you used; `CITATION.cff` and `MANIFEST` travel with every tag. MIT licence. The current archived release is on Zenodo under DOI `10.5281/zenodo.24673454` (published 2026-11-30). The manuscript (v1.4) is complete and has not yet been entered into the PLOS ONE submission system.
 
 ## Author
 

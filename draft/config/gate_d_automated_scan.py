@@ -393,16 +393,24 @@ deposit = (json.loads(deposit_path.read_text(encoding="utf-8"))
            if deposit_path.is_file() else {})
 dep_doi = deposit.get("doi", "")
 dep_concept = deposit.get("conceptdoi", "")
+# The lineage DOIs are read from the same authoritative record, never from a
+# literal: frozen v1.3 legitimately cites the v0.5.0 version DOI, while the
+# submitted v1.4 cites only the concept DOI. Any DOI outside this recorded
+# lineage is a fabricated or stale identifier and fails the gate.
+dep_lineage = {d for d in (dep_doi, dep_concept) if d}
+dep_lineage.update(d for d in deposit.get("previous_version_dois", []) if d)
+dep_previous_doi = deposit.get("previous_version", {}).get("doi", "")
 deposit_is_published = (deposit.get("status") == "published"
                         and deposit.get("submitted") is True
-                        and dep_doi.startswith("10.5281/zenodo."))
+                        and dep_doi.startswith("10.5281/zenodo.")
+                        and dep_concept.startswith("10.5281/zenodo."))
 zen = set(re.findall(r"10\.5281/zenodo\.\d+", all_text))
 F("cited_zenodo_doi_matches_deposit_record",
-  "PASS" if deposit_is_published and zen and zen <= {dep_doi, dep_concept}
+  "PASS" if deposit_is_published and zen and zen <= dep_lineage
   else "FAIL",
-  "record=%s concept=%s cited=%s published=%s"
-  % (dep_doi or "none", dep_concept or "none", sorted(zen) or "none",
-     deposit_is_published))
+  "current=%s concept=%s lineage=%s cited=%s published=%s"
+  % (dep_doi or "none", dep_concept or "none", sorted(dep_lineage),
+     sorted(zen) or "none", deposit_is_published))
 
 # --- 5f. PLOS ONE target-journal live metrics (2026-11-09) ----------------
 # Validates the journal-specific derivative v1.1 against the live-verified
@@ -580,9 +588,12 @@ F("v1.3_abstract_within_word_limit",
 F("v1.3_abstract_has_no_citations",
   "PASS" if not re.search(r"\[\d+\]", _v13_abs) else "FAIL",
   "citation tokens found in abstract")
-F("v1.3_cites_deposit_doi_exactly_once",
-  "PASS" if dep_doi and v13.count(dep_doi) == 1 else "FAIL",
-  "doi=%s occurrences=%d" % (dep_doi or "none", v13.count(dep_doi)))
+# v1.3 is frozen and pins the v0.5.0 version DOI, which is now the previous
+# version. Its expected DOI comes from the deposit record's lineage section.
+F("v1.3_cites_its_pinned_version_doi_exactly_once",
+  "PASS" if dep_previous_doi and v13.count(dep_previous_doi) == 1 else "FAIL",
+  "doi=%s occurrences=%d" % (dep_previous_doi or "none",
+                             v13.count(dep_previous_doi)))
 F("v1.3_data_availability_names_configured_remote",
   "PASS" if allowed_urls and v13 and all(u in v13 for u in allowed_urls)
   else "FAIL", "expected=%s" % sorted(allowed_urls))
@@ -594,8 +605,8 @@ F("v1.3_has_no_placeholder_text",
   "no unfilled placeholder remains in the submission file")
 F("v1.3_no_superseded_doi",
   "PASS" if v13 and not (set(re.findall(r"10\.5281/zenodo\.\d+", v13))
-                         - {dep_doi, dep_concept}) else "FAIL",
-  "only the minted version and concept DOIs appear")
+                         - dep_lineage) else "FAIL",
+  "only recorded lineage DOIs appear (lineage=%s)" % sorted(dep_lineage))
 
 # --- 5i. PLOS ONE v1.4 figure/caption + concept-DOI derivative ------------
 # Contract: the file must equal the builder's output from v1.3, the declared

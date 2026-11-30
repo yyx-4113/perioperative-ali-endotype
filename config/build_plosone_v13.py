@@ -54,13 +54,18 @@ if dep.get("status") != "published" or not dep.get("submitted"):
     sys.exit("ABORT: the deposit record is not published (status=%r submitted=%r); "
              "a DOI may not be cited before it exists"
              % (dep.get("status"), dep.get("submitted")))
-DOI = dep["doi"]
+# v1.3 is frozen and pins the v0.5.0 version DOI. Once v0.5.1 was minted the
+# authoritative record moved on, but it retains that snapshot under
+# "previous_version"; rebuilding v1.3 must read the pinned snapshot, not the
+# current version, or the historical file would fail its own builder check.
+pinned = dep.get("previous_version") or dep
+DOI = pinned["doi"]
 CONCEPT_DOI = dep["conceptdoi"]
-RECORD_URL = dep["record_url"]
-FILE_BYTES = dep["file"]["bytes"]
-FILE_MD5 = dep["file"]["zenodo_checksum"]
-FILE_KEY = dep["file"]["key"]
-PUBLISHED = dep["publication_date"]
+RECORD_URL = pinned["record_url"]
+FILE_BYTES = pinned["file"]["bytes"]
+FILE_MD5 = pinned["file"]["zenodo_checksum"]
+FILE_KEY = pinned["file"]["key"]
+PUBLISHED = pinned["publication_date"]
 
 NEW_HEADER = (
     "**PLOS ONE-formatted derivative v1.3 -- 2026-11-30.** Derived from the "
