@@ -58,6 +58,21 @@ def call(method: str, url: str, token: str, *, json_body=None, data=None,
     return json.loads(raw) if raw else {}
 
 
+def find_open_draft(token: str, title: str):
+    """Return an unsubmitted deposition with this title, or None."""
+    try:
+        listing = call("GET", "%s/deposit/depositions?size=50&sort=mostrecent"
+                       % API, token)
+    except SystemExit:
+        return None
+    for item in listing if isinstance(listing, list) else []:
+        if item.get("submitted"):
+            continue
+        if item.get("metadata", {}).get("title", "").strip() == title.strip():
+            return item
+    return None
+
+
 def build_metadata(tag: str, version: str, repo: str) -> dict:
     z = json.loads((ROOT / ".zenodo.json").read_text(encoding="utf-8"))
     repo_url = "https://github.com/%s" % repo
@@ -91,7 +106,7 @@ def main() -> int:
         return 2
     tag = os.environ["TAG"].strip()
     version = os.environ.get("VERSION", tag.lstrip("v")).strip()
-    archive = pathlib.Path(os.environ["ARCHIVE"].resolve())
+    archive = pathlib.Path(os.environ["ARCHIVE"]).resolve()
     publish = os.environ.get("PUBLISH", "no").strip().lower() == "yes"
     repo = os.environ.get("REPO", "yyx-4113/perioperative-ali-endotype").strip()
 
@@ -99,12 +114,25 @@ def main() -> int:
         sys.stderr.write("archive missing: %s\n" % archive)
         return 2
 
-    dep = call("POST", "%s/deposit/depositions" % API, token,
-               json_body={"metadata": {"prereserve_doi": True}})
-    dep_id, links = dep["id"], dep["links"]
-    print("draft deposition id = %s" % dep_id)
+    meta = build_metadata(tag, version, repo)
+
+    # Idempotency: a half-finished draft from an earlier attempt is reused
+    # rather than duplicated, so a retry cannot leave an orphan deposit behind.
+    dep = find_open_draft(token, meta["title"])
+    if dep:
+        dep_id, links = dep["id"], dep["links"]
+        print("reusing draft       = id %s (earlier attempt)" % dep_id)
+        for existing in dep.get("files", []):
+            call("DELETE", existing["links"]["self"], token)
+            print("removed stale file  = %s" % existing.get("filename", "?"))
+    else:
+        dep = call("POST", "%s/deposit/depositions" % API, token,
+                   json_body={"metadata": {"prereserve_doi": True}})
+        dep_id, links = dep["id"], dep["links"]
+        print("new draft           = id %s" % dep_id)
     print("reserved doi        = %s"
-          % dep.get("metadata", {}).get("prereserve_doi", {}).get("doi", "?"))
+          % (dep.get("metadata", {}).get("prereserve_doi", {}).get("doi")
+             or dep.get("doi", "?")))
 
     bucket = links["bucket"]
     upload_url = "%s/%s" % (bucket.rstrip("/"), archive.name)
@@ -113,7 +141,6 @@ def main() -> int:
     print("uploaded            = %s (%.1f MiB)"
           % (archive.name, archive.stat().st_size / 1048576))
 
-    meta = build_metadata(tag, version, repo)
     dep = call("PUT", "%s/deposit/depositions/%s" % (API, dep_id), token,
                json_body={"metadata": meta})
     print("metadata set        = title/creators/license/version %s" % version)

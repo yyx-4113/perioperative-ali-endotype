@@ -66,7 +66,9 @@ jobs:
           TAG: ${{ steps.t.outputs.tag }}
           VERSION: ${{ steps.t.outputs.version }}
           PUBLISH: ${{ github.event_name == 'release' && 'yes' || inputs.publish }}
-        run: python3 scripts/zenodo_deposit.py | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -euo pipefail
+          python3 scripts/zenodo_deposit.py | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         if: always()
