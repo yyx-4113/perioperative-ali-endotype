@@ -5,7 +5,7 @@
 **Correspondence.** 960856791@qq.com
 
 ## Abstract
-Acute respiratory distress syndrome (ARDS) after surgery and critical illness remains common and lethal, yet genetic studies are constrained by difficult case ascertainment and small case counts. Whether cardiopulmonary bypass and one-lung ventilation are mechanistically separable endotypes is unresolved. **This study did not test that clinical question and analysed no perioperative patient data.** It was not prospectively registered. After all analyses were complete, the primary question was reformulated post hoc and disclosed in full: how model-dependent are colocalisation verdicts for plasma-protein *cis* signals, and how should endophenotype-level evidence be graded when the ARDS endpoint is underpowered? LD-clumped *cis* protein-quantitative-trait-locus instruments were used for two-sample Mendelian randomisation on the ARDS genome-wide association study (716 cases, 4,399 controls), with binary-outcome power calculations and reporting guided by STROBE-MR. Four endophenotype regions selected for outcome-side signal were re-tested with the official coloc and susieR implementations using 1000 Genomes European linkage disequilibrium. A pre-specified 14-outcome by 8-gene panel (112 tests), a 64-test replication panel with a source-duplication audit, and paired transcriptomes with size-matched gene-ontology permutations were analysed under global multiplicity control. Eight-protein ARDS Mendelian randomisation was null, but the minimum detectable odds ratio was 1.89 at 80% power, so the nulls are underpowered. Under a single-causal-variant model three regions supported distinct variants, whereas official multi-signal analysis identified one exploratory, outcome-selected CXCL8–neutrophil credible-set pair with a high shared-signal posterior at that pair; ENPP2–platelet remained H3-dominant. No test in the 112-test panel survived false-discovery-rate correction. Six apparent replications were withdrawn as byte-identical re-uploads; one distinct-source technical replication survives but overlaps UK Biobank, and the genuinely non-UK-Biobank attempt was null. Transcriptomic overlap was hypothesis-generating only, with a degenerate permutation null. Colocalisation verdicts robust to prior choice were not robust to the causal-variant model. All clinical-causal and endotype-verification claims remain unsupported.
+Acute respiratory distress syndrome (ARDS) after surgery and critical illness remains common and lethal, yet genetic studies are constrained by difficult case ascertainment and small case counts. Whether cardiopulmonary bypass and one-lung ventilation are mechanistically separable endotypes is unresolved. **This study did not test that clinical question and analysed no perioperative patient data.** It was not prospectively registered. The primary question was reformulated post hoc after all analyses were complete and is disclosed: how model-dependent are colocalisation verdicts for plasma-protein *cis* signals, and how should endophenotype-level evidence be graded when the ARDS endpoint is underpowered? LD-clumped *cis* protein-quantitative-trait-locus instruments were used for two-sample Mendelian randomisation on the ARDS genome-wide association study (716 cases, 4,399 controls), with binary-outcome power calculations and reporting guided by STROBE-MR. Four outcome-selected endophenotype regions were re-tested with the official coloc and susieR implementations using 1000 Genomes European linkage disequilibrium. A pre-specified 112-test endophenotype panel, a 64-test replication panel, and paired transcriptomes with size-matched gene-ontology permutations were analysed under global multiplicity control. Eight-protein ARDS Mendelian randomisation was null, but the minimum detectable odds ratio was 1.89 at 80% power; the nulls are underpowered. Under a single-causal-variant model three regions supported distinct variants, whereas official multi-signal analysis identified one exploratory, outcome-selected CXCL8–neutrophil credible-set pair with a high shared-signal posterior; ENPP2–platelet remained H3-dominant. No test in the 112-test panel survived false-discovery-rate correction. In the replication panel 24 of 64 rows reused a source byte-identical to their discovery dataset, so 6 nominal replications were withdrawn, all traced to three OpenGWAS accession pairs; one distinct-source technical replication survives but overlaps UK Biobank, and the genuinely non-UK-Biobank attempt was null. Transcriptomic overlap was hypothesis-generating only, with a degenerate null. Colocalisation verdicts robust to prior choice were not robust to the causal-variant model. All clinical-causal and endotype-verification claims remain unsupported.
 
 ## Abbreviations
 ARDS, acute respiratory distress syndrome; BH, Benjamini–Hochberg; CPB, cardiopulmonary bypass; *cis*-pQTL, *cis* protein quantitative trait locus; GO-BP, Gene Ontology biological process; IVW, inverse-variance weighted; LD, linkage disequilibrium; MR, Mendelian randomisation; OLV, one-lung ventilation; PP.H3 / PP.H4, posterior probability of distinct / shared causal variants; SuSiE, sum of single effects.
@@ -344,6 +344,21 @@ of a blood-cell trait in a region that also carries a plasma CXCL8 pQTL; it is
 not evidence that CXCL8 causes ARDS, and it must not be used to upgrade the
 ARDS MR nulls.
 
+### Duplicate public sources can manufacture apparent replication
+
+24 of the 64 replication rows used a source byte-identical to their own
+discovery GWAS, and 6 of those rows carried nominal p < 0.05 that would
+otherwise have been reported as replications; three accession pairs
+(`ieu-b-30` ≡ `ebi-a-GCST90002374`, `ieu-b-34` ≡ `ebi-a-GCST90002351`,
+`ieu-b-32` ≡ `ebi-a-GCST90002316`) accounted for all of them. This is
+stated as a result in its own right rather than as a data-cleaning
+footnote, because its direction does not depend on the ARDS endpoint
+being underpowered, and it generalises to any replication design that
+draws both its discovery and its replication sets from a single public
+repository. Two OpenGWAS identifiers are not two cohorts. We recommend
+that MR replication reports state an explicit source-identity check at
+byte or checksum level, alongside the usual sample-overlap assessment.
+
 ### Grading the evidence
 
 All protein MR tests against ARDS were null. This is not evidence of
@@ -360,7 +375,7 @@ hypothesis-generating. Its value depends strongly on analysis choices:
 timepoint matching reduces it to 0.0741324921135647, whereas platform matching (0.265182186234818) and removal of one study (0.264270613107822) leave it essentially unchanged. We report this instability rather than selecting the most favourable number; with 5 CPB patients and six-dimensional cross-arm non-comparability, the overlap cannot
 support an endotype claim.
 
-### Relation to existing work and to public resources
+### Relation to existing work
 
 A recent ventilator-induced lung injury study reused overlapping GEO datasets
 to nominate inflammatory hub genes `[21]`, and the CAPS cohort built a plasma
@@ -376,14 +391,16 @@ sources differ, and no individual-level data are shared. This is neither a
 replication nor a validation of our colocalisation findings, and no novelty or
 priority is claimed for the ENPP2/PSME2–OLV association.
 
-A more transferable result is the resource audit. 24 of the 64 replication rows used a source byte-identical to its discovery GWAS; 6 of these had nominal p < 0.05 and would otherwise have been reported as
-replications. Three accession pairs accounted for them. Studies that
-treat two OpenGWAS IDs as two cohorts without a byte-level comparison can
-therefore manufacture apparent replication. We recommend that MR replication
-papers report an explicit source-identity check alongside sample-overlap
-assessment.
+### A pipeline error that only recomputation caught
 
-A related lesson came from our own pipeline. A rank/index misalignment in the BH write-back produced a plausible but wrong q column and a false "no global FDR significance" statement; it was found only because every document-derived number was recomputed from the underlying table and checked independently in R. The 2026-11-09 repair changed only the corrected q values, left every estimate untouched, and is disclosed above and in Limitations. Numeric self-consistency is not correctness.
+A rank/index misalignment in the BH write-back produced a plausible but
+wrong q column and a false "no global FDR significance" statement; it was
+found only because every document-derived number was recomputed from the
+underlying table and checked independently in R. The 2026-11-09 repair
+changed only the corrected q values, left every estimate untouched, and is
+disclosed in the Results and in the Limitations. Numeric self-consistency
+is not correctness: a manuscript can be internally coherent and still
+wrong.
 
 ### What would change the conclusion
 

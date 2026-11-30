@@ -213,7 +213,11 @@ with open(SUB / "word_counts.tsv", "w", encoding="utf-8", newline="") as fh:
     encoding="utf-8", newline="")
 
 # --- 9. cover letter (journal-neutral) -------------------------------------
-(SUB / "cover_letter.md").write_text(
+# ARCHIVE ONLY. This journal-neutral draft was superseded by the PLOS ONE
+# letter in submission/cover_letter.md. It used to write to that path, which
+# would silently replace the uploadable letter with an internal draft carrying
+# ledger text and stale Layer 3 wording. Keep the output outside submission/.
+(MS / "cover_letter_journal_neutral_ARCHIVE.md").write_text(
     "# Cover letter — JOURNAL-NEUTRAL DRAFT\n\n"
     "> The addressee, journal name, article category and every journal metric "
     "are intentionally blank. Selecting a journal requires a live check of "

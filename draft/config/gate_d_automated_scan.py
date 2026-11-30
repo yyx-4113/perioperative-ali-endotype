@@ -841,6 +841,51 @@ else:
       "PASS" if heads21 == want21 else "FAIL",
       "headings=%d; SI must follow references" % len(heads21))
 
+    # --- Source-duplication audit must stay promoted -----------------------
+    # It is the paper's most transferable result; an edit that demotes it back
+    # into the literature-anchoring subsection is a regression, not a style
+    # choice, so it is asserted rather than trusted.
+    _disc = v21.split("## 4. Discussion", 1)[1].split("## 5. Limitations", 1)[0]
+    _subs = re.findall(r"^### (.+)$", _disc, flags=re.M)
+    _audit_at = (_subs.index("Duplicate public sources can manufacture apparent replication")
+                 if "Duplicate public sources can manufacture apparent replication" in _subs
+                 else -1)
+    _grade_at = (_subs.index("Grading the evidence")
+                 if "Grading the evidence" in _subs else 99)
+    F("v2.1_duplicate_audit_promoted",
+      "PASS" if _audit_at == 1 and _audit_at < _grade_at else "FAIL",
+      "audit subsection index=%d, grading index=%d" % (_audit_at, _grade_at))
+
+    F("v2.1_duplicate_audit_not_stated_twice",
+      "PASS" if v21.count("24 of the 64 replication rows") == 1
+      and "A more transferable result is the resource audit" not in v21 else "FAIL",
+      "occurrences of the audit paragraph=%d"
+      % v21.count("24 of the 64 replication rows"))
+
+    _abs21 = v21.split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
+    F("v2.1_abstract_states_audited_denominator",
+      "PASS" if "24 of 64 rows" in _abs21
+      and "three OpenGWAS accession pairs" in _abs21 else "FAIL",
+      "abstract must carry the denominator, not a bare withdrawal count")
+
+    # The audit figures must be the ones already audited in Table 2.
+    _t2 = v21.split("**Table 2. Replication source-duplication audit.**", 1)[-1]
+    F("v2.1_duplicate_audit_numbers_match_table2",
+      "PASS" if "| Byte-identical duplicate-source rows | 24 |" in _t2
+      and "| Withdrawn nominal p values in duplicate rows | 6 |" in _t2
+      and "| Duplicate accession pairs | 3 |" in _t2
+      and "24 of the 64 replication rows" in _disc else "FAIL",
+      "discussion 24/6/3 must equal Table 2")
+
+    # The legacy journal-neutral packager must never write the uploadable
+    # cover letter again; it once did, with ledger text and stale wording.
+    _pkg = (DRAFT / "config" / "build_submission_package.py")
+    F("v2.1_cover_letter_not_clobbered_by_legacy_packager",
+      "PASS" if _pkg.exists()
+      and 'SUB / "cover_letter.md"' not in _pkg.read_text(encoding="utf-8")
+      else "FAIL",
+      "legacy packager must not target submission/cover_letter.md")
+
     F("v2.1_five_main_tables_embedded",
       "PASS" if all(("**Table %d." % n) in v21 for n in range(1, 6))
       and len(re.findall(r"(?m)^\| ", v21)) >= 5 else "FAIL",

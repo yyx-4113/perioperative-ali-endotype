@@ -402,6 +402,70 @@ REPLACEMENTS: list[tuple[str, str]] = [
     # item-level captions are appended after the references below.
     ("## Supporting Information\n\nTables 1–5 and Figs 1–3 are cited in ascending order in the Results. Supporting Tables S1–S9 and Methods S1 reproduce the full panel, replication, colocalisation, LD-diagnostic, overlap and amendment records. The 10,000-permutation null distribution was not retained; only its median, interval and count are reported.\n\n---\n\n## 6. Data availability",
      "## 6. Data availability"),
+
+    # -----------------------------------------------------------------
+    # Round 5 — prominence for the source-duplication audit.
+    #
+    # The audit is the most transferable result in the paper, but it sat as
+    # the third paragraph of "Relation to existing work", i.e. behind two
+    # paragraphs of literature anchoring. It becomes its own subsection
+    # immediately after the principal interpretation. The pipeline-error
+    # disclosure, which shared that paragraph block, is split out in the same
+    # pass. The abstract gains the audited denominator (24 of 64 rows) in
+    # place of the vaguer "six apparent replications".
+    # -----------------------------------------------------------------
+    ("### Grading the evidence\n\nAll protein MR tests against ARDS were null.",
+     "### Duplicate public sources can manufacture apparent replication\n\n"
+     "24 of the 64 replication rows used a source byte-identical to their own\n"
+     "discovery GWAS, and 6 of those rows carried nominal p < 0.05 that would\n"
+     "otherwise have been reported as replications; three accession pairs\n"
+     "(`ieu-b-30` ≡ `ebi-a-GCST90002374`, `ieu-b-34` ≡ `ebi-a-GCST90002351`,\n"
+     "`ieu-b-32` ≡ `ebi-a-GCST90002316`) accounted for all of them. This is\n"
+     "stated as a result in its own right rather than as a data-cleaning\n"
+     "footnote, because its direction does not depend on the ARDS endpoint\n"
+     "being underpowered, and it generalises to any replication design that\n"
+     "draws both its discovery and its replication sets from a single public\n"
+     "repository. Two OpenGWAS identifiers are not two cohorts. We recommend\n"
+     "that MR replication reports state an explicit source-identity check at\n"
+     "byte or checksum level, alongside the usual sample-overlap assessment.\n\n"
+     "### Grading the evidence\n\nAll protein MR tests against ARDS were null."),
+
+    # The original position of the audit paragraph, removed so that the
+    # argument is stated once and in one place only.
+    ("\n\nA more transferable result is the resource audit. 24 of the 64 replication rows used a source byte-identical to its discovery GWAS; 6 of these had nominal p < 0.05 and would otherwise have been reported as\nreplications. Three accession pairs accounted for them. Studies that\ntreat two OpenGWAS IDs as two cohorts without a byte-level comparison can\ntherefore manufacture apparent replication. We recommend that MR replication\npapers report an explicit source-identity check alongside sample-overlap\nassessment.",
+     ""),
+
+    # That subsection now carries literature anchors only.
+    ("### Relation to existing work and to public resources",
+     "### Relation to existing work"),
+
+    ("A related lesson came from our own pipeline. A rank/index misalignment in the BH write-back produced a plausible but wrong q column and a false \"no global FDR significance\" statement; it was found only because every document-derived number was recomputed from the underlying table and checked independently in R. The 2026-11-09 repair changed only the corrected q values, left every estimate untouched, and is disclosed above and in Limitations. Numeric self-consistency is not correctness.",
+     "### A pipeline error that only recomputation caught\n\n"
+     "A rank/index misalignment in the BH write-back produced a plausible but\n"
+     "wrong q column and a false \"no global FDR significance\" statement; it was\n"
+     "found only because every document-derived number was recomputed from the\n"
+     "underlying table and checked independently in R. The 2026-11-09 repair\n"
+     "changed only the corrected q values, left every estimate untouched, and is\n"
+     "disclosed in the Results and in the Limitations. Numeric self-consistency\n"
+     "is not correctness: a manuscript can be internally coherent and still\n"
+     "wrong."),
+
+    # Abstract: carry the audited denominator. Net word change is kept at or
+    # below zero by the three compressions that follow in the same span.
+    ("After all analyses were complete, the primary question was reformulated post hoc and disclosed in full:",
+     "The primary question was reformulated post hoc after all analyses were complete and is disclosed:"),
+    ("Four endophenotype regions selected for outcome-side signal were re-tested",
+     "Four outcome-selected endophenotype regions were re-tested"),
+    ("A pre-specified 14-outcome by 8-gene panel (112 tests), a 64-test replication panel with a source-duplication audit, and paired transcriptomes with size-matched gene-ontology permutations were analysed under global multiplicity control.",
+     "A pre-specified 112-test endophenotype panel, a 64-test replication panel, and paired transcriptomes with size-matched gene-ontology permutations were analysed under global multiplicity control."),
+    ("CXCL8–neutrophil credible-set pair with a high shared-signal posterior at that pair; ENPP2–platelet remained H3-dominant.",
+     "CXCL8–neutrophil credible-set pair with a high shared-signal posterior; ENPP2–platelet remained H3-dominant."),
+    ("Six apparent replications were withdrawn as byte-identical re-uploads; one distinct-source technical replication survives but overlaps UK Biobank",
+     "In the replication panel 24 of 64 rows reused a source byte-identical to their discovery dataset, so 6 nominal replications were withdrawn, all traced to three OpenGWAS accession pairs; one distinct-source technical replication survives but overlaps UK Biobank"),
+    ("power, so the nulls are underpowered.",
+     "power; the nulls are underpowered."),
+    ("with a degenerate permutation null.",
+     "with a degenerate null."),
 ]
 
 out = src
@@ -441,6 +505,25 @@ expected = ["Abstract", "Abbreviations", "1. Introduction",
 if heads != expected:
     sys.exit("ABORT: heading sequence mismatch\n got=%s\nwant=%s" % (heads, expected))
 
+# The source-duplication audit must stay promoted: it is the second Discussion
+# subsection, ahead of the evidence-grading material, and it must be stated
+# exactly once. A later edit that silently demotes it is a regression.
+subsec = re.findall(r"^### (.+)$",
+                    out.split("## 4. Discussion", 1)[1].split("## 5. Limitations", 1)[0],
+                    flags=re.M)
+want_sub = ["Principal interpretation",
+            "Duplicate public sources can manufacture apparent replication",
+            "Grading the evidence",
+            "Relation to existing work",
+            "A pipeline error that only recomputation caught",
+            "What would change the conclusion",
+            "Conclusion"]
+if subsec != want_sub:
+    sys.exit("ABORT: Discussion subsection order mismatch\n got=%s\nwant=%s"
+             % (subsec, want_sub))
+if out.count("A more transferable result is the resource audit") != 0:
+    sys.exit("ABORT: duplicate audit stated twice (old position survived)")
+
 # Tables must be present exactly once and in ascending first-citation order.
 for n in range(1, 6):
     if out.count("**Table %d." % n) != 1:
@@ -476,6 +559,12 @@ abstract = out.split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
 awords = len(abstract.split())
 if awords > 300 or re.search(r"\[\d+\]", abstract):
     sys.exit("ABORT: abstract has %d words / citations present" % awords)
+# The abstract must report the audited denominator, not a bare count of
+# withdrawn replications: the denominator is what makes the audit legible.
+if "24 of 64 rows" not in abstract:
+    sys.exit("ABORT: abstract no longer states the audited denominator")
+if "three OpenGWAS accession pairs" not in abstract:
+    sys.exit("ABORT: abstract no longer states that the duplicates collapse to three pairs")
 
 # Reference sequence must be 1..22 inside the reference section only.
 refsec = out.split("## 7. References", 1)[1].split("## Supporting Information", 1)[0]

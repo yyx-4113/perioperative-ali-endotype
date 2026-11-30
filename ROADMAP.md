@@ -635,3 +635,23 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 | 9 | 文档同步 | ✅ `UPLOAD_MANIFEST.md` 改为「表格嵌入、SI 十文件」；cover letter 的「verbatim in manuscript」改为「summarised + S1 Methods」；checklist、table legends、Round 4 报告同步 |
 
 **结论**：v2.1 达到 PLOS ONE 生产可投稿 / 可送外审状态。仍不能保证期刊接收；作者本人须完成系统内身份/伦理 attestation、Funding/COI 字段、上传与 competitor-status 复核。
+
+## 7.30 2026-11-30 提升重复来源审计的可见度（编辑策略层，不改科学数值）
+
+**触发**：作者问「这篇文章有什么好的分析结果？有亮点吗？」，随后指令把 duplicate-source audit 从 Results 第三节的讨论位置、以及 Discussion 里被两段文献铺垫压在后面的第三段，提到摘要与 Discussion 的显要位置。
+
+**判断依据（诚实分层）**：真正可辩护的亮点是方法学（prior-robust ≠ model-robust）与数据治理（24/64 byte-identical 重复来源、3 对 accession 相同）。生物学侧零正向结论：8 蛋白全 null、9 个 ARDS regional coloc 全 INDETERMINATE（max PP.H4 = 0.1033）、BH(112) 0 survivor、非 UKB 复制 p = 0.949776。因此提升的是审计而非 CXCL8。
+
+| # | 动作 | 结果 |
+|---|---|---|
+| 1 | 摘要补审计分母 | ✅ 「Six apparent replications…」改为「In the replication panel 24 of 64 rows reused a source byte-identical to their discovery dataset, so 6 nominal replications were withdrawn, all traced to three OpenGWAS accession pairs」。为守 300 词上限，同批压缩 3 处冗余表述；最终 **297 词** |
+| 2 | Discussion 提级为独立小节 | ✅ 新增 `### Duplicate public sources can manufacture apparent replication`，位置第 2（紧随 Principal interpretation，早于 Grading the evidence）；原文位置段落删除，全篇只述一次 |
+| 3 | 管线错误披露独立成节 | ✅ `### A pipeline error that only recomputation caught`，与文献锚定分离；`### Relation to existing work and to public resources` 收窄为 `### Relation to existing work` |
+| 4 | Cover letter 同步 | ✅ Contribution 段把审计提为「a second and independent contribution」，带 24/64 与三对 accession；删「at that pair」重复 |
+| 5 | 构建器断言 | ✅ 新增 Discussion 小节顺序断言、审计段仅出现一次断言、摘要分母断言（`24 of 64 rows` + `three OpenGWAS accession pairs`） |
+| 6 | 连带修掉一处真实隐患 | ✅ `draft/config/build_submission_package.py` 原本会把 journal-neutral 旧草稿写到 `submission/cover_letter.md`，一旦有人重跑就会覆盖可上传的正式信（含台账文字与过期 Layer 3 措辞）。改写到 `draft/manuscript/cover_letter_journal_neutral_ARCHIVE.md`，并在 Gate D 加 `v2.1_cover_letter_not_clobbered_by_legacy_packager` |
+| 7 | 验证 | ✅ Gate A/B/C PASS；Gate D **110 PASS / 0 FAIL**（新增 5 项）；Gate E PASS；MANIFEST 264 行；DOCX 495 段、5 表、refs 1–22；计数 A72/A73/A74 = 264 / 268 / 12（tag 数 +1） |
+
+**未改**：任何科学数值、统计口径、阈值、结论方向。v1.4 审计稿与上游稿保持冻结。
+
+**结论**：v2.1 仍是可送外审状态，但叙事权重从「colocalization 方法学」扩为「方法学 + 资源审计」双核，与摘要、Discussion、cover letter 三处一致。
