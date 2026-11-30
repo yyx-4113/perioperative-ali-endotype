@@ -31,7 +31,7 @@ dbox(6.9, 8.5, 9.7, 9.6,
 dbox(0.3, 6.5, 9.7, 8.0,
     paste("LAYER 1 (public summary data)  |  primary MR: 8/8 proteins null;",
           "min detectable OR 1.894674  |  9/9 ARDS coloc INDETERMINATE",
-          "4 high-signal regions re-tested with official coloc 5.2.3 / susieR 0.14.2",
+          "4 outcome-selected regions re-tested with official coloc 5.2.3 / susieR 0.14.2",
           sep = "\n"),
     "#fdf3e0")
 arw(1.7, 8.5, 1.7, 8.0); arw(8.3, 8.5, 8.3, 8.0)
@@ -45,14 +45,14 @@ dbox(0.3, 4.5, 9.7, 6.0,
 arw(5, 6.5, 5, 6.0)
 # layer 3
 dbox(0.3, 2.7, 9.7, 4.0,
-    paste("LAYER 3 (MIMIC-IV)  |  LOCKED: credentialing refused 2026-11-17; G2 = No-Go;",
-          "no DUA, no clinical clustering, no Berlin phenotyping, no CAPS validation.",
+    paste("LAYER 3 (MIMIC-IV)  |  LOCKED: credentialing declined 2026-11-17; no DUA;",
+          "no MIMIC-IV data, no clinical clustering, no Berlin phenotyping, no CAPS validation.",
           sep = "\n"),
     "#f0f0f0", border = "grey55", lty = 2)
 arw(5, 4.5, 5, 4.0, col = "grey60")
 # claim boundary
 dbox(0.3, 0.6, 9.7, 2.2,
-    paste("CLAIM BOUNDARY  |  Primary question re-registered POST HOC (2026-11-08).",
+    paste("CLAIM BOUNDARY  |  Primary question reformulated POST HOC (2026-11-08).",
           "One shared credible-set pair at CXCL8-neutrophil count (PP.H4 = 0.968145);",
           "the same region also carries H3 signals; the endpoint is NOT ARDS.",
           "All findings hypothesis-generating / methodological. No confirmatory claim.",

@@ -1,0 +1,6 @@
+﻿item	official_coloc_susie	this_implementation
+Prior variance	EM / optimised (scaled_prior_variance = 0.2)	Fixed tau2 = W_prior / median(varbeta); 0.25x and 4x sensitivity
+Null component	susie_rss default null_weight = 0	NULL_WEIGHT = 0.5
+trim_by_posterior / overlap.min = 0.5	Implemented	Not implemented; both traits share the same SNP set, so isnps is the full set and this step is equivalent
+lbf_variable null-column normalisation	Implemented	No null column; the official null column is always 0, so normalisation is the identity
+LD panel	In-sample LD	1000 Genomes EUR (OpenGWAS) plus ridge positive-definite projection

@@ -617,3 +617,21 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 | 6 | 投稿包与门禁 | ✅ clean DOCX 生成并内容级验证；`UPLOAD_MANIFEST.md` 明确"仅上传这些"与"INTERNAL — DO NOT UPLOAD"；Gate D 的 `docx_content_checks_all_PASS` 改名 legacy 并新增 `submitted_docx_content_verified`（直接读 DOCX 文本，不再信旧 TSV）；table_legends 升 FINAL v1.0。Gate A/B/C PASS，Gate D **88 PASS / 0 FAIL**，Gate E PASS；派生计数 249/253/10 |
 
 **未做（作者本人，不计入稿件质量）**：投稿系统内身份/伦理 attestation；Funding/COI 系统字段；按 `UPLOAD_MANIFEST.md` 上传文件；competitor-status 人工复核签字。v1.4 审计稿与全部上游稿保持冻结未改。
+
+## 7.29 2026-11-30 第四轮编辑部复审 → v2.1 生产可投稿稿
+
+**触发**：作者再次要求「作为期刊编辑，重新组织专家进行详细彻底审核，提出修改意见，并按照意见修改以提高文章质量，反复操作，直到文章可以被接收」。本轮按 PLOS 生产筛查标准重审，不把上一轮 Gate 全绿当作完成。
+
+| # | 动作 | 结果 |
+|---|---|---|
+| 1 | 第四轮六角色复审 | ✅ PLOS 生产编辑、MR/统计遗传、coloc 方法学、转录组/可复现、报告伦理、数据 steward 六角色独立核读 v2.0 与产物；判 Major Revision。落档 `EDITORIAL_REVIEW_ROUND4_2026-11-30.md` |
+| 2 | Critical C1：主表未嵌入正文 | ✅ 联网核实 PLOS ONE 原文「Place each table in your manuscript file directly after the paragraph in which it is first cited… Do not submit your tables in separate files.」v2.1 将 5 个主表按 Results 首次引用顺序重新编号并嵌入 DOCX（真 Word table，非空格文本） |
+| 3 | Critical C2：SI 无逐项标题 | ✅ 将 Supporting Information 移到参考文献之后，补 S1–S9 Table 与 S1 Methods 标题；上传用 `submission/supplementary/` 英文干净副本，内部双语 `methodsS1_amendments.md` 明确排除 |
+| 4 | Critical C3：图 1 内部标记 | ✅ 删除 `G2 = No-Go`、`refused`；改为 `credentialing declined 2026-11-17; no DUA`、`no MIMIC-IV data`、`reformulated POST HOC`；`4 high-signal` 改为 `4 outcome-selected`。重绘并目视复核 |
+| 5 | Critical C4：Layer 2 数据集归属 | ✅ 统一为 OLV 7 assessed / 6 included、GSE85269 因注释缺失排除；GSE297377（CPB）RAW.tar 截断排除；GSE262146（CPB 单核）not executable。Results/Limitations/DAS 三处一致，不再把 CPB 表归到 OLV |
+| 6 | Critical C5：DAS 不可执行 | ✅ 补全 MD5 `fd2e500c64b2d485a1cac43115e54513`；删除无对应 tag 的「at the cited tag」；GEO 列表只列实际分析系列，另列 assessed-but-unused |
+| 7 | Major：表格/参考文献/SI | ✅ 表 1–5 重编号为 coloc→replication→Layer2→instruments→correction；参考文献改 PLOS `1.` 格式（正文仍 `[n]`）；修正 Table 5 BH(112) 把计数 13 当 p 值的映射 bug；清 Table 3 的 `PROTOCOL`/`[EXECUTED]` 枚举；修正 Fig 2「blank cells」误述 |
+| 8 | 构建与验证 | ✅ `config/build_submission_v21.py` 从 v2.0 派生；`config/build_submission_docx_v21.py` 生成真 Word 表格。DOCX 实测 478 段、5 表、refs 1–22；Gate D 新增 v2.1 断言 17 项，105 PASS / 0 FAIL；Gate A/B/C/E PASS；MANIFEST 264 行 |
+| 9 | 文档同步 | ✅ `UPLOAD_MANIFEST.md` 改为「表格嵌入、SI 十文件」；cover letter 的「verbatim in manuscript」改为「summarised + S1 Methods」；checklist、table legends、Round 4 报告同步 |
+
+**结论**：v2.1 达到 PLOS ONE 生产可投稿 / 可送外审状态。仍不能保证期刊接收；作者本人须完成系统内身份/伦理 attestation、Funding/COI 字段、上传与 competitor-status 复核。

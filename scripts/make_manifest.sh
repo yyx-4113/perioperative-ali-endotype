@@ -164,7 +164,10 @@ CORE=(
   config/build_plosone_v14.py
   config/build_submission_v20.py
   config/build_submission_docx.py
+  config/build_submission_v21.py
+  config/build_submission_docx_v21.py
   EDITORIAL_REVIEW_ROUND1_2026-11-30.md
+  EDITORIAL_REVIEW_ROUND4_2026-11-30.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_v1.0.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.1.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.2.md
@@ -188,6 +191,18 @@ CORE=(
   draft/manuscript/submission/UPLOAD_MANIFEST.md
   draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.md
   draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.docx
+  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.md
+  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.docx
+  draft/manuscript/submission/supplementary/S1_Table.tsv
+  draft/manuscript/submission/supplementary/S2_Table.tsv
+  draft/manuscript/submission/supplementary/S3_Table.tsv
+  draft/manuscript/submission/supplementary/S4_Table.tsv
+  draft/manuscript/submission/supplementary/S5_Table.tsv
+  draft/manuscript/submission/supplementary/S6_Table.tsv
+  draft/manuscript/submission/supplementary/S7_Table.tsv
+  draft/manuscript/submission/supplementary/S8_Table.tsv
+  draft/manuscript/submission/supplementary/S9_Table.tsv
+  draft/manuscript/submission/supplementary/S1_Methods.md
   draft/manuscript/submission/submission_checklist.md
   draft/manuscript/submission/word_counts.tsv
   draft/manuscript/submission/docx_content_check.tsv

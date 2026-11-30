@@ -1,0 +1,22 @@
+analysis	metric	value	detail
+main	jaccard_observed	0.265927977839335	Jaccard of GO-BP term sets; CPB 497, OLV 874 terms, 288 shared
+main	hypergeometric_overlap_p	7.33078973582674e-118	phyper over GO-BP term universe
+main	n_permutations	10000	from config/thresholds/overlap_permutation_n (never hardcoded)
+main	permutation_p	9.99900009999e-05	(1 + #{null >= observed}) / (1 + n_perm); null = size-matched random gene sets re-enriched
+main	observed_percentile_in_null	1	fraction of null Jaccard <= observed
+main	null_ci95_low	0	2.5% quantile of null
+main	null_ci95_high	0	97.5% quantile of null
+main	null_median	0	""
+main	n_cpb_deg_genes	1880	""
+main	n_olv_deg_genes	1029	""
+main	n_common_universe_genes	13013	human ortholog space
+main	seed	20261107	fixed and recorded for reproducibility
+timepoint_matched	jaccard	0.0741324921135647	Both arms re-run at a matched timepoint: CPB pre vs end of CPB (340 genes, same 5 patients); OLV exposure ≤3 h datasets (GSE11434, GSE18341, GSE86229).
+platform_matched	jaccard	0.265182186234818	Meta restricted to the five GPL1261 datasets (GSE9314, GSE9368, GSE11434, GSE11662, GSE18341); raw probes were not merged.
+tissue_cell_matched	jaccard		Requires a public human whole-blood / lung reference for deconvolution or signature projection; no such reference was available. Not silently omitted.
+species_matched	jaccard		No public mouse CPB / ischemia-reperfusion transcriptome was available.
+drop_GSE9368_same_study_as_GSE9314	jaccard	0.264270613107822	Sensitivity for the GSE9314/GSE9368 same-source caveat (avoid double weighting).
+interpretation	caveat		Six dimensions (species/tissue/cell/platform/age/timepoint) differ between arms. A pathway difference may be confounding, NOT biology. Hypothesis-generating only; NEVER 'validation'.
+interpretation	timepoint_sensitivity_magnitude_change		The timepoint-matched Jaccard (0.0741, both arms re-run) is ~3.6x smaller than the primary Jaccard (0.2659), while platform-matched (0.2652) and same-source-dropped (0.2643) are stable. The overlap magnitude is therefore analysis-choice dependent and is not quoted as a single stable effect estimate.
+interpretation	null_distribution_floor		Random size-matched gene sets almost never yield BH-significant GO-BP terms (null median=0.0000, null 95% CI=[0.0000, 0.0000]); the permutation p therefore sits at its resolution floor 1/(n_perm+1)=1e-04. Report as 'p <= 1e-4', NOT as an exact p value, and do NOT interpret it as strong evidence of shared biology.
+interpretation	single_cell_arm		GSE262146 not executable: single-nucleus analysis requires Seurat/Signac and an independent annotation/DEG split to avoid double-dipping.

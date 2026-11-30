@@ -58,6 +58,10 @@ SCAN = [
     "shared-cxcl8-genetic-signals-model-dependent_plosone_v1.3.md",
     DRAFT / "manuscript" /
     "shared-cxcl8-genetic-signals-model-dependent_plosone_v1.4.md",
+    DRAFT / "manuscript" / "submission" /
+    "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.md",
+    DRAFT / "manuscript" / "submission" / "UPLOAD_MANIFEST.md",
+    DRAFT / "manuscript" / "submission" / "supplementary" / "S1_Methods.md",
 ]
 
 # Prohibited phrasings cumulative from outline section 10 + Gate D section 2.
@@ -799,6 +803,140 @@ F("v2.0_docx_exists", "PASS" if V20DOCX.exists() else "FAIL",
   "clean DOCX for upload: %s" % ("present" if V20DOCX.exists() else "missing"))
 F("v2.0_builder_exists", "PASS" if BUILDER20.exists() else "FAIL",
   "deterministic builder: %s" % ("present" if BUILDER20.exists() else "missing"))
+
+# ---------------------------------------------------------------------------
+# v2.1 PLOS-production submission copy (2026-11-30 editorial review round 4).
+# These checks police the file that will actually be uploaded: embedded tables,
+# end-of-file SI captions, PLOS reference style, full checksum and consistent
+# Layer 2 dataset accounting.
+# ---------------------------------------------------------------------------
+V21 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.md"
+V21DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.docx"
+BUILDER21 = ROOT / "config/build_submission_v21.py"
+DOCXBUILDER21 = ROOT / "config/build_submission_docx_v21.py"
+
+if not V21.exists():
+    F("v2.1_submission_copy_exists", "FAIL", "v2.1 clean submission copy missing")
+else:
+    v21 = V21.read_text(encoding="utf-8")
+    F("v2.1_submission_copy_exists", "PASS", "%d bytes" % V21.stat().st_size)
+
+    F("v2.1_no_internal_audit_tags",
+      "PASS" if not re.search(r"\[A\d{2}", v21) else "FAIL",
+      "internal audit tags must not reach the journal")
+
+    internal21 = [t for t in ("G2 = No-Go", "W0 ", "PROTOCOL.md", "B11", "B15",
+                              "copyedit", "JIF", "APC ", "re-registered",
+                              "at the cited tag", "fd2e500c…", "13.0000")
+                  if t in v21]
+    F("v2.1_no_internal_or_stale_markers",
+      "PASS" if not internal21 else "FAIL", "hits=%s" % (internal21 or "none"))
+
+    heads21 = re.findall(r"^## (.+)$", v21, flags=re.M)
+    want21 = ["Abstract", "Abbreviations", "1. Introduction",
+              "2. Materials and Methods", "3. Results", "4. Discussion",
+              "5. Limitations", "6. Data availability", "7. References",
+              "Supporting Information"]
+    F("v2.1_section_order",
+      "PASS" if heads21 == want21 else "FAIL",
+      "headings=%d; SI must follow references" % len(heads21))
+
+    F("v2.1_five_main_tables_embedded",
+      "PASS" if all(("**Table %d." % n) in v21 for n in range(1, 6))
+      and len(re.findall(r"(?m)^\| ", v21)) >= 5 else "FAIL",
+      "captions=%d; markdown table rows=%d"
+      % (sum(("**Table %d." % n) in v21 for n in range(1, 6)),
+         len(re.findall(r"(?m)^\| ", v21))))
+
+    tpos = [v21.find("Table %d" % n) for n in range(1, 6)]
+    F("v2.1_table_first_citations_ascending",
+      "PASS" if all(x >= 0 for x in tpos) and tpos == sorted(tpos) else "FAIL",
+      "offsets=%s" % tpos)
+
+    refsec21 = v21.split("## 7. References", 1)[1].split(
+        "## Supporting Information", 1)[0]
+    r21 = [int(m) for m in re.findall(r"(?m)^(\d+)\. ", refsec21)]
+    F("v2.1_references_plos_numeric_style",
+      "PASS" if r21 == list(range(1, 23))
+      and not re.search(r"(?m)^\[\d+\]\.", v21) else "FAIL",
+      "references=%s" % (r21[:3] + ["..."] + r21[-2:] if r21 else "none"))
+
+    body21 = v21.split("## 7. References", 1)[0]
+    uncited21 = [n for n in range(1, 23)
+                 if not re.search(r"\[%d\]" % n, body21)]
+    F("v2.1_all_references_cited_in_body",
+      "PASS" if not uncited21 else "FAIL", "uncited=%s" % uncited21)
+
+    F("v2.1_si_captions_at_end",
+      "PASS" if v21.rfind("## Supporting Information") > v21.find("## 7. References")
+      and all(("**S%d Table." % n) in v21 for n in range(1, 10))
+      and "**S1 Methods." in v21 else "FAIL",
+      "S1-S9 Tables + S1 Methods after references")
+
+    F("v2.1_data_availability_executable",
+      "PASS" if "fd2e500c64b2d485a1cac43115e54513" in v21
+      and dep_doi in v21 and dep_concept in v21 else "FAIL",
+      "full MD5 and both DOI forms present")
+
+    F("v2.1_layer2_dataset_accounting_consistent",
+      "PASS" if "7** datasets assessed, **6** included" in v21
+      and "GSE297377 (CPB)" in v21
+      and "Three GEO datasets were excluded" not in v21 else "FAIL",
+      "OLV 7/6; GSE297377 is CPB; no mixed 'three excluded' wording")
+
+    F("v2.1_table5_no_count_as_p_value",
+      "PASS" if "13.0000" not in v21 and "0.000942" in v21 else "FAIL",
+      "BH(112) row uses the actual minimum p, not the nominal-hit count")
+
+    _si_dir = SUB2 / "supplementary"
+    _si_bad = []
+    for _p in sorted(_si_dir.glob("*")):
+        if not _p.is_file():
+            continue
+        _txt = _p.read_text(encoding="utf-8", errors="replace")
+        for _tok in ("PROTOCOL", "G0 ", "EXECUTED", "NOT_EXECUTABLE",
+                     "B.M.", "PENDING", "A-route", "submission_checklist"):
+            if _tok in _txt:
+                _si_bad.append("%s:%s" % (_p.name, _tok))
+    F("v2.1_si_has_no_internal_protocol_markers",
+      "PASS" if not _si_bad else "FAIL",
+      "hits=%s" % (_si_bad[:6] or "none"))
+
+    _figsrc = (DRAFT / "config/draw_figures.R").read_text(encoding="utf-8")
+    F("v2.1_figure_source_has_no_internal_marker",
+      "PASS" if "G2" not in _figsrc and "refused" not in _figsrc else "FAIL",
+      "Figure 1 source must not contain G2 or 'refused'")
+
+F("v2.1_docx_exists", "PASS" if V21DOCX.exists() else "FAIL",
+  "v2.1 DOCX for upload: %s" % ("present" if V21DOCX.exists() else "missing"))
+F("v2.1_builder_exists",
+  "PASS" if BUILDER21.exists() and DOCXBUILDER21.exists() else "FAIL",
+  "deterministic Markdown/DOCX builders")
+
+if V21DOCX.exists():
+    try:
+        from docx import Document as _D21
+        _d21 = _D21(V21DOCX)
+        _dt = "\n".join(p.text for p in _d21.paragraphs)
+        _need21 = ["Table 1. Official", "Table 2. Replication",
+                   "Table 3. Two-arm", "Table 4. cis instruments",
+                   "Table 5. Correction families", "S1 Table. Full 112-test",
+                   "S9 Table. Release verification", "S1 Methods. Post-hoc amendment",
+                   "fd2e500c64b2d485a1cac43115e54513"]
+        _bad21 = [t for t in ("[A14]", "G2 = No-Go", "re-registered",
+                              "at the cited tag", "13.0000")
+                  if t in _dt]
+        _ref21 = _dt.split("7. References", 1)[1].split(
+            "Supporting Information", 1)[0]
+        _rn21 = [int(m) for m in re.findall(r"(?m)^(\d+)\. ", _ref21)]
+        F("v2.1_docx_tables_and_content",
+          "PASS" if len(_d21.tables) == 5 and not _bad21
+          and _rn21 == list(range(1, 23))
+          and all(t in _dt for t in _need21) else "FAIL",
+          "tables=%d bad=%s refs=%d"
+          % (len(_d21.tables), _bad21, len(_rn21)))
+    except Exception as _e:  # pragma: no cover
+        F("v2.1_docx_tables_and_content", "FAIL", "cannot read DOCX: %s" % _e)
 
 with open(DRAFT / "gate_d_automated_scan.tsv", "w", encoding="utf-8",
           newline="") as fh:

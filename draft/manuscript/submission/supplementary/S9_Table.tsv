@@ -1,0 +1,6 @@
+﻿item	verification_rule
+Manifest format	A two-column SHA-256 and path list; every listed path is tracked at the release tag.
+Recompute all hashes	sha256sum -c MANIFEST
+Independent verification	The release gate re-hashes every row and checks git tracking independently of the manifest generator.
+Row count and tag	The row count and exact annotated tag are recorded at release.
+No fixed counts in the manuscript	Counts reported in the manuscript are derived from repository artefacts, not hard-coded.

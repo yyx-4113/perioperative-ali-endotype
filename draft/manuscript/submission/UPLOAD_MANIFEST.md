@@ -1,21 +1,41 @@
-# PLOS ONE upload manifest — v2.0 submission copy
+# PLOS ONE upload manifest — v2.1 submission copy
 
 ## Upload these files only
 
 | PLOS file type | Local path | Note |
 |---|---|---|
-| Manuscript | `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.docx` | Clean submission copy; title, author block, abstract, sections, references 1–22. No internal audit markers. |
-| Cover Letter | `cover_letter.md` | ≤1 page; contains the required contribution, prior-work relation, disclosures, no-conflict statement. |
-| Figure | `../figures/Fig1.png` | Label `Fig 1`; caption already in manuscript. |
+| Manuscript | `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.docx` | Clean submission copy. Tables 1–5 are embedded as real Word tables. No internal audit markers. |
+| Cover Letter | `cover_letter.md` | ≤1 page. |
+| Figure | `../figures/Fig1.png` | Label `Fig 1`; caption in manuscript. |
 | Figure | `../figures/Fig2.png` | Label `Fig 2`. |
 | Figure | `../figures/Fig3.png` | Label `Fig 3`. |
-| Tables | `../tables/table1_instruments_and_power.tsv` … `table5_replication_audit.tsv` | Numbering follows first citation in v2.0; see `../tables/table_legends.md`. |
-| Supporting Information | `../supplement/supplementary_material.md` and the nine `tableS*.tsv` plus `methodsS1_amendments.md` | Merge into one PDF if the system requires. |
+| Supporting Information | `supplementary/S1_Table.tsv` | Full 112-test panel. |
+| Supporting Information | `supplementary/S2_Table.tsv` | Full 64-row replication panel. |
+| Supporting Information | `supplementary/S3_Table.tsv` | Nine single-causal ARDS coloc rows. |
+| Supporting Information | `supplementary/S4_Table.tsv` | LD diagnostics. |
+| Supporting Information | `supplementary/S5_Table.tsv` | Five implementation deviations. |
+| Supporting Information | `supplementary/S6_Table.tsv` | Official-versus-style checks. |
+| Supporting Information | `supplementary/S7_Table.tsv` | All non-UKB replication attempts. |
+| Supporting Information | `supplementary/S8_Table.tsv` | Layer 2 overlap metrics. |
+| Supporting Information | `supplementary/S9_Table.tsv` | Release verification checklist. |
+| Supporting Information | `supplementary/S1_Methods.md` | Post-hoc amendment texts. |
 | Other | `ethics/PLOS_Human_Participants_Research_Checklist_2026_filled.pdf` | Completed form. |
+
+**Do not upload the five main tables as separate files.** PLOS ONE requires main tables to be embedded in the manuscript file, directly after the paragraph of first citation. The DOCX already contains them.
+
+## Main-table numbering in v2.1
+
+| Label | Content | Underlying artifact |
+|---|---|---|
+| Table 1 | Official `coloc.susie` verdicts in four outcome-selected regions | `../tables/table2_official_coloc_regions.tsv` |
+| Table 2 | Replication source-duplication audit | `../tables/table5_replication_audit.tsv` |
+| Table 3 | Two-arm transcriptomic overlap, sensitivities and dataset status | `../tables/table4_layer2_overlap.tsv` |
+| Table 4 | *cis* instruments, variance explained, MR estimates and power | `../tables/table1_instruments_and_power.tsv` |
+| Table 5 | Correction families, explicitly separated | `../tables/table3_correction_families.tsv` |
 
 ## Enter directly in the submission form (not as files)
 
-- **Data Availability Statement**: paste the paragraph from manuscript section "Data availability" into the Additional Information field. Include both the version DOI `10.5281/zenodo.24673454` and concept DOI `10.5281/zenodo.24671639`.
+- **Data Availability Statement**: paste the paragraph from manuscript section "Data availability". Include the version DOI `10.5281/zenodo.24673454`, the concept DOI `10.5281/zenodo.24671639`, and the full MD5 `fd2e500c64b2d485a1cac43115e54513`.
 - **Funding**: no specific funding received (author entry only; not in the manuscript file).
 - **Competing Interests**: none declared (author entry only; not in the manuscript file).
 - **Author contributions / CRediT**: single author, all categories listed in the manuscript.
@@ -23,13 +43,16 @@
 
 ## INTERNAL — DO NOT UPLOAD
 
-The following files are project records, credentialing history or internal notes. Several contain personal email addresses, institutional contact details, token/secret descriptions or unreleased drafting history. They were inadvertently included in an earlier public Zenodo snapshot; they must not be attached to the PLOS submission.
+The following files are project records, credentialing history, internal notes or superseded versions. Several contain personal email addresses, institutional contact details, token/secret descriptions or unreleased drafting history. They must not be attached to the PLOS submission.
 
+- `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.md` and `.docx` (superseded by v2.1)
 - `submission_checklist.md`
-- `title_page.md` (the title page is already embedded in the manuscript DOCX)
+- `title_page.md`
 - `word_counts.tsv`, `journal_target_metrics.json`
 - `zenodo_deposit.json`
 - `ethics/answers_2026-11-27.md`, `ethics/PLOS_Human_Participants_Research_Checklist_2026.pdf` (blank form)
 - `docx_content_check.tsv`
-- `../supplement/supplementary_numeric_audit.tsv` (internal traceability; public repository only)
-- Repository root: `MIMIC-IV_CREDENTIALING.md`, `author_verification_statement.md`, `GITHUB_DEPOSIT_SOP.md`, `EDITORIAL_REVIEW_ROUND1_2026-11-30.md`, `ROADMAP.md`, all `config/` build scripts and `gates/`.
+- `../supplement/supplementary_material.md` (internal index; not journal-ready)
+- `../supplement/methodsS1_amendments.md` (internal bilingual protocol record; use `supplementary/S1_Methods.md` instead)
+- `../supplement/supplementary_numeric_audit.tsv` (internal traceability)
+- Repository root: `MIMIC-IV_CREDENTIALING.md`, `author_verification_statement.md`, `GITHUB_DEPOSIT_SOP.md`, `EDITORIAL_REVIEW_ROUND1_2026-11-30.md`, `EDITORIAL_REVIEW_ROUND4_2026-11-30.md`, `ROADMAP.md`, all `config/` build scripts and `gates/`.
