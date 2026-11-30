@@ -70,9 +70,9 @@ A68	CPB paired samples	10	layer2/cpb_dataset_status.tsv	GSE143780 n_samples	5 pa
 A69	CPB patients	5	layer2/cpb_dataset_status.tsv	GSE143780 n_patients	effective n = patients, not samples	Results 5.3 / Limitations	VERIFIED
 A70	OLV datasets assessed	7	layer2/olv_dataset_status.tsv	7 data rows	6 INCLUDED, 1 EXCLUDED	Results 5.3	VERIFIED
 A71	OLV datasets included	6	layer2/olv_dataset_status.tsv	status == INCLUDED	Stouffer z meta	Results 5.3	VERIFIED
-A72	MANIFEST rows	231	MANIFEST	line count	star-free hash/file format	Results 5.5	VERIFIED
-A73	git-tracked files	235	git index	git ls-files	all MANIFEST entries tracked (Gate E enforces)	Results 5.5	VERIFIED
-A74	annotated git tags	8	git tag -l	tag list	release history	Results 5.5	VERIFIED
+A72	MANIFEST rows	238	MANIFEST	line count	star-free hash/file format	Results 5.5	VERIFIED
+A73	git-tracked files	242	git index	git ls-files	all MANIFEST entries tracked (Gate E enforces)	Results 5.5	VERIFIED
+A74	annotated git tags	9	git tag -l	tag list	release history	Results 5.5	VERIFIED
 A75	ENPP2 x platelet discovery p	0.00224686	layer1/decode_mr_panel_estimates.tsv	ENPP2 / Platelet_count p	pre-specified 112-test panel	Results 5.2	VERIFIED
 A76	ENPP2 x platelet replication p	2.58681e-07	layer1/decode_mr_replication.tsv	ENPP2 / Platelet_repl p	distinct-source technical replication	Results 5.2	VERIFIED
 A77	ENPP2 x GlycA discovery p	0.00434847	layer1/decode_mr_panel_estimates.tsv	ENPP2 / GlycA p	pre-specified 112-test panel	Results 5.2	VERIFIED
