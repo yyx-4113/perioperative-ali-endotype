@@ -1,0 +1,76 @@
+name: mint-zenodo-doi
+
+# The deposit runs here rather than on the author's workstation because that
+# workstation cannot reach zenodo.org (its egress proxy answers 502 for
+# CONNECT zenodo.org:443, while api.github.com returns 200). A GitHub runner
+# has normal egress. The Zenodo token lives only in the encrypted repository
+# secret ZENODO_TOKEN.
+#
+# Trigger: publishing a GitHub Release mints the DOI. That ordering matters --
+# Zenodo's own GitHub integration only archives releases published *after* a
+# repository is switched on, and this workflow removes that dependency by
+# calling the deposit API directly.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to archive (e.g. v0.5.0-a-route-plosone-v1.2)"
+        required: true
+      publish:
+        description: "Publish the deposit, or leave it as a draft for review"
+        required: true
+        default: "no"
+        type: choice
+        options: ["no", "yes"]
+
+permissions:
+  contents: read
+
+jobs:
+  mint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: resolve tag and version
+        id: t
+        run: |
+          set -euo pipefail
+          tag="${{ github.event.release.tag_name || inputs.tag }}"
+          if [ -z "$tag" ]; then echo "::error::no tag resolved"; exit 1; fi
+          v="${tag#v}"; v="${v%%-*}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "resolved tag=$tag version=$v"
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # full history + tags, so git archive can reach the tag
+
+      - name: build source archive from the tag
+        run: |
+          set -euo pipefail
+          tag='${{ steps.t.outputs.tag }}'
+          git rev-parse --verify "refs/tags/$tag" >/dev/null
+          mkdir -p dist
+          name="perioperative-ali-endotype-${tag#v}.zip"
+          git archive --format=zip --prefix="perioperative-ali-endotype-${tag#v}/" \
+            -o "dist/$name" "$tag"
+          echo "ARCHIVE=$PWD/dist/$name" >> "$GITHUB_ENV"
+          ls -lh dist
+
+      - name: deposit on Zenodo
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          TAG: ${{ steps.t.outputs.tag }}
+          VERSION: ${{ steps.t.outputs.version }}
+          PUBLISH: ${{ github.event_name == 'release' && 'yes' || inputs.publish }}
+        run: python3 scripts/zenodo_deposit.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zenodo-deposit-result
+          path: zenodo_deposit_result.json
+          if-no-files-found: warn

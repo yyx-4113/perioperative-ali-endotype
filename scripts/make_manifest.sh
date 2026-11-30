@@ -49,7 +49,9 @@ CORE=(
   gates/gate_d_novelty_check.md
   gates/gate_e_repro.R
   scripts/make_manifest.sh
+  scripts/zenodo_deposit.py
   .github/workflows/release.yml
+  .github/workflows/zenodo-doi.yml
   W0_DECISION_2026-11-06.md
   W0_PROBE_RESULTS_2026-11-06.md
   W0_MANUSCRIPT_STATEMENTS_2026-11-06.md
