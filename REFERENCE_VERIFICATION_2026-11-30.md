@@ -138,3 +138,21 @@ The list above was correct entry by entry, but not as a *list*.
 Authoritative table for v2.2: `draft/manuscript/references_verified_final_v2.tsv`
 (23 rows, one `renumbered` note per moved entry). The v2.1 table is kept unchanged
 so the v2.1 build remains reproducible.
+
+## 6. Round 9 addendum (2026-12-01): the ATS abstract is removed, not re-labelled
+
+The abstract (old ref 5, `10.1093/ajrccm/aamag162.4663`) was the only indexed
+source for the human BALF ENPP2/PSME2 observation. Search before removal:
+
+| Channel | Query | Hits | Full article for this study? |
+|---|---|---|---|
+| Crossref | author=Chernet, bibliographic=one-lung ventilation proteomic postoperative respiratory failure | 29 | No - only the abstract itself matches topically |
+| PubMed | `Chernet D[Author]` | 2 | No - 2026 porcine lipidomics (IJMS, PMID 42352953) and an unrelated 2022 record |
+| PubMed | one-lung ventilation AND proteomic*, 2024-2027 | 8 | No - none is a human BALF study of postoperative respiratory failure |
+
+The group's only full peer-reviewed paper on this model is the porcine
+*lipidomic* study, which cannot carry a human BALF protein claim. The abstract
+was therefore deleted rather than dressed up as a journal article, and the
+M.Sc. thesis (`1993/39952`, full text, methods and data included) became the
+sole human source at reference 5. Renumbering: thesis 6->5, old 7..22 -> 6..21,
+Liu 23->22. Authoritative table: `references_verified_final_v3.tsv` (22 rows).

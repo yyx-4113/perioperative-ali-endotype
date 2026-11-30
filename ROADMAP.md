@@ -766,3 +766,25 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **未改**：任何 MR 估计、p 值、coloc 后验、检验数、阈值、结论方向。
 
 **残余风险（编辑无法消除）**：ref 5 仍是会议摘要且承载 ENPP2/PSME2 方向；新增 ref 22 使「单队列单结局」的非复制更显眼；outcome-selected region n=1、CPB 有效 n=5、112 检验 0 个 FDR 幸存；Funding/COI 措辞需作者确认。
+
+### 7.34 2026-12-01 第 9 轮：删除会议摘要引用，人 BALF 证据改挂学位论文（v2.2 → v2.3）
+
+**指令**：用户明确要求「ref 5 改成正式论文格式，别留会议摘要」。
+
+**核查（先查证再改，不凭印象替换）**：ref 5 是 ATS 2026 会议摘要（`10.1093/ajrccm/aamag162.4663`，标题前缀 A103-03，Crossref 把它标成 journal-article 只因增刊带 DOI）。三个通道都没有对应全文期刊论文：
+- Crossref 作者+主题检索：29 条命中，唯一主题匹配就是摘要本身；
+- PubMed `Chernet D[Author]`：2 条——2026 年猪模型脂质组学（IJMS，PMID 42352953）与一篇 2022 年无关 microPublication；
+- PubMed「one-lung ventilation AND proteomic*，2024–2027」：8 条，无一是人 BALF 术后呼吸衰竭蛋白组学研究。
+
+同组唯一正式同行评议论文是**猪模型脂质组学**，它不能支持「人 BALF 中 ENPP2/PSME2 升高」这一结论。**因此不存在可替换的期刊全文；把摘要改写成不存在的论文就是造假。**
+
+**处置（唯一诚实路径）**：删掉摘要条目，把这句人 BALF 证据改挂**学位论文全文**（MSpace handle 1993/39952，可检索、含方法与数据），论文由旧 ref 6 升为 **ref 5**；重编号 6→5 … 23→22（Gieger 22→21，Liu 23→22）。
+- Intro：删「A 2026 conference abstract `[5]` and its companion thesis (reference 6)」，改为「A 2026 M.Sc. thesis `[5]` reported increased ENPP2 and PSME2 in bronchoalveolar lavage fluid after OLV…」。
+- Discussion：删「the 2026 human OLV bronchoalveolar-lavage proteomics report [5] and in the companion M.Sc. thesis…」，改为「The same two genes appear in the 2026 M.Sc. thesis reporting that nested case-control study `[5]`」。
+- Cover letter 同步改口，避免信件与正文互相矛盾。
+
+**代价（如实记录）**：学位论文不是同行评议出版物。它比摘要强的地方是**全文可读、方法数据俱全、可被审稿人逐页核查**；弱的地方是没有期刊同行评议背书。正文已明确不主张同行评议、不主张验证或优先权，只作方向性背景。
+
+**门禁**：新增 16 项 `r9_*`（含：全文不得出现 conference/meeting abstract 或 `[abstract]`；ref 5 必须是论文且带 handle；ref 21 必须是 Gieger `10.1038/nature10659`；首次出现顺序 1..22 现算；Table 4 点估计不得回归；cover letter 不得残留「conference abstract」）。Gate A/B/C/E PASS；Gate D 0 FAIL；refs 1–22；DOCX 134 段、5 表。
+
+**未改**：任何 MR 估计、p 值、coloc 后验、检验数、阈值、结论方向。

@@ -1257,6 +1257,124 @@ if V22DOCX.exists():
 else:
     F("r8_v22_docx_content", "FAIL", "v2.2 DOCX missing")
 
+# ---------------------------------------------------------------------------
+# Round 9: v2.3 submission copy (2026-12-01). The only human BALF evidence for
+# ENPP2/PSME2 was an ATS meeting abstract. Crossref (29 records) and PubMed
+# (Chernet D: 2 records; OLV+proteomics 2024-2027: 8 records) contain no full
+# journal article reporting that nested case-control study, so the abstract is
+# removed and the M.Sc. thesis -- a full-text, retrievable formal document --
+# becomes the sole human source, cited as reference 5.
+# ---------------------------------------------------------------------------
+V23 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.3.md"
+V23DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.3.docx"
+BUILDER23 = ROOT / "config/build_submission_v23.py"
+DOCXBUILDER23 = ROOT / "config/build_submission_docx_v23.py"
+
+if not V23.exists():
+    F("r9_v23_submission_copy_exists", "FAIL", "v2.3 clean submission copy missing")
+else:
+    v23 = V23.read_text(encoding="utf-8")
+    F("r9_v23_submission_copy_exists", "PASS", "%d bytes" % V23.stat().st_size)
+
+    F("r9_no_conference_abstract_anywhere",
+      "PASS" if "conference abstract" not in v23 and "[abstract]" not in v23
+      and "meeting abstract" not in v23 else "FAIL",
+      "no abstract-style citation may survive in the manuscript")
+
+    _cl = (SUB2 / "cover_letter.md").read_text(encoding="utf-8")
+    F("r9_cover_letter_updated",
+      "PASS" if "conference abstract" not in _cl and "M.Sc. thesis" in _cl
+      else "FAIL", "the cover letter described the same abstract")
+
+    _refsec9 = v23.split("## 7. References", 1)[1].split(
+        "## Supporting Information", 1)[0]
+    _r9 = re.findall(r"(?m)^(\d+)\. (.+)$", _refsec9)
+    _r9nums = [int(n) for n, _ in _r9]
+    F("r9_references_contiguous_1_to_22",
+      "PASS" if _r9nums == list(range(1, 23)) else "FAIL",
+      "references=%d entries" % len(_r9nums))
+
+    _by_n = {int(n): e for n, e in _r9}
+    F("r9_thesis_is_reference_5",
+      "PASS" if 5 in _by_n
+      and "M.Sc. Thesis, University of Manitoba" in _by_n[5]
+      and "hdl.handle.net/1993/39952" in _by_n[5]
+      and "Chernet D" in _by_n[5] else "FAIL",
+      "the formal document must carry the BALF claim")
+
+    F("r9_gieger_is_reference_21",
+      "PASS" if 21 in _by_n and "10.1038/nature10659" in _by_n[21] else "FAIL",
+      "Gieger 2011 shifts 22->21 after the removal")
+
+    _body9 = v23.split("## 7. References", 1)[0]
+    _uncited9 = [n for n in range(1, 23) if not re.search(r"\[%d\]" % n, _body9)]
+    F("r9_all_references_cited_in_body",
+      "PASS" if not _uncited9 else "FAIL", "uncited=%s" % _uncited9)
+
+    _first9 = {}
+    for _n in range(1, 23):
+        _m = re.search(r"\[%d\]|reference %d\b" % (_n, _n), _body9)
+        if _m:
+            _first9[_n] = _m.start()
+    _order9 = sorted(_first9, key=_first9.get)
+    F("r9_references_first_appearance_order",
+      "PASS" if _order9 == list(range(1, 23)) else "FAIL",
+      "order=%s" % (_order9 if _order9 != list(range(1, 23)) else "1..22"))
+
+    _intro9 = v23.split("## 1. Introduction", 1)[1].split("## 2. Materials", 1)[0]
+    F("r9_intro_attributes_balf_claim_to_thesis",
+      "PASS" if "M.Sc. thesis `[5]`" in _intro9
+      and "peer-reviewed" not in _intro9 else "FAIL",
+      "no implied peer review; the thesis must be named")
+
+    _refs9 = DRAFT / "manuscript/references_verified_final_v3.tsv"
+    _lines9 = (_refs9.read_text(encoding="utf-8").strip().splitlines()
+               if _refs9.exists() else [])
+    F("r9_references_tsv_v3",
+      "PASS" if len(_lines9) == 23 else "FAIL",
+      "22-row table (was %d lines)" % len(_lines9))
+
+    _abs9 = v23.split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
+    F("r9_abstract_word_count",
+      "PASS" if len(_abs9.split()) <= 300 else "FAIL",
+      "%d words" % len(_abs9.split()))
+
+    F("r9_table4_estimates_survive",
+      "PASS" if "0.727 (0.286–1.848)" in v23
+      and "3.179 (0.163–61.848)" in v23 else "FAIL",
+      "Round 8 fix must not regress")
+
+F("r9_v23_builders_exist",
+  "PASS" if BUILDER23.exists() and DOCXBUILDER23.exists() else "FAIL",
+  "deterministic Markdown/DOCX builders for v2.3")
+
+if V23DOCX.exists():
+    try:
+        from docx import Document as _D23
+        _d23 = _D23(V23DOCX)
+        _dt23 = "\n".join(p.text for p in _d23.paragraphs)
+        _ref23 = _dt23.split("7. References", 1)[1].split(
+            "Supporting Information", 1)[0]
+        _rn23 = [int(m) for m in re.findall(r"(?m)^(\d+)\. ", _ref23)]
+        _bad23 = [t for t in ("conference abstract", "[abstract]",
+                              "companion thesis", "13.0000")
+                  if t in _dt23]
+        F("r9_v23_docx_content",
+          "PASS" if len(_d23.tables) == 5 and _rn23 == list(range(1, 23))
+          and not _bad23 and "hdl.handle.net/1993/39952" in _dt23 else "FAIL",
+          "tables=%d refs=%d bad=%s"
+          % (len(_d23.tables), len(_rn23), _bad23 or "none"))
+        _paras23 = [x for x in (p.text for p in _d23.paragraphs) if x.strip()]
+        F("r9_v23_docx_not_line_wrapped",
+          "PASS" if 110 <= len(_paras23) <= 200 else "FAIL",
+          "non-empty paragraphs=%d" % len(_paras23))
+        F("r9_v23_docx_no_backticks",
+          "PASS" if "`" not in _dt23 else "FAIL", "no literal backticks")
+    except Exception as _e:  # pragma: no cover
+        F("r9_v23_docx_content", "FAIL", "cannot read DOCX: %s" % _e)
+else:
+    F("r9_v23_docx_content", "FAIL", "v2.3 DOCX missing")
+
 with open(DRAFT / "gate_d_automated_scan.tsv", "w", encoding="utf-8",
           newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=["check", "status", "detail", "file",
