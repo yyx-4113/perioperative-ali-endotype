@@ -1,5 +1,5 @@
 scope	english_word_count	note
-abstract	370	measured by build_submission_package.py; no journal word limit has been verified live
-main_text_introduction_to_limitations	4133	measured by build_submission_package.py; no journal word limit has been verified live
-references_section	701	measured by build_submission_package.py; no journal word limit has been verified live
-whole_file	6090	measured by build_submission_package.py; no journal word limit has been verified live
+abstract	299	whitespace-token count from submission v2.2; PLOS ONE sets no strict word limit for Research Articles (abstract limit 300)
+main_text_introduction_to_limitations	7084	whitespace-token count from submission v2.2; PLOS ONE sets no strict word limit for Research Articles (abstract limit 300)
+references_section	726	whitespace-token count from submission v2.2; PLOS ONE sets no strict word limit for Research Articles (abstract limit 300)
+whole_file	7711	whitespace-token count from submission v2.2; PLOS ONE sets no strict word limit for Research Articles (abstract limit 300)

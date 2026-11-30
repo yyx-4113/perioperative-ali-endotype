@@ -115,3 +115,26 @@ Authoritative machine-readable source for the reference list:
 `draft/manuscript/references_verified_final.tsv` (22 rows with DOI, PMID,
 verification channel and date). The builder reads this table rather than
 inheriting reference text from upstream drafts.
+
+## 5. Round 8 addendum (2026-12-01): ordering, one missing entry, one new check
+
+The list above was correct entry by entry, but not as a *list*.
+
+- **Order.** The thesis (old 22) was cited in the Introduction ("companion thesis
+  (reference 22)"), before old references 16-21, so the numbering was not in
+  order of first appearance. Renumbered for v2.2: thesis 22->6, old 6-20 -> 7-21,
+  Liu 21->23.
+- **Missing entry.** Gieger 2011, the source of the only genuinely non-UK-Biobank
+  replication attempt (`ieu-a-1008`, S7 Table), was named in the Results without
+  a reference. Added as 22 and re-resolved: Crossref 10.1038/nature10659,
+  Nature 2011;480:201-208, PMID 22139419 (PubMed esearch by DOI).
+- **Registry fact used in R8-6.** GWAS Catalog `GCST012418` (Du 2021) returns
+  `1,250 European ancestry cases, 1,583 European ancestry controls, 387 African
+  American cases, 387 African American controls` and
+  `full_summary_stats_available: false`. Both numbers in the manuscript were
+  therefore true; they are now stated together, and the availability claim cites
+  the registry field rather than the authors' experience.
+
+Authoritative table for v2.2: `draft/manuscript/references_verified_final_v2.tsv`
+(23 rows, one `renumbered` note per moved entry). The v2.1 table is kept unchanged
+so the v2.1 build remains reproducible.

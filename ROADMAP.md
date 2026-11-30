@@ -732,3 +732,37 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **未改**：任何 MR 估计、p 值、coloc 后验、检验数、阈值、结论方向。此轮只动「引用别人时说得对不对」和「文件长什么样」。
 
 **教训**：前六轮把「DOI 能解析」当成「引用已核实」。真正会出事的是第二种——**引用内容与原文不符**，而这类错误靠任何自动门禁都发现不了，只能逐条读原文摘要。同时说明：**格式类缺陷可以在六轮「格式审查」中存活**，只要审查方式是读 Markdown 而不是打开最终 Word 文件看。
+
+### 7.33 2026-12-01 第 8 轮编辑审核（v2.1 → v2.2，append-only）
+
+**触发**：用户第 3 次要求「作为期刊编辑组织专家彻底审核，直到可接收」。前七轮审的都是**文本合规性**（表格嵌入、SI 标题、引用字符串对不对），本轮改为**以产物为准回读成品**：把 v2.1 的每个表格单元格、每个引用编号、每个被点名的研究，逐一对回生成它的 TSV 和外部注册库。
+
+**发现的 6 处缺陷（全部修复）**
+
+| ID | 缺陷 | 证据 | 修复 |
+|---|---|---|---|
+| R8-1 | Limitations 第 5 条写成「A rank/index misalignment in ⟨空白⟩ had scrambled…」，脚本名丢失，披露不指向任何产物 | v2.1 L472-474 vs W0_MANUSCRIPT_STATEMENTS §3 | 补回 `config/decode_mr_replication.py` |
+| R8-2 | Table 4「OR (95% CI)」列只有区间（如 `0.286–1.848`），8 个 OR 点估计（0.727…3.179）全部丢失，读者看不到零效应的方向与量级 | `layer1/decode_mr_estimates.tsv` 的 OR/OR_lo/OR_hi | 改为「OR (lo–hi)」，期望串**由产物派生**，不硬编码 |
+| R8-3 | Results 与 S7 点名的 Gieger 2011（唯一真正非 UKB 复制源，`ieu-a-1008`）没有参考文献条目 | 全文检索 + S7 行 `PLT_Gieger2011` | 新增 ref 22；Crossref+PubMed 复核 Nature 2011;480:201-208, PMID 22139419 |
+| R8-4 | 文献未按首次出现编号：学位论文（旧 22）在 Introduction 被引，早于旧 16–21 | 全文首次出现扫描 | 重编号：论文 22→6；旧 6–20→7–21；Gieger→22；Liu 21→23 |
+| R8-5 | 全文无 Funding、无 Competing interests 声明；PLOS ONE 两者都要求在正文出现 | v2.1 第 6 节 | 补两条声明（假定作者声明为「无资助/无利益冲突」，上线前须作者确认） |
+| R8-6 | Du 2021 在 Methods 写「1,637 cases」、在 Intro/Discussion 写「1,250 European cases」，两个数都对但从未对上；可得性只说「对我们不可得」 | GWAS Catalog `GCST012418`：1,250 EUR 病例/1,583 对照 + 387/387 AA；`full_summary_stats_available: false` | Methods 改为「1,637 total cases: 1,250 European and 387 African-American」，可得性改引注册库字段 |
+
+**独立复算（不是重读流水线输出）**
+
+| 量 | 独立复算 | 产物/正文 | 判定 |
+|---|---|---|---|
+| ENPP2 logistic delta 最小 OR | 2.286906（√(1/(N·K(1−K)R²))，N=5,115，K=0.139980，R²=0.01862801） | 2.286904 | 一致（z 取整差 2e-6） |
+| 该投影 SE | 0.295261 | 0.295261 | 完全一致 |
+| S2 表 p 值重算 BH(64) 最小 q | 1.6555584×10⁻⁵ | 1.6555584×10⁻⁵ | 完全一致 |
+| BH(64) q<0.05 幸存数 | 1（ENPP2–platelet；第 2 名 TXNDC5 q=0.0529） | 1（技术性、重叠 UKB） | 一致 |
+| 名义命中富集 | 13/5.45 = 2.3853 | 2.3853× | 一致 |
+| HMOX1 估计器轨道变向 | 严格单 lead Wald OR 2.0810 | 2.081 | 一致 |
+
+**为什么前七轮没抓到**：这些缺陷只在「把成品和生成它的产物并排读」时可见——审 Markdown 文本、审 DOI 能否解析都看不见。与早前 bootstrap fit/predict 索引错配是同一类失效模式。本轮据此把审核顺序改为 artifact-first。
+
+**门禁**：Gate A/B/C/E PASS；Gate D **144 PASS / 0 FAIL**（新增 16 项 `r8_*`，其中 Table 4 与文献顺序的期望值均由产物/正文现算）；MANIFEST 274 行；DOCX 135 段、5 张真表格、refs 1–23、0 反引号。
+
+**未改**：任何 MR 估计、p 值、coloc 后验、检验数、阈值、结论方向。
+
+**残余风险（编辑无法消除）**：ref 5 仍是会议摘要且承载 ENPP2/PSME2 方向；新增 ref 22 使「单队列单结局」的非复制更显眼；outcome-selected region n=1、CPB 有效 n=5、112 检验 0 个 FDR 幸存；Funding/COI 措辞需作者确认。

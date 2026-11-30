@@ -1115,6 +1115,148 @@ if V21DOCX.exists():
     except Exception as _e:  # pragma: no cover
         F("v2.1_docx_tables_and_content", "FAIL", "cannot read DOCX: %s" % _e)
 
+# ---------------------------------------------------------------------------
+# Round 8: v2.2 submission copy (2026-11-30). Six defects were found by
+# re-reading v2.1 against its own artifacts and PLOS production rules:
+# the Limitations sentence that lost the repaired script's name; Table 4
+# dropping every OR point estimate; Gieger 2011 named without a reference;
+# references not numbered in order of first appearance; missing Funding /
+# Competing interests declarations; and the Du 2021 denominators stated
+# two different ways. These assertions freeze the fixes. Expectations are
+# derived from the artifacts, not hardcoded, so the gate cannot bless a
+# value the pipeline did not produce.
+# ---------------------------------------------------------------------------
+V22 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.2.md"
+V22DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.2.docx"
+BUILDER22 = ROOT / "config/build_submission_v22.py"
+DOCXBUILDER22 = ROOT / "config/build_submission_docx_v22.py"
+
+if not V22.exists():
+    F("r8_v22_submission_copy_exists", "FAIL", "v2.2 clean submission copy missing")
+else:
+    v22 = V22.read_text(encoding="utf-8")
+    F("r8_v22_submission_copy_exists", "PASS", "%d bytes" % V22.stat().st_size)
+
+    F("r8_limitations_names_repaired_script",
+      "PASS" if "misalignment in\n   `config/decode_mr_replication.py` had scrambled" in v22
+      and "misalignment in\n   had scrambled" not in v22 else "FAIL",
+      "Limitations item 5 must name config/decode_mr_replication.py")
+
+    # Table 4 point estimates: expected strings derived from the artifact.
+    _est = {}
+    with open(ROOT / "layer1/decode_mr_estimates.tsv", encoding="utf-8",
+              newline="") as _fh:
+        for _r in csv.DictReader(_fh, delimiter="\t"):
+            if _r["method"] in ("Wald", "IVW_fixed"):
+                _est[_r["gene"]] = _r
+    _missing_or = []
+    for _g, _r in _est.items():
+        _cell = "%.3f (%.3f–%.3f)" % (float(_r["OR"]),
+                                      float(_r["OR_lo"]), float(_r["OR_hi"]))
+        if _cell not in v22:
+            _missing_or.append("%s:%s" % (_g, _cell))
+    F("r8_table4_or_point_estimates",
+      "PASS" if not _missing_or and len(_est) == 8 else "FAIL",
+      "OR (95%% CI) cells derived from decode_mr_estimates.tsv; missing=%s"
+      % (_missing_or or "none"))
+
+    _refsec8 = v22.split("## 7. References", 1)[1].split(
+        "## Supporting Information", 1)[0]
+    _r8nums = [int(m) for m in re.findall(r"(?m)^(\d+)\. ", _refsec8)]
+    _body8 = v22.split("## 7. References", 1)[0]
+    F("r8_references_contiguous_1_to_23",
+      "PASS" if _r8nums == list(range(1, 24)) else "FAIL",
+      "references=%d entries" % len(_r8nums))
+    _uncited8 = [n for n in range(1, 24)
+                 if not re.search(r"\[%d\]" % n, _body8)]
+    F("r8_all_references_cited_in_body",
+      "PASS" if not _uncited8 else "FAIL", "uncited=%s" % _uncited8)
+
+    _first8 = {}
+    for _n in range(1, 24):
+        _m = re.search(r"\[%d\]|reference %d\b" % (_n, _n), _body8)
+        if _m:
+            _first8[_n] = _m.start()
+    _order8 = sorted(_first8, key=_first8.get)
+    F("r8_references_first_appearance_order",
+      "PASS" if _order8 == list(range(1, 24)) else "FAIL",
+      "Vancouver numbering: order=%s"
+      % (_order8 if _order8 != list(range(1, 24)) else "1..23"))
+
+    F("r8_gieger_reference_added",
+      "PASS" if "[22]" in _body8 and "10.1038/nature10659" in _refsec8
+      and "Gieger C, Radhakrishnan A" in _refsec8 else "FAIL",
+      "the non-UKB platelet source must carry reference 22")
+
+    F("r8_no_stale_reference_numbers",
+      "PASS" if "reference 22" not in _body8
+      and "(mRnd, reference 15)" not in v22 else "FAIL",
+      "thesis is now reference 6; Brion is now reference 16")
+
+    F("r8_funding_and_competing_interests",
+      "PASS" if "**Funding.** The author received no specific funding for this work." in v22
+      and "**Competing interests.** The author has declared that no competing interests exist." in v22
+      else "FAIL",
+      "PLOS declarations must be present in the manuscript")
+
+    F("r8_du_denominators_harmonised",
+      "PASS" if "1,637 total cases: 1,250 European and 387 African-American" in v22
+      and "GWAS Catalog as having no downloadable full summary statistics" in v22
+      else "FAIL",
+      "1,250 EUR + 387 AA = 1,637; registry confirms no full statistics")
+
+    _refs8 = DRAFT / "manuscript/references_verified_final_v2.tsv"
+    _lines8 = (_refs8.read_text(encoding="utf-8").strip().splitlines()
+               if _refs8.exists() else [])
+    F("r8_references_tsv_v2",
+      "PASS" if len(_lines8) == 24 else "FAIL",
+      "renumbered 23-row table (was %d lines)" % len(_lines8))
+
+    _abs8 = v22.split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
+    F("r8_abstract_word_count",
+      "PASS" if len(_abs8.split()) <= 300 else "FAIL",
+      "%d words" % len(_abs8.split()))
+
+F("r8_v22_builders_exist",
+  "PASS" if BUILDER22.exists() and DOCXBUILDER22.exists() else "FAIL",
+  "deterministic Markdown/DOCX builders for v2.2")
+
+if V22DOCX.exists():
+    try:
+        from docx import Document as _D22
+        _d22 = _D22(V22DOCX)
+        _dt22 = "\n".join(p.text for p in _d22.paragraphs)
+        _ref22 = _dt22.split("7. References", 1)[1].split(
+            "Supporting Information", 1)[0]
+        _rn22 = [int(m) for m in re.findall(r"(?m)^(\d+)\. ", _ref22)]
+        # Paragraph text alone misses Word table cells; the OR point
+        # estimates live inside Table 4, so table text is checked too.
+        _dt22_all = _dt22 + "\n" + "\n".join(
+            c.text for t in _d22.tables for row in t.rows for c in row.cells)
+        _need22 = ["0.727 (0.286–1.848)", "3.179 (0.163–61.848)",
+                   "10.1038/nature10659",
+                   "The author received no specific funding",
+                   "no competing interests exist",
+                   "config/decode_mr_replication.py",
+                   "1,637 total cases: 1,250 European"]
+        F("r8_v22_docx_content",
+          "PASS" if len(_d22.tables) == 5 and _rn22 == list(range(1, 24))
+          and all(t in _dt22_all for t in _need22) else "FAIL",
+          "tables=%d refs=%d missing=%s"
+          % (len(_d22.tables), len(_rn22),
+             [t for t in _need22 if t not in _dt22_all] or "none"))
+        _paras22 = [x for x in (p.text for p in _d22.paragraphs) if x.strip()]
+        F("r8_v22_docx_not_line_wrapped",
+          "PASS" if 110 <= len(_paras22) <= 200 else "FAIL",
+          "non-empty paragraphs=%d" % len(_paras22))
+        F("r8_v22_docx_no_backticks",
+          "PASS" if "`" not in _dt22 else "FAIL",
+          "literal backticks must not reach the submitted Word file")
+    except Exception as _e:  # pragma: no cover
+        F("r8_v22_docx_content", "FAIL", "cannot read DOCX: %s" % _e)
+else:
+    F("r8_v22_docx_content", "FAIL", "v2.2 DOCX missing")
+
 with open(DRAFT / "gate_d_automated_scan.tsv", "w", encoding="utf-8",
           newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=["check", "status", "detail", "file",

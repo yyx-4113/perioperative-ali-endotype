@@ -1,10 +1,10 @@
-# PLOS ONE upload manifest — v2.1 submission copy
+# PLOS ONE upload manifest — v2.2 submission copy
 
 ## Upload these files only
 
 | PLOS file type | Local path | Note |
 |---|---|---|
-| Manuscript | `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.docx` | Clean submission copy. Tables 1–5 are embedded as real Word tables. No internal audit markers. |
+| Manuscript | `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.2.docx` | Clean submission copy. Tables 1–5 are embedded as real Word tables (Table 4 carries OR point estimates). References 1–23 in first-appearance order. Funding and Competing interests declarations are in the manuscript. No internal audit markers. |
 | Cover Letter | `cover_letter.md` | ≤1 page. |
 | Figure | `../figures/Fig1.png` | Label `Fig 1`; caption in manuscript. |
 | Figure | `../figures/Fig2.png` | Label `Fig 2`. |
@@ -23,7 +23,7 @@
 
 **Do not upload the five main tables as separate files.** PLOS ONE requires main tables to be embedded in the manuscript file, directly after the paragraph of first citation. The DOCX already contains them.
 
-## Main-table numbering in v2.1
+## Main-table numbering in v2.2
 
 | Label | Content | Underlying artifact |
 |---|---|---|
@@ -36,8 +36,8 @@
 ## Enter directly in the submission form (not as files)
 
 - **Data Availability Statement**: paste the paragraph from manuscript section "Data availability". Include the version DOI `10.5281/zenodo.24673454`, the concept DOI `10.5281/zenodo.24671639`, and the full MD5 `fd2e500c64b2d485a1cac43115e54513`.
-- **Funding**: no specific funding received (author entry only; not in the manuscript file).
-- **Competing Interests**: none declared (author entry only; not in the manuscript file).
+- **Funding**: no specific funding received — declared in the manuscript (section 6) AND enter it in the submission form.
+- **Competing Interests**: none declared — declared in the manuscript (section 6) AND enter it in the submission form.
 - **Author contributions / CRediT**: single author, all categories listed in the manuscript.
 - **Ethics**: exempt from institutional review; public de-identified data only; checklist uploaded as "Other".
 
@@ -45,7 +45,8 @@
 
 The following files are project records, credentialing history, internal notes or superseded versions. Several contain personal email addresses, institutional contact details, token/secret descriptions or unreleased drafting history. They must not be attached to the PLOS submission.
 
-- `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.md` and `.docx` (superseded by v2.1)
+- `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.md` and `.docx` (superseded by v2.2)
+- `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.md` and `.docx` (superseded by v2.2)
 - `submission_checklist.md`
 - `title_page.md`
 - `word_counts.tsv`, `journal_target_metrics.json`
@@ -55,4 +56,4 @@ The following files are project records, credentialing history, internal notes o
 - `../supplement/supplementary_material.md` (internal index; not journal-ready)
 - `../supplement/methodsS1_amendments.md` (internal bilingual protocol record; use `supplementary/S1_Methods.md` instead)
 - `../supplement/supplementary_numeric_audit.tsv` (internal traceability)
-- Repository root: `MIMIC-IV_CREDENTIALING.md`, `author_verification_statement.md`, `GITHUB_DEPOSIT_SOP.md`, `EDITORIAL_REVIEW_ROUND1_2026-11-30.md`, `EDITORIAL_REVIEW_ROUND4_2026-11-30.md`, `ROADMAP.md`, all `config/` build scripts and `gates/`.
+- Repository root: `MIMIC-IV_CREDENTIALING.md`, `author_verification_statement.md`, `GITHUB_DEPOSIT_SOP.md`, `EDITORIAL_REVIEW_ROUND1_2026-11-30.md`, `EDITORIAL_REVIEW_ROUND4_2026-11-30.md`, `EDITORIAL_REVIEW_ROUND8_2026-11-30.md`, `ROADMAP.md`, all `config/` build scripts and `gates/`.
