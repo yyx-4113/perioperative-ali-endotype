@@ -687,3 +687,48 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **未改**：任何 MR 估计、p 值、coloc 后验、阈值、结论方向。此轮只改「power 怎么算出来的这件事怎么表述」，而且是把更保守的那个一并交出来。
 
 **教训**：`0.000942×112 = 0.1055`、`2,185→5,852→12,885` 这类数字在前几轮都被验过「与脚本输出一致」，但**没有验过「脚本本身的函数对不对」**——正是既往记忆里记过的那条："script 输出一致"不等于"script 正确"。一个只在摘要里出现、从未被独立重算的公式，撑了四个版本。
+
+## 7.32 2026-11-30 第七轮：逐条核实参考文献（并发现 DOCX 段落化缺陷）
+
+**触发**：作者指令「逐条核实参考文献，重点查 [4]、[5]、[15]、[22]」。这是六轮以来唯一没有被真正审计过的部分——此前只核对过「DOI 能解析」，没有核对过「引用内容与原文是否一致」。
+
+**核验通道**：Crossref `works/<DOI>`、NCBI E-utilities `esummary`/`efetch`、University of Manitoba MSpace DSpace 记录。结果见 `REFERENCE_VERIFICATION_2026-11-30.md`。
+
+### 结论一：书目元数据 22/22 正确，PMID 零错配
+
+19 个带 PMID 的条目全部实现「PMID → DOI 反向一致」，无一错配；[5]（会议摘要）与 [18]（1995 年前无 PubMed 记录）无 PMID 属正常；[22] 句柄可解析。
+
+### 结论二：4 条承重引用的内容核对
+
+| 条目 | 核对结果 | 处理 |
+|---|---|---|
+| [5] Chernet ATS 摘要 | **断言为真**。学位论文摘要原文：ENPP2 与 PSME2 "notably upregulated in postoperative respiratory failure cases post- vs. pre-OLV BALF"；14 例 / 27 对照，嵌套于 556 例。与稿件表述完全一致 | 仅在文献条目加 `[abstract]` 标记 |
+| [22] 学位论文 | 学位级别 **M.Sc.**、University of Manitoba、2026-08-15、handle 均核实 | 改用 PLOS 学位论文示例格式；把「与 [5] 同一研究」的说明从文献条目移入正文 |
+| [15] Brion 2013 | 正确，且确为该处 power 计算的方法来源 | 仅规范首字母为 Brion MJA |
+| [4] Du 2021 | **两处不一致**：①稿件称其「提出 molecular subphenotypes」，原文提出的是 12p13.2 易感位点（BORCS5/DUSP16），未定义亚型；②「a larger study」不准确——1,250 例欧洲病例 > 716，但对照 1,583 < 4,399，总样本反而更小 | 改为「nominated a susceptibility locus and candidate genes」；改为并列两个分母，并把「无公开汇总统计」改述为「我们未能获得公开的完整汇总统计」 |
+
+### 结论三：核验中顺带抓到的四处问题
+
+| # | 问题 | 依据 | 处理 |
+|---|---|---|---|
+| 1 | [21] 被写成「reused overlapping GEO datasets」 | 其摘要只说整合了 7 套小鼠肺转录组、做批次校正；未报道重叠分析，本项目也未核验过其重叠 | 改为「integrated seven mouse lung transcriptomic datasets」。原写法是对他人方法学的无据指控 |
+| 2 | 「the CAPS cohort」归给 [3] | [3] 的网页列线图为 `CAPS_DynNomapp_WY`，CAPS 是**模型名**不是队列名，且全文从未展开该缩写 | 改为「a prospective CPB cohort built a plasma proteomic prediction model」；「external validation of CAPS」→「of that model」 |
+| 3 | 作者截断为 3 位 + et al. | PLOS 明文：“first six authors, et al.” | 22 条全部按登记库作者表重建为 6 位 + et al. |
+| 4 | 概率区间写成 `[0, 0]`（2 处） | 方括号区间会被当作引用，production 必抓 | 改为「0 to 0」/「95% interval 0 to 0」 |
+
+### 结论四（本轮最严重，与参考文献无关但同批修复）
+
+**投稿 DOCX 把正文按 Markdown 硬换行切成了 73 字符一段。** 原构建器「一行一段」，而 md 源在 ~80 字符处硬换行，于是正文变成 509 个短段；摘要因在 md 里是单行反而正常。这类文件任何编辑一眼就能看出是机器拼装的。
+
+修复：构建器改为块级合并——连续续行合并为一段（行尾连字符不加空格，修复 `seven-`+`step` 这类断词）、标题/表格/列表项各自独立、短粗体标签（`**Author.**`）独立成段。同时修掉 Table 1 标题里外泄的字面反引号（粗体分支未剥离嵌套反引号），并把行内代码字体改为正文字体。
+
+### 门禁与封存
+
+- 新增 13 项 `r7_*` 断言：文献表 22 行、每条 et al. 前恰好 6 位作者、[5] 带 `[abstract]`、[22] 为 PLOS 学位论文格式且无编者注、[4] 并列两分母、无 CAPS、无「overlapping GEO」、无方括号区间、DOI 与核验表一致、DOCX 段落数在 110–200（防退回逐行分段）、无孤儿续段、无反引号。
+- Gate A/B/C/E：PASS；Gate D **128 PASS / 0 FAIL**；MANIFEST 267 行；计数 267/271/14。
+- DOCX：**132 段**（原 509）、5 张真表格、0 反引号、refs 1–22、摘要 299 词。
+- 另修正 Gate A 结论串里「MIMIC remains locked while pending」的过期措辞（实为 declined、无 DUA）。
+
+**未改**：任何 MR 估计、p 值、coloc 后验、检验数、阈值、结论方向。此轮只动「引用别人时说得对不对」和「文件长什么样」。
+
+**教训**：前六轮把「DOI 能解析」当成「引用已核实」。真正会出事的是第二种——**引用内容与原文不符**，而这类错误靠任何自动门禁都发现不了，只能逐条读原文摘要。同时说明：**格式类缺陷可以在六轮「格式审查」中存活**，只要审查方式是读 Markdown 而不是打开最终 Word 文件看。

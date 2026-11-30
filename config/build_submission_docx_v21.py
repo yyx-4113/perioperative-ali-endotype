@@ -45,15 +45,18 @@ def add_runs(paragraph, text: str) -> None:
         if not part:
             continue
         if part.startswith("**") and part.endswith("**"):
-            paragraph.add_run(part[2:-2]).bold = True
+            # Backticks nested inside a bold span survive the bold branch of the
+            # split regex, so strip them explicitly: the submitted Word file must
+            # not contain literal backticks (a Table 1 title once did).
+            paragraph.add_run(part[2:-2].replace("`", "")).bold = True
         elif part.startswith("`") and part.endswith("`"):
-            run = paragraph.add_run(part[1:-1])
-            run.font.name = "Consolas"
-            run.font.size = Pt(8)
+            # Manuscript prose, not code: render inline code spans in the body
+            # font rather than a monospace face.
+            paragraph.add_run(part[1:-1])
         elif part.startswith("*") and part.endswith("*"):
-            paragraph.add_run(part[1:-1]).italic = True
+            paragraph.add_run(part[1:-1].replace("`", "")).italic = True
         else:
-            paragraph.add_run(part)
+            paragraph.add_run(part.replace("`", ""))
 
 
 def split_row(line: str) -> list[str]:
@@ -87,12 +90,53 @@ def add_md_table(block: list[str]) -> None:
         "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}tblHeader", {}))
 
 
+# A short bold lead-in label ("**Author.**", "**Affiliation.**") starts a
+# new paragraph; longer bold spans inside prose must not.
+LABEL_RE = re.compile(r"^\*\*[A-Za-z][A-Za-z /()'\-]{0,20}\.\*\*\s")
+
 i = 0
+buf: list[str] = []
+kind: str | None = None
+
+
+def flush() -> None:
+    """Emit the buffered Markdown lines as ONE Word paragraph.
+
+    The Markdown source is hard-wrapped at ~80 characters. Emitting one Word
+    paragraph per source line produced a manuscript whose body prose was split
+    into ~73-character paragraphs, which is not a submittable file. Consecutive
+    continuation lines are therefore joined; a line ending in a hyphen joins
+    without a space so that words broken across lines (e.g. "seven-" + "step")
+    are restored.
+    """
+    global buf, kind
+    if buf:
+        text = ""
+        for part in (x.strip() for x in buf):
+            if not text:
+                text = part
+            elif text.endswith("-") and not text.endswith("--"):
+                text += part
+            else:
+                text += " " + part
+        p = doc.add_paragraph()
+        if kind == "quote":
+            p.paragraph_format.left_indent = Pt(18)
+        add_runs(p, text)
+    buf = []
+    kind = None
+
+
 while i < len(lines):
     line = lines[i]
     stripped = line.strip()
+    if not stripped:
+        flush()
+        i += 1
+        continue
     if stripped.startswith("|") and i + 1 < len(lines) and \
             re.match(r"^\|[\s\-:|]+\|$", lines[i + 1].strip()):
+        flush()
         block = [stripped]
         i += 1
         while i < len(lines) and lines[i].strip().startswith("|"):
@@ -101,29 +145,45 @@ while i < len(lines):
         add_md_table(block)
         continue
     if stripped == "---":
+        flush()
         i += 1
         continue
-    if stripped.startswith("# "):
+    if stripped.startswith("# ") or stripped.startswith("## ") or \
+            stripped.startswith("### "):
+        flush()
         p = doc.add_paragraph()
-        p.style = doc.styles["Title"]
-        add_runs(p, stripped[2:])
-    elif stripped.startswith("## "):
-        p = doc.add_paragraph()
-        p.style = doc.styles["Heading 1"]
-        add_runs(p, stripped[3:])
-    elif stripped.startswith("### "):
-        p = doc.add_paragraph()
-        p.style = doc.styles["Heading 2"]
-        add_runs(p, stripped[4:])
-    elif stripped.startswith("> "):
-        p = doc.add_paragraph()
-        p.paragraph_format.left_indent = Pt(18)
-        add_runs(p, stripped[2:])
-    elif stripped:
-        add_runs(doc.add_paragraph(), stripped)
-    else:
-        doc.add_paragraph()
+        if stripped.startswith("### "):
+            p.style = doc.styles["Heading 2"]
+            add_runs(p, stripped[4:])
+        elif stripped.startswith("## "):
+            p.style = doc.styles["Heading 1"]
+            add_runs(p, stripped[3:])
+        else:
+            p.style = doc.styles["Title"]
+            add_runs(p, stripped[2:])
+        i += 1
+        continue
+    if stripped.startswith("> "):
+        if kind != "quote":
+            flush()
+            kind = "quote"
+        buf.append(stripped[2:])
+        i += 1
+        continue
+    if re.match(r"^\d+\.\s", stripped) or re.match(r"^[-*]\s", stripped) \
+            or LABEL_RE.match(stripped):
+        flush()
+        kind = "plain"
+        buf = [stripped]
+        i += 1
+        continue
+    if kind == "quote":
+        flush()
+    if kind is None:
+        kind = "plain"
+    buf.append(stripped)
     i += 1
+flush()
 
 doc.save(OUT)
 

@@ -1,0 +1,117 @@
+# Reference verification ledger — v2.1 (2026-11-30)
+
+Scope: every one of the 22 references in
+`draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.md`
+was re-resolved against an external registry, and every in-text use of
+`[4]`, `[5]`, `[15]`, `[22]` was checked against the cited source's own abstract.
+
+Verification channels: Crossref `api.crossref.org/works/<DOI>`,
+NCBI E-utilities `esummary`/`efetch` (PMID → DOI cross-check),
+and the University of Manitoba MSpace DSpace record for the thesis.
+
+## 1. Bibliographic resolution — 22/22 correct
+
+| # | First author | Journal, year;vol:pages | DOI resolves | PMID ↔ DOI |
+|---|---|---|---|---|
+| 1 | ARDS Definition Task Force | JAMA 2012;307:2526-2533 | ✅ | ✅ 22797452 |
+| 2 | Bellani G | JAMA 2016;315:788-800 | ✅ | ✅ 26903337 |
+| 3 | Wang Y | Int J Surg 2023;109:2561-2573 | ✅ | ✅ 37528797 |
+| 4 | Du M | Intensive Care Med 2021;47:761-771 | ✅ | ✅ 34032881 |
+| 5 | Chernet D | Am J Respir Crit Care Med 2026;212(Suppl 1) | ✅ | no PMID (abstract) |
+| 6 | Ferkingstad E | Nat Genet 2021;53:1712-1721 | ✅ | ✅ 34857953 |
+| 7 | Sun BB | Nature 2018;558:73-79 | ✅ | ✅ 29875488 |
+| 8 | Sun BB | Nature 2023;622:329-338 | ✅ | ✅ 37794186 |
+| 9 | Sollis E | Nucleic Acids Res 2023;51:D977-D985 | ✅ | ✅ 36350656 |
+| 10 | Hemani G | Elife 2018;7:e34408 | ✅ | ✅ 29846171 |
+| 11 | Skrivankova VW | JAMA 2021;326:1614-1621 | ✅ | ✅ 34698778 |
+| 12 | Giambartolomei C | PLoS Genet 2014;10:e1004383 | ✅ | ✅ 24830394 |
+| 13 | Wang G | J R Stat Soc B 2020;82:1273-1300 | ✅ | ✅ 37220626 |
+| 14 | Boyle EA | Cell 2017;169:1177-1186 | ✅ | ✅ 28622505 |
+| 15 | Brion MJA | Int J Epidemiol 2013;42:1497-1501 | ✅ | ✅ 24159078 |
+| 16 | 1000 Genomes Consortium | Nature 2015;526:68-74 | ✅ | ✅ 26432245 |
+| 17 | Guillen-Guio B | EBioMedicine 2025;120:105951 | ✅ | ✅ 41033104 |
+| 18 | Benjamini Y | J R Stat Soc B 1995;57:289-300 | ✅ | no PMID (pre-PubMed) |
+| 19 | Ritchie ME | Nucleic Acids Res 2015;43:e47 | ✅ | ✅ 25605792 |
+| 20 | Wu T | Innovation (Camb) 2021;2:100141 | ✅ | ✅ 34557778 |
+| 21 | Liu W | Cureus 2026;18:e112627 | ✅ | ✅ 42597971 |
+| 22 | Chernet D | M.Sc. thesis, Univ. of Manitoba, 2026 | handle resolves | no DOI/PMID |
+
+**Result: 19/19 PMIDs map to exactly the listed DOI. Zero mismatches.**
+
+## 2. Content checks on the four load-bearing references
+
+### [4] Du 2021, *Intensive Care Med* — TWO defects found
+
+PubMed abstract: ARDS GWAS **meta-analysis of 1,250 European cases / 1,583
+controls** and 387/387 African-American; lead locus rs7967111 at 12p13.2
+(BORCS5/DUSP16); MR on 114 candidate factors.
+
+- **Defect (fixed).** The Introduction described `[4]` as an “integrative omics
+  study” that “proposed molecular subphenotypes”. The paper proposes a
+  susceptibility locus and candidate genes; it does not define subphenotypes.
+  Rewritten to “nominated a susceptibility locus and candidate genes”.
+- **Defect (fixed).** Both the Introduction and §“What would change the
+  conclusion” said “a larger study exists”. `[4]` has more **cases**
+  (1,250 > 716) but far fewer **controls** (1,583 < 4,399), so total N is
+  smaller (2,833 vs 5,115). The adjective was replaced with both denominators,
+  and the availability claim was restated as “were not publicly available to us”
+  rather than an unverifiable assertion about the world.
+
+### [5] Chernet 2026, ATS abstract — claim VERIFIED TRUE
+
+The thesis abstract (same study) states verbatim: *“Autotaxin (ENPP2) and
+proteasome activator complex subunit 2 (PSME2) proteins were notably upregulated
+in postoperative respiratory failure cases post- vs. pre-OLV BALF.”* Nested
+case-control: **14 cases / 27 controls within 556 consecutive patients**, BALF
+plus arterial plasma, DIA LC-MS/MS. The manuscript's sentence — increased ENPP2
+and PSME2 in bronchoalveolar lavage fluid after OLV in patients who developed
+postoperative respiratory failure — is accurate.
+
+- **Defect (fixed).** The reference entry was indistinguishable from a full
+  research article. Now flagged `[abstract]`; volume style normalised to
+  `212(Suppl 1)`.
+
+### [15] Brion 2013, *Int J Epidemiol* — correct, and load-bearing
+
+Power calculation for MR; verified 2013;42:1497-1501, PMID 24159078. This is the
+method `[15]` is cited for at the point where binary-outcome power is invoked.
+Byline is Marie-Jo A. Brion, so initials are `Brion MJA` (Crossref renders
+“Brion MA”, PubMed “Brion MJ”).
+
+### [22] Chernet M.Sc. thesis — verified, format corrected
+
+MSpace record: *Effect of one-lung ventilation in developing postoperative
+respiratory failure after lung resection surgery*, Chernet, Dagem,
+**Master of Science (M.Sc.)**, University of Manitoba, issued 2026-08-15,
+handle `1993/39952`, item `a90a6e92-…`.
+
+- **Defect (fixed).** Entry read `[thesis]. 2026. <handle>` and carried an
+  editorial note (“Reports the same nested case-control study as reference 5,
+  not an independent replication”). A reference list is not the place for
+  editorial commentary. Now uses the PLOS thesis example —
+  `M.Sc. Thesis, University of Manitoba. 2026. Available from: <handle>` — and
+  the shared-study disclosure was moved into the Discussion sentence itself.
+
+## 3. Other defects found while verifying
+
+| Defect | Evidence | Fix |
+|---|---|---|
+| `[21]` described as having “reused overlapping GEO datasets” | Its abstract reports **seven mouse lung datasets integrated after normalisation and batch correction**; no overlap analysis is reported, and none was performed here | Rewritten to “integrated seven mouse lung transcriptomic datasets”. The previous wording was an unverified criticism of another group's methods |
+| “the CAPS cohort” attributed to `[3]` | `[3]` (Wang 2023) built a CPB-ARDS nomogram deployed as the web app `CAPS_DynNomapp_WY`; CAPS names the **model**, not a cohort, and the acronym is never expanded in the manuscript | Replaced with “a prospective CPB cohort built a plasma proteomic prediction model”; “external validation of CAPS” → “external validation of that model” |
+| Author truncation: 3 authors + et al. throughout | PLOS: *“first six authors, et al.”* | All 22 entries rebuilt from registry author lists: six named authors then et al. |
+| Probability interval written `[0, 0]` (2 places) | Reads as a citation; PLOS production would flag it | Rewritten as “0 to 0” / “95% interval 0 to 0” |
+| **DOCX published body prose as ~73-character paragraphs** | The Markdown is hard-wrapped; the builder emitted one Word paragraph per source line. 509 paragraphs instead of ~130 | Builder now joins continuation lines into single paragraphs (restoring hyphen-broken words), keeps headings/tables/list items separate, and treats short bold labels (`**Author.**`) as paragraph starts |
+| Literal backticks in the Table 1 caption | Bold-span branch of the inline parser kept nested backticks; `Table 1. Official \`coloc.susie\` verdicts…` appeared in the Word file | Backticks stripped in every branch; inline code spans rendered in body font |
+
+## 4. Verification status after rebuild
+
+- Gate A / B / C / E: PASS
+- Gate D: **128 PASS / 0 FAIL** (13 new `r7_*` assertions)
+- MANIFEST: 267 rows; counters A72/A73/A74 = 267 / 271 / 14
+- DOCX: 132 paragraphs (was 509), 5 Word tables, 0 backticks, references 1–22,
+  abstract 299 words
+
+Authoritative machine-readable source for the reference list:
+`draft/manuscript/references_verified_final.tsv` (22 rows with DOI, PMID,
+verification channel and date). The builder reads this table rather than
+inheriting reference text from upstream drafts.

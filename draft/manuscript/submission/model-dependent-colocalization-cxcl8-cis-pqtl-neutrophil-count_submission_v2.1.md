@@ -19,8 +19,8 @@ risk factor `[1]`, and accounts for a substantial burden of intensive-care
 mortality `[2]`. Perioperative lung injury after CPB and after OLV/thoracic
 resection offers two mechanistically plausible but clinically overlapping
 insults. A recent plasma-proteomic prediction model in CPB-ARDS identified
-early biomarkers `[3]`, while integrative omics studies have proposed
-molecular subphenotypes `[4]`. A 2026 conference abstract `[5]` and its
+early biomarkers `[3]`, while integrative omics studies of ARDS have
+nominated a susceptibility locus and candidate genes `[4]`. A 2026 conference abstract `[5]` and its
 companion thesis (reference 22) reported increased ENPP2 and PSME2 in bronchoalveolar
 lavage fluid after OLV in patients who developed postoperative respiratory
 failure. Those are protein-level observations from a separate human cohort;
@@ -43,7 +43,8 @@ multi-signal treatment.
 
 Two further problems are specific to re-analysis of public resources. First,
 the largest directly usable ARDS GWAS has 716 cases and 4,399 controls, and a larger
-study exists but without publicly downloadable full summary statistics `[4]`;
+meta-analysis exists (1,250 European cases but only 1,583 controls) whose full
+summary statistics were not publicly available to us `[4]`;
 binary-outcome power `[15]` therefore sets a hard ceiling on what a null can
 mean. Second, public GWAS repositories can contain byte-identical re-uploads of
 the same study under different accessions, which would turn a "replication"
@@ -222,7 +223,7 @@ truncated; neither entered the CPB arm. The common human ortholog space containe
 **13,013** genes. The primary GO-BP term-set Jaccard was
 **0.265927977839335** (CPB 497 terms, OLV 874 terms, 288 shared). With
 **10,000** permutations the permutation p was 9.999×10⁻⁵;
-because this equals the resolution floor 1/(n_perm+1) and the null median was 0 with 95% interval [0, 0], it is reported as **p ≤ 1×10⁻⁴**, not as an exact p or strong evidence. Random size-matched gene sets rarely yield any BH-significant GO-BP term, so the null distribution is degenerate at zero; cases where both arms lacked a significant term were mapped to zero. The permutation test therefore cannot discriminate degrees of shared biology, and the reported bound is not evidence of the magnitude or robustness of shared biology. Fig 3 shows the primary estimate and the three executed sensitivities on the same scale.
+because this equals the resolution floor 1/(n_perm+1) and the null median was 0 with 95% interval 0 to 0, it is reported as **p ≤ 1×10⁻⁴**, not as an exact p or strong evidence. Random size-matched gene sets rarely yield any BH-significant GO-BP term, so the null distribution is degenerate at zero; cases where both arms lacked a significant term were mapped to zero. The permutation test therefore cannot discriminate degrees of shared biology, and the reported bound is not evidence of the magnitude or robustness of shared biology. Fig 3 shows the primary estimate and the three executed sensitivities on the same scale.
 
 **Fig 3. Primary GO-BP overlap and executed sensitivities.** Observed GO-BP term-set Jaccard for the primary CPB-versus-OLV comparison (0.265927977839335) and the three executed sensitivities — timepoint-matched (0.0741324921135647), platform-matched (0.265182186234818) and exclusion of GSE9368 (0.264270613107822) — from the archived overlap analysis. No null density is drawn: the 10,000-permutation null distribution was not retained, so p ≤ 1×10⁻⁴ is reported as the resolution floor 1/(10,000 + 1), not an exact p. Tissue/cell and species matching were not executable and are not plotted. The ≈3.6-fold lower timepoint-matched estimate is why the overlap is hypothesis-generating, not confirmatory. Abbreviation: GO-BP, Gene Ontology biological process.
 
@@ -234,7 +235,7 @@ Table 3 reports the overlap estimates, sensitivities and dataset status.
 |---|---|---|---|
 | Overlap | Primary GO-BP Jaccard | 0.265928 | CPB 497, OLV 874 terms; 288 shared |
 | Overlap | Permutations | 10,000 | Size-matched random gene sets |
-| Overlap | Permutation p | ≤1×10⁻⁴ | Resolution floor; null median 0 [0, 0] |
+| Overlap | Permutation p | ≤1×10⁻⁴ | Resolution floor; null median 0, 95% interval 0 to 0 |
 | Overlap | Null distribution | Degenerate at zero | No null density retained |
 | Overlap | Common ortholog universe | 13,013 | Human ortholog space |
 | Overlap | Timepoint-matched Jaccard | 0.074132 | Both arms re-run at a matched timepoint |
@@ -388,14 +389,15 @@ support an endotype claim.
 
 ### Relation to existing work
 
-A recent ventilator-induced lung injury study reused overlapping GEO datasets
-to nominate inflammatory hub genes `[21]`, and the CAPS cohort built a plasma
-proteomic prediction model for CPB-ARDS `[3]`. We do not reproduce either
-gene set or prediction model, do not claim external validation of CAPS, and do
-not re-use their numerical results; they serve only as literature anchors for
+A recent ventilator-induced lung injury study integrated seven mouse lung
+transcriptomic datasets to nominate inflammatory hub genes `[21]`, and a
+prospective CPB cohort built a plasma proteomic prediction model for CPB-ARDS
+`[3]`. We do not reproduce either gene set or prediction model, do not claim
+external validation of that model, and do not re-use their numerical results; they serve only as literature anchors for
 the biological plausibility of the two surgical contexts.
 
-The same two genes appear in the 2026 human OLV bronchoalveolar-lavage proteomics report [5] (with its companion thesis [22]). Concordance in gene
+The same two genes appear in the 2026 human OLV bronchoalveolar-lavage proteomics report [5] and in the companion M.Sc. thesis reporting the same
+nested case-control study [22]. Concordance in gene
 identity is directional background only: protein abundance and *cis*-pQTL
 instruments are different measurement layers, the outcome definitions and data
 sources differ, and no individual-level data are shared. This is neither a
@@ -418,9 +420,9 @@ wrong.
 Two conditions are pre-specified in the project record and neither is met here.
 First, a directly usable ARDS GWAS with at least 2,185 cases (full genome-wide
 summary statistics, no duplicate cohorts) would trigger the pre-specified seven-
-step re-analysis chain; a larger study exists `[4]` but its full statistics
-are not public, and its case fraction and phenotype are not compatible with the
-current projection. Second, a continuous oxygenation or severity phenotype
+step re-analysis chain; a larger meta-analysis exists `[4]` (1,250 European cases, 1,583 controls) but its
+full summary statistics were not publicly available to us, and its case fraction
+and phenotype are not compatible with the current projection. Second, a continuous oxygenation or severity phenotype
 would have substantially higher power than a binary ARDS endpoint, but no such
 publicly usable full summary statistics were identified. Controlled clinical data were not accessible for this study; their absence is a data-access limitation,
 not a promise of future analyses. Until either condition holds, the ARDS
@@ -482,7 +484,8 @@ claims require a prospectively registered question and independent data.
    annotation), GSE297377 (CPB; truncated RAW.tar) and GSE262146 (CPB;
    single-nucleus toolchain and independence requirements). Each is
    reported in the Results and in Table 3.
-8. **Layer 3.** MIMIC-IV credentialing was declined on 17 November 2026, no data use agreement was signed, and BigQuery access was not activated, so a pre-specified stopping rule was triggered: Layer 3 is locked and absent from this paper by design. There is no clinical endotype clustering, no Berlin ARDS phenotyping, no CAPS external validation and no AUC reproduction. This is a data-access limitation, not a quiet omission.
+8. **Layer 3.** MIMIC-IV credentialing was declined on 17 November 2026, no data use agreement was signed, and BigQuery access was not activated, so a pre-specified stopping rule was triggered: Layer 3 is locked and absent from this paper by design. There is no clinical endotype clustering, no Berlin ARDS phenotyping, no external validation of that CPB-ARDS prediction
+model and no AUC reproduction. This is a data-access limitation, not a quiet omission.
 9. **Ethics.** The study was exempt from institutional review because it used only public, de-identified summary-level data; no participants were recruited and no specimens were collected.
 
 ---
@@ -505,49 +508,28 @@ claims require a prospectively registered question and independent data.
 
 References are numbered in order of first appearance.
 
-1. ARDS Definition Task Force, Ranieri VM, Rubenfeld GD, et al. Acute respiratory distress syndrome: the Berlin Definition. JAMA. 2012;307:2526-2533. doi:10.1001/jama.2012.5669. PMID: 22797452.
-
-2. Bellani G, Laffey JG, Pham T, et al. Epidemiology, Patterns of Care, and Mortality for Patients With Acute Respiratory Distress Syndrome in Intensive Care Units in 50 Countries. JAMA. 2016;315:788-800. doi:10.1001/jama.2016.0291. PMID: 26903337.
-
-3. Wang Y, Chen L, Yao C, et al. Early plasma proteomic biomarkers and prediction model of acute respiratory distress syndrome after cardiopulmonary bypass: a prospective nested cohort study. Int J Surg. 2023;109:2561-2573. doi:10.1097/js9.0000000000000434. PMID: 37528797.
-
-4. Du M, Garcia JGN, Christie JD, et al. Integrative omics provide biological and clinical insights into acute respiratory distress syndrome. Intensive Care Med. 2021;47:761-771. doi:10.1007/s00134-021-06410-5. PMID: 34032881.
-
-5. Chernet D, Rosa S D S, Kormish J, et al. A103-03 The Impact of One-Lung Ventilation on Development of Postoperative Respiratory Failure During Lung Surgery: A Proteomic Approach for Uncovering Biomarkers. Am J Respir Crit Care Med. 2026;212(Supplement_1):aamag162.4663. doi:10.1093/ajrccm/aamag162.4663.
-
-6. Ferkingstad E, Sulem P, Atlason BA, et al. Large-scale integration of the plasma proteome with genetics and disease. Nat Genet. 2021;53:1712-1721. doi:10.1038/s41588-021-00978-w. PMID: 34857953.
-
-7. Sun BB, Maranville JC, Peters JE, et al. Genomic atlas of the human plasma proteome. Nature. 2018;558:73-79. doi:10.1038/s41586-018-0175-2. PMID: 29875488.
-
-8. Sun BB, Chiou J, Traylor M, et al. Plasma proteomic associations with genetics and health in the UK Biobank. Nature. 2023;622:329-338. doi:10.1038/s41586-023-06592-6. PMID: 37794186.
-
-9. Sollis E, Mosaku A, Abid A, et al. The NHGRI-EBI GWAS Catalog: knowledgebase and deposition resource. Nucleic Acids Res. 2023;51:D977-D985. doi:10.1093/nar/gkac1010. PMID: 36350656.
-
-10. Hemani G, Zheng J, Elsworth B, et al. The MR-Base platform supports systematic causal inference across the human phenome. Elife. 2018;7:e34408. doi:10.7554/elife.34408. PMID: 29846171.
-
-11. Skrivankova VW, Richmond RC, Woolf BAR, et al. Strengthening the Reporting of Observational Studies in Epidemiology Using Mendelian Randomization: The STROBE-MR Statement. JAMA. 2021;326:1614-1621. doi:10.1001/jama.2021.18236. PMID: 34698778.
-
-12. Giambartolomei C, Vukcevic D, Schadt EE, et al. Bayesian test for colocalisation between pairs of genetic association studies using summary statistics. PLoS Genet. 2014;10:e1004383. doi:10.1371/journal.pgen.1004383. PMID: 24830394.
-
-13. Wang G, Sarkar A, Carbonetto P, et al. A simple new approach to variable selection in regression, with application to genetic fine mapping. J R Stat Soc Series B Stat Methodol. 2020;82:1273-1300. doi:10.1111/rssb.12388. PMID: 37220626.
-
+1. ARDS Definition Task Force, Ranieri VM, Rubenfeld GD, Thompson BT, Ferguson ND, Caldwell E, et al. Acute respiratory distress syndrome: the Berlin Definition. JAMA. 2012;307:2526-2533. doi:10.1001/jama.2012.5669. PMID: 22797452.
+2. Bellani G, Laffey JG, Pham T, Fan E, Brochard L, Esteban A, et al. Epidemiology, Patterns of Care, and Mortality for Patients With Acute Respiratory Distress Syndrome in Intensive Care Units in 50 Countries. JAMA. 2016;315:788-800. doi:10.1001/jama.2016.0291. PMID: 26903337.
+3. Wang Y, Chen L, Yao C, Wang T, Wu J, Shang Y, et al. Early plasma proteomic biomarkers and prediction model of acute respiratory distress syndrome after cardiopulmonary bypass: a prospective nested cohort study. Int J Surg. 2023;109:2561-2573. doi:10.1097/js9.0000000000000434. PMID: 37528797.
+4. Du M, Garcia JGN, Christie JD, Xin J, Cai G, Meyer NJ, et al. Integrative omics provide biological and clinical insights into acute respiratory distress syndrome. Intensive Care Med. 2021;47:761-771. doi:10.1007/s00134-021-06410-5. PMID: 34032881.
+5. Chernet D, Rosa SDS, Kormish J, Gauvin E, Toles J, Zahedi R, et al. A103-03 The Impact of One-Lung Ventilation on Development of Postoperative Respiratory Failure During Lung Surgery: A Proteomic Approach for Uncovering Biomarkers [abstract]. Am J Respir Crit Care Med. 2026;212(Suppl 1):aamag162.4663. doi:10.1093/ajrccm/aamag162.4663.
+6. Ferkingstad E, Sulem P, Atlason BA, Sveinbjornsson G, Magnusson MI, Styrmisdottir EL, et al. Large-scale integration of the plasma proteome with genetics and disease. Nat Genet. 2021;53:1712-1721. doi:10.1038/s41588-021-00978-w. PMID: 34857953.
+7. Sun BB, Maranville JC, Peters JE, Stacey D, Staley JR, Blackshaw J, et al. Genomic atlas of the human plasma proteome. Nature. 2018;558:73-79. doi:10.1038/s41586-018-0175-2. PMID: 29875488.
+8. Sun BB, Chiou J, Traylor M, Benner C, Hsu Y, Richardson TG, et al. Plasma proteomic associations with genetics and health in the UK Biobank. Nature. 2023;622:329-338. doi:10.1038/s41586-023-06592-6. PMID: 37794186.
+9. Sollis E, Mosaku A, Abid A, Buniello A, Cerezo M, Gil L, et al. The NHGRI-EBI GWAS Catalog: knowledgebase and deposition resource. Nucleic Acids Res. 2023;51:D977-D985. doi:10.1093/nar/gkac1010. PMID: 36350656.
+10. Hemani G, Zheng J, Elsworth B, Wade KH, Haberland V, Baird D, et al. The MR-Base platform supports systematic causal inference across the human phenome. Elife. 2018;7:e34408. doi:10.7554/elife.34408. PMID: 29846171.
+11. Skrivankova VW, Richmond RC, Woolf BAR, Yarmolinsky J, Davies NM, Swanson SA, et al. Strengthening the Reporting of Observational Studies in Epidemiology Using Mendelian Randomization: The STROBE-MR Statement. JAMA. 2021;326:1614-1621. doi:10.1001/jama.2021.18236. PMID: 34698778.
+12. Giambartolomei C, Vukcevic D, Schadt EE, Franke L, Hingorani AD, Wallace C, et al. Bayesian test for colocalisation between pairs of genetic association studies using summary statistics. PLoS Genet. 2014;10:e1004383. doi:10.1371/journal.pgen.1004383. PMID: 24830394.
+13. Wang G, Sarkar A, Carbonetto P, Stephens M. A simple new approach to variable selection in regression, with application to genetic fine mapping. J R Stat Soc Series B Stat Methodol. 2020;82:1273-1300. doi:10.1111/rssb.12388. PMID: 37220626.
 14. Boyle EA, Li YI, Pritchard JK. An Expanded View of Complex Traits: From Polygenic to Omnigenic. Cell. 2017;169:1177-1186. doi:10.1016/j.cell.2017.05.038. PMID: 28622505.
-
-15. Brion MJ, Shakhbazov K, Visscher PM. Calculating statistical power in Mendelian randomization studies. Int J Epidemiol. 2013;42:1497-1501. doi:10.1093/ije/dyt179. PMID: 24159078.
-
-16. 1000 Genomes Project Consortium, Auton A, Brooks LD, et al. A global reference for human genetic variation. Nature. 2015;526:68-74. doi:10.1038/nature15393. PMID: 26432245.
-
-17. Guillen-Guio B, Suarez-Pajes E, Tosco-Herrera E, et al. Genome-wide association study of susceptibility to acute respiratory distress syndrome. EBioMedicine. 2025;120:105951. doi:10.1016/j.ebiom.2025.105951. PMID: 41033104.
-
-18. Benjamini Y, Hochberg Y. Controlling the false discovery rate: a practical and powerful approach to multiple testing. J R Stat Soc Series B Stat Methodol. 1995;57(1):289-300. doi:10.1111/j.2517-6161.1995.tb02031.x.
-
-19. Ritchie ME, Phipson B, Wu D, et al. limma powers differential expression analyses for RNA-sequencing and microarray studies. Nucleic Acids Res. 2015;43:e47. doi:10.1093/nar/gkv007. PMID: 25605792.
-
-20. Wu T, Hu E, Xu S, et al. clusterProfiler 4.0: A universal enrichment tool for interpreting omics data. Innovation (Camb). 2021;2:100141. doi:10.1016/j.xinn.2021.100141. PMID: 34557778.
-
+15. Brion MJA, Shakhbazov K, Visscher PM. Calculating statistical power in Mendelian randomization studies. Int J Epidemiol. 2013;42:1497-1501. doi:10.1093/ije/dyt179. PMID: 24159078.
+16. 1000 Genomes Project Consortium, Auton A, Brooks LD, Durbin RM, Garrison EP, Kang HM, et al. A global reference for human genetic variation. Nature. 2015;526:68-74. doi:10.1038/nature15393. PMID: 26432245.
+17. Guillen-Guio B, Suarez-Pajes E, Tosco-Herrera E, Hernandez-Beeftink T, Lorenzo-Salazar JM, Chang D, et al. Genome-wide association study of susceptibility to acute respiratory distress syndrome. EBioMedicine. 2025;120:105951. doi:10.1016/j.ebiom.2025.105951. PMID: 41033104.
+18. Benjamini Y, Hochberg Y. Controlling the false discovery rate: a practical and powerful approach to multiple testing. J R Stat Soc Series B Stat Methodol. 1995;57:289-300. doi:10.1111/j.2517-6161.1995.tb02031.x.
+19. Ritchie ME, Phipson B, Wu D, Hu Y, Law CW, Shi W, et al. limma powers differential expression analyses for RNA-sequencing and microarray studies. Nucleic Acids Res. 2015;43:e47. doi:10.1093/nar/gkv007. PMID: 25605792.
+20. Wu T, Hu E, Xu S, Chen M, Guo P, Dai Z, et al. clusterProfiler 4.0: A universal enrichment tool for interpreting omics data. Innovation (Camb). 2021;2:100141. doi:10.1016/j.xinn.2021.100141. PMID: 34557778.
 21. Liu W, Liu Y, Zeng Z. The Identification and Experimental Validation of Monocyte/Macrophage-Related Inflammatory Hub Genes in Ventilator-Induced Lung Injury. Cureus. 2026;18:e112627. doi:10.7759/cureus.112627. PMID: 42597971.
-
-22. Chernet D. Effect of one-lung ventilation in developing postoperative respiratory failure after lung resection surgery [thesis]. 2026. http://hdl.handle.net/1993/39952. Reports the same nested case-control study as reference 5, not an independent replication.
+22. Chernet D. Effect of one-lung ventilation in developing postoperative respiratory failure after lung resection surgery. M.Sc. Thesis, University of Manitoba. 2026. Available from: http://hdl.handle.net/1993/39952.
 
 ---
 

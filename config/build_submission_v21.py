@@ -177,7 +177,7 @@ t3_rows = [
     ["Overlap", "Permutations", "10,000",
      "Size-matched random gene sets"],
     ["Overlap", "Permutation p", "≤1×10⁻⁴",
-     "Resolution floor; null median 0 [0, 0]"],
+     "Resolution floor; null median 0, 95% interval 0 to 0"],
     ["Overlap", "Null distribution", "Degenerate at zero",
      "No null density retained"],
     ["Overlap", "Common ortholog universe", "13,013", "Human ortholog space"],
@@ -560,12 +560,85 @@ for i, (old, new) in enumerate(REPLACEMENTS, 1):
                  % (i, n, old[:100]))
     out = out.replace(old, new, 1)
 
-# PLOS reference-list format: "1. Author..." not "[1]. Author...". In-text
-# citations stay bracketed. Restrict the conversion to the reference section so
-# that numbered Limitations items are untouched.
-head, refs = out.split("## 7. References", 1)
-refs = re.sub(r"(?m)^\[(\d+)\]\.", r"\1.", refs)
-out = head + "## 7. References" + refs
+# ---------------------------------------------------------------------------
+# Reference verification fixes (Round 7). Each anchor is a citation-content
+# mismatch or a formatting defect found by re-reading the cited source, not by
+# re-reading our own text.
+# ---------------------------------------------------------------------------
+REF_FIXES: list[tuple[str, str]] = [
+    # [4] Du 2021 is an ARDS GWAS meta-analysis; it does not propose molecular
+    # subphenotypes. Its abstract reports 1,250 European cases / 1,583 controls
+    # and a susceptibility locus at 12p13.2 (BORCS5/DUSP16).
+    ("early biomarkers `[3]`, while integrative omics studies have proposed\n"
+     "molecular subphenotypes `[4]`.",
+     "early biomarkers `[3]`, while integrative omics studies of ARDS have\n"
+     "nominated a susceptibility locus and candidate genes `[4]`."),
+    # "A larger study" is imprecise: [4] has more cases but fewer controls, so
+    # total N is smaller. State both denominators instead of an adjective.
+    ("the largest directly usable ARDS GWAS has 716 cases and 4,399 controls, and a larger\n"
+     "study exists but without publicly downloadable full summary statistics `[4]`;",
+     "the largest directly usable ARDS GWAS has 716 cases and 4,399 controls, and a larger\n"
+     "meta-analysis exists (1,250 European cases but only 1,583 controls) whose full\n"
+     "summary statistics were not publicly available to us `[4]`;"),
+    ("a larger study exists `[4]` but its full statistics\n"
+     "are not public, and its case fraction and phenotype are not compatible with the\n"
+     "current projection.",
+     "a larger meta-analysis exists `[4]` (1,250 European cases, 1,583 controls) but its\n"
+     "full summary statistics were not publicly available to us, and its case fraction\n"
+     "and phenotype are not compatible with the current projection."),
+    # [21] integrated seven mouse lung datasets after batch correction; the
+    # assertion that it "reused overlapping" datasets is not in the source and is
+    # not something this re-analysis verified.
+    ("A recent ventilator-induced lung injury study reused overlapping GEO datasets\n"
+     "to nominate inflammatory hub genes `[21]`, and the CAPS cohort built a plasma\n"
+     "proteomic prediction model for CPB-ARDS `[3]`. We do not reproduce either\n"
+     "gene set or prediction model, do not claim external validation of CAPS, and do\n"
+     "not re-use their numerical results;",
+     "A recent ventilator-induced lung injury study integrated seven mouse lung\n"
+     "transcriptomic datasets to nominate inflammatory hub genes `[21]`, and a\n"
+     "prospective CPB cohort built a plasma proteomic prediction model for CPB-ARDS\n"
+     "`[3]`. We do not reproduce either gene set or prediction model, do not claim\n"
+     "external validation of that model, and do not re-use their numerical results;"),
+    # CAPS is the name of the web nomogram built by [3]; calling it a cohort
+    # conflates model with cohort and the acronym is never expanded.
+    ("no Berlin ARDS phenotyping, no CAPS external validation and no AUC reproduction.",
+     "no Berlin ARDS phenotyping, no external validation of that CPB-ARDS prediction\n"
+     "model and no AUC reproduction."),
+    # The thesis note belongs in the body, where the sharing of the study is
+    # disclosed; a reference entry is not the place for editorial commentary.
+    ("proteomics report [5] (with its companion thesis [22]).",
+     "proteomics report [5] and in the companion M.Sc. thesis reporting the same\n"
+     "nested case-control study [22]."),
+    # A probability interval written in square brackets reads as a citation.
+    ("the null median was 0 with 95% interval [0, 0], it is reported",
+     "the null median was 0 with 95% interval 0 to 0, it is reported"),
+]
+
+for i, (old, new) in enumerate(REF_FIXES, 1):
+    n = out.count(old)
+    if n != 1:
+        sys.exit("ABORT: reference fix %d anchor occurs %d times (expected 1): %.110s"
+                 % (i, n, old[:110]))
+    out = out.replace(old, new, 1)
+
+# ---------------------------------------------------------------------------
+# Reference list rebuilt from verified metadata. PLOS style is "1. Author...",
+# first six authors then et al.; a thesis follows the PLOS thesis example
+# (degree, institution, year, URL); a meeting abstract is flagged as such.
+# ---------------------------------------------------------------------------
+REFS_TSV = ROOT / "draft/manuscript/references_verified_final.tsv"
+if not REFS_TSV.exists():
+    sys.exit("ABORT: verified reference table missing: %s" % REFS_TSV)
+with open(REFS_TSV, encoding="utf-8", newline="") as _fh:
+    _rows = list(csv.DictReader(_fh, delimiter="\t"))
+if [int(r["n"]) for r in _rows] != list(range(1, 23)):
+    sys.exit("ABORT: verified reference table is not 1..22")
+_ref_block = "\n".join("%d. %s" % (int(r["n"]), r["citation"].strip()) for r in _rows)
+
+out = (out.split("## 7. References", 1)[0]
+       + "## 7. References\n\n"
+       + "References are numbered in order of first appearance.\n\n"
+       + _ref_block + "\n")
 
 # Append the item-level Supporting Information captions at the very end, as
 # PLOS requires. Avoid a duplicate heading.

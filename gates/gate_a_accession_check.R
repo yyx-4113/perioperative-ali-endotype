@@ -81,4 +81,4 @@ fwrite(d[, .(accession, status, verified_on, eligible, reason)],
        "gates/gate_a_report.tsv", sep = "\t")
 cat(sprintf("Gate A: eligible = %d | blocked/anchor = %d | report -> gates/gate_a_report.tsv\n",
             d[eligible == TRUE, .N], d[eligible == FALSE, .N]))
-cat("Gate A: PASS (data-availability assertions satisfied; MIMIC remains locked while pending).\n")
+cat("Gate A: PASS (data-availability assertions satisfied; MIMIC remains locked: credentialing declined, no data use agreement signed).\n")

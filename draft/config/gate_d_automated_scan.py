@@ -998,6 +998,71 @@ else:
       "PASS" if "G2" not in _figsrc and "refused" not in _figsrc else "FAIL",
       "Figure 1 source must not contain G2 or 'refused'")
 
+    # --- Round 7: reference verification -----------------------------------
+    # Every entry below was re-read against Crossref/PubMed/DSpace; these
+    # assertions freeze the corrections so a later rebuild cannot silently
+    # reintroduce the errors they replaced.
+    _refs_tsv = DRAFT / "manuscript/references_verified_final.tsv"
+    _tsv_lines = (_refs_tsv.read_text(encoding="utf-8").strip().splitlines()
+                  if _refs_tsv.exists() else [])
+    F("r7_reference_verification_table",
+      "PASS" if len(_tsv_lines) == 23 else "FAIL",
+      "authoritative 22-row table with source and verification date")
+
+    _refsec7 = v21.split("## 7. References", 1)[1].split(
+        "## Supporting Information", 1)[0]
+    _entries7 = re.findall(r"(?m)^(\d+)\. (.+)$", _refsec7)
+    _bad_et = []
+    for _n, _e in _entries7:
+        if " et al." in _e:
+            _authors7 = _e.split(" et al.")[0]
+            _cnt = len([a for a in _authors7.split(",") if a.strip()])
+            if _cnt != 6:
+                _bad_et.append("%s:%d" % (_n, _cnt))
+    F("r7_reference_six_authors_then_et_al",
+      "PASS" if not _bad_et and len(_entries7) == 22 else "FAIL",
+      "PLOS lists six authors then et al.; offenders=%s" % (_bad_et or "none"))
+
+    F("r7_ref5_flagged_as_abstract",
+      "PASS" if "[abstract]" in _refsec7 else "FAIL",
+      "the ATS meeting abstract must be labelled in the reference list")
+
+    F("r7_ref22_thesis_style",
+      "PASS" if "M.Sc. Thesis, University of Manitoba" in _refsec7
+      and "hdl.handle.net/1993/39952" in _refsec7 else "FAIL",
+      "PLOS thesis example: degree, institution, year, URL")
+
+    F("r7_ref22_no_editorial_note",
+      "PASS" if "not an independent replication" not in _refsec7 else "FAIL",
+      "the shared-study disclosure belongs in the body, not the reference list")
+
+    F("r7_ref4_both_denominators",
+      "PASS" if "1,250 European cases" in v21 and "1,583 controls" in v21 else "FAIL",
+      "[4] has more cases but far fewer controls; an adjective is not enough")
+
+    _caps7 = [t for t in ("CAPS cohort", "external validation of CAPS")
+              if t in v21]
+    F("r7_undefined_caps_acronym_removed",
+      "PASS" if not _caps7 else "FAIL", "hits=%s" % (_caps7 or "none"))
+
+    F("r7_unsupported_overlap_claim_removed",
+      "PASS" if "reused overlapping GEO datasets" not in v21 else "FAIL",
+      "[21] integrated seven datasets after batch correction; overlap is unverified")
+
+    F("r7_no_square_bracket_interval",
+      "PASS" if "[0, 0]" not in v21 else "FAIL",
+      "a probability interval in square brackets reads as a citation")
+
+    _tsv_dois = []
+    for _line in _tsv_lines[1:]:
+        _cols = _line.split("\t")
+        if len(_cols) > 2 and _cols[2].strip():
+            _tsv_dois.append(_cols[2].strip())
+    _missing_doi = [d for d in _tsv_dois if d not in _refsec7]
+    F("r7_dois_match_verified_table",
+      "PASS" if not _missing_doi else "FAIL",
+      "%d DOIs checked; missing=%s" % (len(_tsv_dois), _missing_doi or "none"))
+
 F("v2.1_docx_exists", "PASS" if V21DOCX.exists() else "FAIL",
   "v2.1 DOCX for upload: %s" % ("present" if V21DOCX.exists() else "missing"))
 F("v2.1_builder_exists",
@@ -1026,6 +1091,27 @@ if V21DOCX.exists():
           and all(t in _dt for t in _need21) else "FAIL",
           "tables=%d bad=%s refs=%d"
           % (len(_d21.tables), _bad21, len(_rn21)))
+
+        # The Markdown is hard-wrapped at ~80 characters. If the DOCX builder
+        # ever regresses to one paragraph per source line, body prose is
+        # published as ~73-character paragraphs; a paragraph count that is far
+        # above the true paragraph count catches that.
+        _paras21 = [x for x in (p.text for p in _d21.paragraphs) if x.strip()]
+        F("r7_docx_not_line_wrapped",
+          "PASS" if 110 <= len(_paras21) <= 200 else "FAIL",
+          "non-empty paragraphs=%d (one per Markdown line would be ~377)"
+          % len(_paras21))
+
+        _orphans21 = [x for x in _paras21
+                      if re.match(r"^(and|or|but|which|that|with|for|of|to|in)\s",
+                                  x)]
+        F("r7_docx_no_orphan_continuation",
+          "PASS" if not _orphans21 else "FAIL",
+          "hits=%s" % ([x[:40] for x in _orphans21[:3]] or "none"))
+
+        F("r7_docx_no_backticks",
+          "PASS" if "`" not in _dt else "FAIL",
+          "literal backticks must not reach the submitted Word file")
     except Exception as _e:  # pragma: no cover
         F("v2.1_docx_tables_and_content", "FAIL", "cannot read DOCX: %s" % _e)
 
