@@ -25,6 +25,10 @@ on:
         default: "no"
         type: choice
         options: ["no", "yes"]
+      parent_id:
+        description: "Published deposition id of the latest version, to mint a new version under the SAME concept DOI (blank = independent deposit)"
+        required: false
+        default: ""
       reuse_id:
         description: "Deposition id to reuse (a draft left by an earlier attempt); blank for a new one"
         required: false
@@ -70,6 +74,7 @@ jobs:
           TAG: ${{ steps.t.outputs.tag }}
           VERSION: ${{ steps.t.outputs.version }}
           PUBLISH: ${{ github.event_name == 'release' && 'yes' || inputs.publish }}
+          PARENT_ID: ${{ inputs.parent_id }}
           REUSE_ID: ${{ inputs.reuse_id }}
         run: |
           set -euo pipefail
