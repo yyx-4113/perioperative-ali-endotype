@@ -25,6 +25,10 @@ on:
         default: "no"
         type: choice
         options: ["no", "yes"]
+      reuse_id:
+        description: "Deposition id to reuse (a draft left by an earlier attempt); blank for a new one"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -66,6 +70,7 @@ jobs:
           TAG: ${{ steps.t.outputs.tag }}
           VERSION: ${{ steps.t.outputs.version }}
           PUBLISH: ${{ github.event_name == 'release' && 'yes' || inputs.publish }}
+          REUSE_ID: ${{ inputs.reuse_id }}
         run: |
           set -euo pipefail
           python3 scripts/zenodo_deposit.py | tee -a "$GITHUB_STEP_SUMMARY"

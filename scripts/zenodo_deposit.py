@@ -118,10 +118,23 @@ def main() -> int:
 
     # Idempotency: a half-finished draft from an earlier attempt is reused
     # rather than duplicated, so a retry cannot leave an orphan deposit behind.
-    dep = find_open_draft(token, meta["title"])
+    reuse_id = os.environ.get("REUSE_ID", "").strip()
+    dep = None
+    if reuse_id:
+        dep = call("GET", "%s/deposit/depositions/%s" % (API, reuse_id), token)
+        if dep.get("submitted"):
+            sys.stderr.write(
+                "deposition %s is already published (doi=%s); refusing to "
+                "reuse it -- omit REUSE_ID to mint a new version.\n"
+                % (reuse_id, dep.get("doi", "?")))
+            return 2
+        print("reusing draft       = id %s (REUSE_ID)" % reuse_id)
+    else:
+        dep = find_open_draft(token, meta["title"])
+        if dep:
+            print("reusing draft       = id %s (matched by title)" % dep["id"])
     if dep:
         dep_id, links = dep["id"], dep["links"]
-        print("reusing draft       = id %s (earlier attempt)" % dep_id)
         for existing in dep.get("files", []):
             call("DELETE", existing["links"]["self"], token)
             print("removed stale file  = %s" % existing.get("filename", "?"))
@@ -137,7 +150,7 @@ def main() -> int:
     bucket = links["bucket"]
     upload_url = "%s/%s" % (bucket.rstrip("/"), archive.name)
     call("PUT", upload_url, token, data=archive.read_bytes(),
-         content_type="application/zip")
+         content_type="application/octet-stream")
     print("uploaded            = %s (%.1f MiB)"
           % (archive.name, archive.stat().st_size / 1048576))
 
