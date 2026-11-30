@@ -56,6 +56,8 @@ SCAN = [
     DRAFT / "manuscript" / "submission" / "submission_checklist.md",
     DRAFT / "manuscript" /
     "shared-cxcl8-genetic-signals-model-dependent_plosone_v1.3.md",
+    DRAFT / "manuscript" /
+    "shared-cxcl8-genetic-signals-model-dependent_plosone_v1.4.md",
 ]
 
 # Prohibited phrasings cumulative from outline section 10 + Gate D section 2.
@@ -595,6 +597,95 @@ F("v1.3_no_superseded_doi",
                          - {dep_doi, dep_concept}) else "FAIL",
   "only the minted version and concept DOIs appear")
 
+# --- 5i. PLOS ONE v1.4 figure/caption + concept-DOI derivative ------------
+# Contract: the file must equal the builder's output from v1.3, the declared
+# spans must be the only changes, and PLOS's own figure rules must hold in the
+# generated text (ascending first citation, caption after first citing
+# paragraph, filename == label). Expectations are read from the caption file
+# and the deposit record; no DOI or figure label is hardcoded as an expectation.
+v14_path = (DRAFT / "manuscript" /
+            "shared-cxcl8-genetic-signals-model-dependent_plosone_v1.4.md")
+v14 = v14_path.read_text(encoding="utf-8") if v14_path.is_file() else ""
+v14_body = v14.split("## 1. Introduction")[1].split("## 10. References")[0] \
+    if v14 else ""
+
+_b14_spec = importlib.util.spec_from_file_location(
+    "build_plosone_v14", ROOT / "config" / "build_plosone_v14.py")
+b14 = importlib.util.module_from_spec(_b14_spec)
+try:
+    _b14_spec.loader.exec_module(b14)
+    b14_error = ""
+except SystemExit as exc:
+    b14, b14_error = None, str(exc)
+
+rebuilt14, undo14 = (b14.apply(v13) if b14 else ("", []))
+F("v1.4_matches_declared_builder",
+  "PASS" if b14 and v14 and rebuilt14 == v14 else "FAIL",
+  "declared_spans=%s builder=config/build_plosone_v14.py %s"
+  % (len(b14.SPANS) if b14 else "import-failed", b14_error))
+
+back14 = rebuilt14
+for _i, _j, _orig in reversed(undo14):
+    back14 = back14[: _i] + _orig + back14[_j:]
+F("v1.4_blast_radius_is_declared_spans_only",
+  "PASS" if b14 and back14 == v13 else "FAIL",
+  "reversing the declared spans restores v1.3 byte-for-byte")
+
+_firsts = [v14_body.find("Fig %d" % n) for n in (1, 2, 3)]
+F("v1.4_figure_citations_ascending_first_appearance",
+  "PASS" if all(x >= 0 for x in _firsts) and _firsts == sorted(_firsts)
+  else "FAIL", "offsets=%s" % _firsts)
+
+_caps_ok = True
+_cap_detail = []
+if b14:
+    for n in (1, 2, 3):
+        cap = b14.CAPS[n]
+        first = v14_body.find("Fig %d" % n)
+        start = v14_body.find(cap)
+        adjacent = (first >= 0 and start > first
+                    and v14_body[first:start].count("\n\n") == 1
+                    and v14_body[first:start].endswith("\n\n"))
+        present = v14_body.count(cap) == 1
+        _caps_ok &= adjacent and present
+        _cap_detail.append("F%d=%s/%s" % (n, "1" if present else "0",
+                                          "adj" if adjacent else "NOT-adj"))
+F("v1.4_captions_follow_first_citing_paragraph",
+  "PASS" if _caps_ok else "FAIL", " ".join(_cap_detail))
+
+_capfile = (DRAFT / "manuscript" / "figures" / "figure_captions.md")
+_caps_text = _capfile.read_text(encoding="utf-8") if _capfile.is_file() else ""
+# The builder folds each multi-line caption to one line, so compare against a
+# similarly folded copy of the source rather than the raw line breaks.
+_folded_caps = re.sub(r"\s+", " ", _caps_text)
+F("v1.4_caption_file_is_final",
+  "PASS" if "FINAL v1.0" in _caps_text
+  and all(c in _folded_caps for c in (b14.CAPS.values() if b14 else []))
+  else "FAIL", "caption source: %s" % _capfile.name if b14 else "builder failed")
+
+_v14_zen = set(re.findall(r"10\.5281/zenodo\.\d+", v14))
+F("v1.4_cites_concept_doi_only",
+  "PASS" if v14 and dep_concept and _v14_zen == {dep_concept}
+  and v14_body.count(dep_concept) == 1 else "FAIL",
+  "concept=%s cited=%s" % (dep_concept or "none", sorted(_v14_zen)))
+
+_stale = [s for s in ("DRAFT", "not yet cited", "v0.5.0-a-route-plosone-v1.2",
+                      "24671640") if s in v14]
+F("v1.4_has_no_stale_status_wording", "PASS" if v14 and not _stale else "FAIL",
+  "stale=%s" % (_stale or "none"))
+
+_figdir = DRAFT / "manuscript" / "figures"
+_pairs_ok, _pairs_detail = True, []
+for n in (1, 2, 3):
+    up = _figdir / ("Fig%d.png" % n)
+    src = sorted(_figdir.glob("figure%d_*.png" % n))
+    ok = (up.is_file() and len(src) == 1
+          and up.read_bytes() == src[0].read_bytes())
+    _pairs_ok &= ok
+    _pairs_detail.append("Fig%d=%s" % (n, "same" if ok else "MISSING/DIFF"))
+F("v1.4_upload_figure_files_match_source",
+  "PASS" if _pairs_ok else "FAIL", " ".join(_pairs_detail))
+
 st = subprocess.check_output(["git", "status", "--porcelain"], text=True).splitlines()
 F("working_tree_state", "INFO",
   "%d changed/untracked path(s); cleanliness is enforced by Gate E and the "
@@ -623,8 +714,8 @@ for f in findings:
     if f["check"] == "prohibited_phrase":
         print("  %-26s %s:%s  %s" % (f["status"], f["file"], f["line"], f["detail"]))
 print("\nGate D itself is NOT declared passed: competitor-status re-verification "
-      "and the figure callouts (open item B7) remain outside this scan. The "
-      "similarity check is performed by PLOS itself (Crossref Similarity "
-      "Check), the author's signature was applied 2026-11-28 and the Zenodo "
-      "DOI is verified against the deposit record, so those three are no "
-      "longer open.")
+      "remains outside this scan. The similarity check is performed by PLOS "
+      "itself (Crossref Similarity Check), the author's signature was applied "
+      "2026-11-28, the Zenodo DOI is verified against the deposit record, and "
+      "figure callouts/captions are asserted above (B7 closed), so those four "
+      "are no longer open.")

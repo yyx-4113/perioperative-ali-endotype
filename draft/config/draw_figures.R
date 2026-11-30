@@ -1,4 +1,4 @@
-# DRAFT 2026-11-08 — generate the three manuscript figures from artifacts.
+# FINAL 2026-11-30 — generate the three manuscript figures from artifacts.
 # Base R graphics only (no ggplot dependency). Run from project root; if the
 # path contains non-ASCII characters set W0_ROOT to an ASCII junction.
 #   W0_ROOT=C:/Users/Administrator/w0_manuscript_root Rscript draft/config/draw_figures.R
@@ -13,7 +13,7 @@ png(file.path(FIG, "figure1_flow_and_claim_boundaries.png"),
     width = 1500, height = 1050, res = 150)
 par(mar = c(1, 1, 3, 1))
 plot(0, 0, type = "n", xlim = c(0, 10), ylim = c(0, 10), axes = FALSE,
-     xlab = "", ylab = "", main = "Analysis flow and claim boundaries (DRAFT, not sealed)")
+     xlab = "", ylab = "", main = "Analysis flow and claim boundaries")
 dbox <- function(x0, y0, x1, y1, txt, fill, border = "grey30", cex = 0.72, lty = 1) {
   rect(x0, y0, x1, y1, col = fill, border = border, lwd = 1.4, lty = lty)
   text((x0 + x1) / 2, (y0 + y1) / 2, txt, cex = cex, col = "grey10")
@@ -45,8 +45,8 @@ dbox(0.3, 4.5, 9.7, 6.0,
 arw(5, 6.5, 5, 6.0)
 # layer 3
 dbox(0.3, 2.7, 9.7, 4.0,
-    paste("LAYER 3 (MIMIC-IV)  |  LOCKED: credentialing under review; no clinical clustering,",
-          "no Berlin ARDS phenotyping, no CAPS validation. Zero-retention rule applies.",
+    paste("LAYER 3 (MIMIC-IV)  |  LOCKED: credentialing refused 2026-11-17; G2 = No-Go;",
+          "no DUA, no clinical clustering, no Berlin phenotyping, no CAPS validation.",
           sep = "\n"),
     "#f0f0f0", border = "grey55", lty = 2)
 arw(5, 4.5, 5, 4.0, col = "grey60")
@@ -76,8 +76,8 @@ cols <- colorRampPalette(c("#ffffff", "#ffd9a0", "#e8663a", "#8b1a1a"))(64)
 png(file.path(FIG, "figure2_cxcl8_credible_set_pairs.png"),
     width = 1500, height = 900, res = 150)
 par(mfrow = c(2, 1), mar = c(3.2, 4.0, 2.4, 1.2))
-for (z in list(list(h3, "Official PP.H3 by credible-set pair (CXCL8 x neutrophil count)"),
-               list(h4, "Official PP.H4 by credible-set pair (18 pairs; shared pair CS1 x CS5)"))) {
+for (z in list(list(h3, "(A) Official PP.H3 by credible-set pair (CXCL8 x neutrophil count)"),
+               list(h4, "(B) Official PP.H4 by credible-set pair (18 pairs; shared pair CS1 x CS5)"))) {
   m <- z[[1]]
   image(seq_len(ncol(m)), seq_len(nrow(m)), t(m[nrow(m):1, , drop = FALSE]),
         col = cols, zlim = c(0, 1), axes = FALSE, xlab = "outcome credible set (cs_j)",
@@ -120,6 +120,15 @@ mtext(sprintf(paste("Null summary only: median 0, 95%% CI [0, 0]; %d size-matche
 mtext("Full null distribution NOT retained (no density drawn). Tissue/cell and species matching: NOT EXECUTABLE.",
       side = 1, line = 4.8, cex = 0.70, col = "grey25")
 dev.off()
+
+# PLOS ONE requires the uploaded figure file name to match the Fig label used
+# in the citation and caption. Keep the descriptive hashes source files and
+# write byte-identical Fig1/Fig2/Fig3 copies for upload.
+for (k in seq_len(3)) {
+  src <- dir(FIG, pattern = sprintf("^figure%d_.*\\.png$", k), full.names = TRUE)[1]
+  dst <- file.path(FIG, sprintf("Fig%d.png", k))
+  file.copy(src, dst, overwrite = TRUE)
+}
 
 cat("Figures written:\n")
 for (f in list.files(FIG, pattern = "\\.png$", full.names = TRUE))

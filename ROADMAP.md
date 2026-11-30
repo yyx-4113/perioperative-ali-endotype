@@ -570,3 +570,20 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **遗留**：B7（图注定稿后加正文 callout）为唯一阻塞项；Zenodo 每发布一次 GitHub Release 会由工作流再铸一个**版本 DOI**（concept DOI 不变），后续如需新版本直接 dispatch 该工作流即可。
 
 
+
+## 7.26 2026-11-30 图注定稿 + 正文图引用（B7 关闭）+ v1.4（概念 DOI）
+
+**触发**：作者指令「给正文图引用进行图注定稿」，并选定上一轮提出的方案——cast v0.5.1 版本 DOI、正文改引 concept DOI。
+
+| # | 动作 | 结果 |
+|---|---|---|
+| 1 | 图与图注的事实核对 | ✅ 逐张看图：`Fig1` 图像标题原带「DRAFT, not sealed」，Layer 3 原写「credentialing under review」（与 11-17 被拒、G2=No-Go 矛盾）。`Fig2` 无面板标签。三张 PNG 已在 MANIFEST，但 `figure_captions.md` 自述 DRAFT/未登记——稿件 §6 与图注文件互相矛盾 |
+| 2 | 图重绘 | ✅ `draft/config/draw_figures.R`：去掉 DRAFT 标题；Layer 3 改为「credentialing refused 2026-11-17; G2 = No-Go; no DUA…」；图 2 加 (A)/(B) 面板标签；另写字节相同的 `Fig1.png`–`Fig3.png` 以匹配 PLOS「文件名＝图标签」。已目视复核三张图 |
+| 3 | PLOS 图政策联网核实 | ✅ Submission Guidelines + Figures 页：图注在正文、紧跟首次引用段；标签 `Fig N`、标题 ≤15 词；图单独上传、文件名匹配；图内不得含图号/标题/图注；图注不得单独成文件。格式要求（TIFF/EPS、300–600 dpi、789–2250 px、<10 MB、NAAS）在 provisional accept 前豁免，记为录用后生产步骤 |
+| 4 | 图注定稿 | ✅ `figure_captions.md` 升为 FINAL v1.0，三段图注数值逐一对照 `layer1/coloc_susie_official_all_pairs.tsv`、`layer2/overlap_permutation.tsv` 与 `numeric_audit_trail.tsv`；无新增统计量、无升级结论 |
+| 5 | v1.4 构建 | ✅ `config/build_plosone_v14.py` 由 v1.3 生成，**7 处 span**（头部状态、§5 引言 + 图 1、§5.1 + 图 2、§5.3 + 图 3、§6、Limitations #10、§8 Data availability）。爆炸半径自证：撤销 7 处逐字节还原 v1.3；图注直接从 FINAL 图注文件读取、不重复手打；摘要 268 词、引用 1–21、`[A##]` 130→130 全不变 |
+| 6 | 概念 DOI 改造 | ✅ §8 不再写死版本 DOI 与 `v0.5.0` tag（写死必过期），改引 concept DOI `10.5281/zenodo.24671639`，版本/文件元数据指向 `zenodo_deposit.json` 与公开记录。头部不再提前出现 `Fig N` 字样，保证首次引用顺序 |
+| 7 | Gate D 新增 v1.4 断言 | ✅ 构建器重算一致、爆炸半径、首次引用升序、图注紧随引用段、图注文件为 FINAL、只引 concept DOI、无过期状态词、`FigN.png` 与源图逐字节一致 |
+| 8 | 元数据同步 | ✅ `title_page.md` 词数按已写明规则重算为 5081；`submission_checklist.md` B7/B8/B15 关闭，全部 B 项无 OPEN；`make_manifest.sh` CORE 纳入 v1.4、构建器与三个 `FigN.png` |
+
+**未做**：v0.5.1 版本 DOI 尚未铸造（下一步 §7.27）；未在投稿系统内做身份声明；competitor-status 人工复核仍由作者签字。

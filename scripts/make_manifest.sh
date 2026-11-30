@@ -147,6 +147,9 @@ CORE=(
   draft/manuscript/figures/figure1_flow_and_claim_boundaries.png
   draft/manuscript/figures/figure2_cxcl8_credible_set_pairs.png
   draft/manuscript/figures/figure3_jaccard_and_sensitivities.png
+  draft/manuscript/figures/Fig1.png
+  draft/manuscript/figures/Fig2.png
+  draft/manuscript/figures/Fig3.png
   draft/manuscript/figures/figure_captions.md
   draft/gate_d_automated_report.md
   # --- 2026-11-09: A-route content v1.0, supplement, submission package ----
@@ -158,10 +161,12 @@ CORE=(
   config/build_plosone_manuscript.py
   config/build_plosone_v12.py
   config/build_plosone_v13.py
+  config/build_plosone_v14.py
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_v1.0.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.1.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.2.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.3.md
+  draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.4.md
   draft/manuscript/supplement/supplementary_material.md
   draft/manuscript/supplement/supplement_index.tsv
   draft/manuscript/supplement/supplementary_numeric_audit.tsv
