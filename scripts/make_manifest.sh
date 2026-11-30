@@ -84,6 +84,7 @@ CORE=(
   config/decode_susie_verify.R
   config/decode_mr_nonukb.py
   config/decode_ards_power_forecast.py
+  config/power_approximation_sensitivity.py
   # --- 2026-11-07: real CRAN coloc/susieR environment + official verification ---
   config/fetch_coloc_susie_bins.py
   config/install_coloc_susie.R

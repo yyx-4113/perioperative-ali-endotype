@@ -5,7 +5,7 @@
 **Correspondence.** 960856791@qq.com
 
 ## Abstract
-Acute respiratory distress syndrome (ARDS) after surgery and critical illness remains common and lethal, yet genetic studies are constrained by difficult case ascertainment and small case counts. Whether cardiopulmonary bypass and one-lung ventilation are mechanistically separable endotypes is unresolved. **This study did not test that clinical question and analysed no perioperative patient data.** It was not prospectively registered. The primary question was reformulated post hoc after all analyses were complete and is disclosed: how model-dependent are colocalisation verdicts for plasma-protein *cis* signals, and how should endophenotype-level evidence be graded when the ARDS endpoint is underpowered? LD-clumped *cis* protein-quantitative-trait-locus instruments were used for two-sample Mendelian randomisation on the ARDS genome-wide association study (716 cases, 4,399 controls), with binary-outcome power calculations and reporting guided by STROBE-MR. Four outcome-selected endophenotype regions were re-tested with the official coloc and susieR implementations using 1000 Genomes European linkage disequilibrium. A pre-specified 112-test endophenotype panel, a 64-test replication panel, and paired transcriptomes with size-matched gene-ontology permutations were analysed under global multiplicity control. Eight-protein ARDS Mendelian randomisation was null, but the minimum detectable odds ratio was 1.89 at 80% power; the nulls are underpowered. Under a single-causal-variant model three regions supported distinct variants, whereas official multi-signal analysis identified one exploratory, outcome-selected CXCL8–neutrophil credible-set pair with a high shared-signal posterior; ENPP2–platelet remained H3-dominant. No test in the 112-test panel survived false-discovery-rate correction. In the replication panel 24 of 64 rows reused a source byte-identical to their discovery dataset, so 6 nominal replications were withdrawn, all traced to three OpenGWAS accession pairs; one distinct-source technical replication survives but overlaps UK Biobank, and the genuinely non-UK-Biobank attempt was null. Transcriptomic overlap was hypothesis-generating only, with a degenerate null. Colocalisation verdicts robust to prior choice were not robust to the causal-variant model. All clinical-causal and endotype-verification claims remain unsupported.
+Acute respiratory distress syndrome (ARDS) after surgery and critical illness remains common and lethal, yet genetic studies are constrained by difficult case ascertainment and small case counts. Whether cardiopulmonary bypass and one-lung ventilation are separable endotypes is unresolved. **This study did not test that clinical question and analysed no perioperative patient data.** It was not prospectively registered. The primary question was reformulated post hoc after all analyses were complete and is disclosed: how model-dependent are colocalisation verdicts for plasma-protein *cis* signals, and how should endophenotype-level evidence be graded when the ARDS endpoint is underpowered? LD-clumped *cis* protein-quantitative-trait-locus instruments were used for two-sample Mendelian randomisation on the ARDS genome-wide association study (716 cases, 4,399 controls), with binary-outcome power calculations and reporting guided by STROBE-MR. Four outcome-selected endophenotype regions were re-tested with the official coloc and susieR implementations using 1000 Genomes European linkage disequilibrium. A pre-specified 112-test endophenotype panel, a 64-test replication panel, and paired transcriptomes with size-matched gene-ontology permutations were analysed under global multiplicity control. Eight-protein ARDS Mendelian randomisation was null, but the minimum detectable odds ratio was 1.89–2.29 at 80% power depending on approximation; the nulls are underpowered. Under a single-causal-variant model three regions supported distinct variants, whereas official multi-signal analysis identified one exploratory, outcome-selected CXCL8–neutrophil credible-set pair with a high shared-signal posterior; ENPP2–platelet remained H3-dominant. No test in the 112-test panel survived false-discovery-rate correction. In the replication panel 24 of 64 rows reused a source byte-identical to their discovery dataset, so 6 nominal replications were withdrawn, all traced to three OpenGWAS accession pairs; one distinct-source technical replication survives but overlaps UK Biobank, and the genuinely non-UK-Biobank attempt was null. Transcriptomic overlap was hypothesis-generating only, with a degenerate null. Colocalisation verdicts robust to prior choice were not robust to the causal-variant model. All clinical-causal and endotype-verification claims remain unsupported.
 
 ## Abbreviations
 ARDS, acute respiratory distress syndrome; BH, Benjamini–Hochberg; CPB, cardiopulmonary bypass; *cis*-pQTL, *cis* protein quantitative trait locus; GO-BP, Gene Ontology biological process; IVW, inverse-variance weighted; LD, linkage disequilibrium; MR, Mendelian randomisation; OLV, one-lung ventilation; PP.H3 / PP.H4, posterior probability of distinct / shared causal variants; SuSiE, sum of single effects.
@@ -104,7 +104,7 @@ that no larger GWAS exists.
 
 MR used Wald ratios for single-instrument proteins and fixed-effect IVW for proteins with ≥3 instruments, and an **exploratory-only** designation for the two-instrument protein (PSME2). MR-Egger intercept tests were available for the three proteins with ≥3 instruments; one was borderline (HMOX1 intercept p = 0.053), and MR-PRESSO detected no outlier in any protein, so no distortion-corrected estimate was produced. Correction families were the 7-protein primary family (BH [18] and Bonferroni), global BH(112) for the endophenotype panel, BH(64) for the replication panel, and a parallel strict single-lead Wald track. No correction family was chosen after seeing outcome associations; the 7-protein primary family was designated following the instrument-count probe, as disclosed above.
 
-Colocalisation was computed first under the single-causal-variant assumption (`coloc.abf`) and then with the official coloc 5.2.3 / susieR 0.14.2 / coloc.susie implementation using exported 1000 Genomes European LD matrices for four endophenotype regions selected for outcome-side signal. The single-causal results were evaluated over a 27-point prior grid; the official multi-signal run used the package default p12 = 5×10⁻⁶ and no p12 sensitivity analysis was performed for its PP.H4. ΣPP = 1 was asserted for the nine single-causal ARDS coloc rows (S3 Table). LD eigenvalue diagnostics are reported in S4 Table, and the five disclosed implementation deviations are listed in S5 Table; implementation comparison checks are in S6 Table. The four regions were selected because they showed the strongest outcome-side association signal among eight pre-specified panel pairs; this selection is outcome-dependent and therefore exploratory. The SuSiE-style decomposition applied a ridge projection to enforce positive definiteness, whereas the official coloc.susie run used raw near-positive-semidefinite LD matrices (minimum eigenvalues −9.3×10⁻⁶ to −4.0×10⁻⁵; 37–168 negative eigenvalues per region). The small discrepancy between the two implementations therefore reflects both implementation and LD-preprocessing differences. Power used the mRnd binary-outcome formula with thresholds derived from archived artifacts.
+Colocalisation was computed first under the single-causal-variant assumption (`coloc.abf`) and then with the official coloc 5.2.3 / susieR 0.14.2 / coloc.susie implementation using exported 1000 Genomes European LD matrices for four endophenotype regions selected for outcome-side signal. The single-causal results were evaluated over a 27-point prior grid; the official multi-signal run used the package default p12 = 5×10⁻⁶ and no p12 sensitivity analysis was performed for its PP.H4. ΣPP = 1 was asserted for the nine single-causal ARDS coloc rows (S3 Table). LD eigenvalue diagnostics are reported in S4 Table, and the five disclosed implementation deviations are listed in S5 Table; implementation comparison checks are in S6 Table. The four regions were selected because they showed the strongest outcome-side association signal among eight pre-specified panel pairs; this selection is outcome-dependent and therefore exploratory. The SuSiE-style decomposition applied a ridge projection to enforce positive definiteness, whereas the official coloc.susie run used raw near-positive-semidefinite LD matrices (minimum eigenvalues −9.3×10⁻⁶ to −4.0×10⁻⁵; 37–168 negative eigenvalues per region). The small discrepancy between the two implementations therefore reflects both implementation and LD-preprocessing differences. Power used the mRnd binary-outcome first-order formula. Because that formulation applies a probability-scale variance to an odds ratio, the logistic delta-method variance for a binary outcome (1/(N·K·(1−K)·R²)) was computed alongside it, and both are reported with the case counts each implies.
 
 Replication required a per-SNP beta/SE comparison between replication and
 discovery GWAS; byte-identical re-uploads were classified
@@ -273,18 +273,18 @@ All **8** proteins were null (Table 4).
 
 **Table 4. cis instruments, variance explained, MR estimates and power.**
 
-| Protein | cis leads | IVs | Method | Role | R² | Minimum OR (80%) | OR (95% CI) | p |
-|---|---|---|---|---|---|---|---|---|
-| ANXA1 | 1 | 1 | Wald | PRIMARY | 0.00574522 | 2.624 | 0.286–1.848 | 0.5023 |
-| CXCL8 | 1 | 1 | Wald | PRIMARY | 0.00092290 | 4.343 | 0.034–2.283 | 0.2329 |
-| ENPP2 | 5 | 5 | IVW (fixed) | PRIMARY | 0.01862801 | 1.895 | 0.631–2.235 | 0.5948 |
-| HMOX1 | 3 | 3 | IVW (fixed) | PRIMARY | 0.00453522 | 2.818 | 0.198–3.141 | 0.7364 |
-| MMP9 | 1 | 1 | Wald | PRIMARY | 0.00251438 | 3.361 | 0.042–1.417 | 0.1163 |
-| PSME2 | 2 | 2 | IVW (fixed) | EXPLORATORY_ONLY | 0.00602839 | 2.587 | 0.522–4.791 | 0.4172 |
-| TLR2 | 1 | 1 | Wald | PRIMARY | 0.00111345 | 4.167 | 0.163–61.848 | 0.4450 |
-| TXNDC5 | 5 | 5 | IVW (fixed) | PRIMARY | 0.01585895 | 1.973 | 0.545–2.292 | 0.7615 |
+| Protein | cis leads | IVs | Method | Role | R² | Minimum OR (80%), first-order | Minimum OR (80%), logistic | OR (95% CI) | p |
+|---|---|---|---|---|---|---|---|---|---|
+| ANXA1 | 1 | 1 | Wald | PRIMARY | 0.00574522 | 2.624 | 4.435 | 0.286–1.848 | 0.5023 |
+| CXCL8 | 1 | 1 | Wald | PRIMARY | 0.00092290 | 4.343 | 41.114 | 0.034–2.283 | 0.2329 |
+| ENPP2 | 5 | 5 | IVW (fixed) | PRIMARY | 0.01862801 | 1.895 | 2.287 | 0.631–2.235 | 0.5948 |
+| HMOX1 | 3 | 3 | IVW (fixed) | PRIMARY | 0.00453522 | 2.818 | 5.347 | 0.198–3.141 | 0.7364 |
+| MMP9 | 1 | 1 | Wald | PRIMARY | 0.00251438 | 3.361 | 9.502 | 0.042–1.417 | 0.1163 |
+| PSME2 | 2 | 2 | IVW (fixed) | EXPLORATORY_ONLY | 0.00602839 | 2.587 | 4.281 | 0.522–4.791 | 0.4172 |
+| TLR2 | 1 | 1 | Wald | PRIMARY | 0.00111345 | 4.167 | 29.472 | 0.163–61.848 | 0.4450 |
+| TXNDC5 | 5 | 5 | IVW (fixed) | PRIMARY | 0.01585895 | 1.973 | 2.451 | 0.545–2.292 | 0.7615 |
 
-*PSME2 had two instruments and is exploratory only; it is excluded from the 7-protein primary correction family. The minimum detectable OR at 80% power was 1.894674 at ENPP2's combined cis R² = 0.01862801. Detecting OR ≤ 1.5 / 1.3 / 1.2 would require 2,185 / 5,852 / 12,885 cases with the best instrument basis, or 7,918 / 21,206 / 46,694 with the median basis; the case fraction is fixed at 0.14. Full instrument-level values are archived in the Layer 1 artifacts.*
+*PSME2 had two instruments and is exploratory only; it is excluded from the 7-protein primary correction family. Two power approximations are reported because they diverge as the instrument weakens. The first-order probability-scale value (mRnd, reference 15) was 1.894674 for ENPP2 at combined cis R² = 0.01862801; the logistic delta-method value for a binary outcome, which uses the asymptotic variance 1/(N·K·(1−K)·R²), was 2.286904 for the same design. Their ratio runs from 0.83 for ENPP2 to 0.11 for CXCL8, so the first-order figure is an optimistic bound and the logistic figure is the conservative one. Detecting OR ≤ 1.5 / 1.3 / 1.2 requires 2,185 / 5,852 / 12,885 cases under the first-order approximation and 2,981 / 7,118 / 14,739 under the logistic one with the best instrument basis; the median basis requires 7,918 / 21,206 / 46,694 and 10,800 / 25,794 / 53,413. The case fraction is fixed at 0.14 throughout, so each case count implies a proportionally larger at-risk control number. Instrument-level values are in the archived analysis files listed under Data availability.*
 
 Three correction families are reported separately and must not be mixed (Table 5):
 
@@ -315,10 +315,21 @@ tests null" is accurate **only after multiplicity correction** and has been
 corrected here.
 
 The minimum detectable OR at 80% power was **1.894674** at ENPP2's
-combined cis R² = 0.01862801. Detecting OR ≤ 1.5 / 1.3 / 1.2 would
-require **2,185 / 5,852 / 12,885** cases using the best instrument basis, or 7,918 / 21,206 / 46,694 using the median instrument basis. These projections hold the case fraction fixed at 0.14, so each case count implies a proportionally larger at-risk control number. These nulls are
-therefore **underpowered**, not evidence of no effect; they cannot be converted
-into a positive ARDS claim by changing estimators.
+combined cis R² = 0.01862801 under the first-order probability-scale
+approximation, and **2.286904** under the logistic delta-method variance
+for a binary outcome; the two agree closely for the strongest instrument
+and separate as the instrument weakens (ratio 0.83 for ENPP2, 0.11 for
+CXCL8). Detecting OR ≤ 1.5 / 1.3 / 1.2 would require **2,185 / 5,852 /
+12,885** cases using the best instrument basis under the first-order
+approximation, or 2,981 / 7,118 / 14,739 under the logistic one, and
+7,918 / 21,206 / 46,694 or 10,800 / 25,794 / 53,413 using the median
+instrument basis. These projections hold the case fraction fixed at 0.14,
+so each case count implies a proportionally larger at-risk control
+number. At 716 cases the power to detect the OR that the first-order
+approximation calls 80% detectable is 0.58 under the logistic variance.
+These nulls are therefore **underpowered**, not evidence of no effect;
+they cannot be converted into a positive ARDS claim by changing
+estimators.
 
 ---
 
@@ -362,7 +373,7 @@ byte or checksum level, alongside the usual sample-overlap assessment.
 ### Grading the evidence
 
 All protein MR tests against ARDS were null. This is not evidence of
-absence: the minimum detectable OR at 80% power was 1.894674, and detecting OR ≤ 1.5 would require 2,185 cases with the best instrument basis. The full 112-test panel is in S1 Table. The pre-specified 112-test endophenotype panel produced 13 nominal hits against 5.45 expected under a global null, but none survived BH(112) at minimum q 0.105479024. The replication panel adds one distinct-source result that
+absence: the minimum detectable OR at 80% power was 1.89 to 2.29 depending on the power approximation, and detecting OR ≤ 1.5 would require 2,185 to 2,981 cases with the best instrument basis. The full 112-test panel is in S1 Table. The pre-specified 112-test endophenotype panel produced 13 nominal hits against 5.45 expected under a global null, but none survived BH(112) at minimum q 0.105479024. The replication panel adds one distinct-source result that
 survives BH(64); because the cohorts overlap UK Biobank and the
 genuinely non-UKB attempt was null, it is a technical replication, not
 independent-sample replication. Reporting these three levels separately —
@@ -441,9 +452,12 @@ claims require a prospectively registered question and independent data.
    were known (2026-11-08), and the primary MR estimator was amended after the
    instrument-count probe (2026-11-07). Both disclosures appear in Materials and Methods and here.
    The paper is hypothesis-generating and methodological. A confirmatory claim would require prospective registration on independent data.
-2. **Power.** 716 cases and minimum detectable OR 1.894674
-   make all ARDS MR nulls uninformative about modest effects; all 9 ARDS coloc
-   rows are INDETERMINATE.
+2. **Power.** 716 cases and a minimum detectable OR of 1.89 (first-order
+   approximation) to 2.29 (logistic delta method) make all ARDS MR nulls
+   uninformative about modest effects; all 9 ARDS coloc rows are
+   INDETERMINATE. The two approximations are reported side by side in
+   Table 4 because the first-order value is the more optimistic of the
+   two, and it is the one an earlier draft quoted alone.
 3. **CXCL8 interpretation.** The endpoint is neutrophil count, not ARDS; the
    same region contains H3-dominant pairs. SuSiE/coloc results depend
    on the LD reference, `p12` prior and credible-set definition; LD matrices

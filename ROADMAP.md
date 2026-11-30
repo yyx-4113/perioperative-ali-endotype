@@ -655,3 +655,35 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **未改**：任何科学数值、统计口径、阈值、结论方向。v1.4 审计稿与上游稿保持冻结。
 
 **结论**：v2.1 仍是可送外审状态，但叙事权重从「colocalization 方法学」扩为「方法学 + 资源审计」双核，与摘要、Discussion、cover letter 三处一致。
+
+## 7.31 2026-11-30 第六轮编辑部复审：power 边界是"近似依赖"的
+
+**触发**：作者第三次要求「作为期刊编辑，重新组织专家…直到文章可以被接收」。本轮不再复查包装，而是逐行核对前五轮都没有深挖的一条链：**摘要在用的 1.89 和 2,185 cases 从哪来、算得对不对**。
+
+**发现（Critical，数值层）**：`config/decode_ards_power_forecast.py::mrnd_or()` 用二分类结局的**概率尺度方差**（残差方差取 K(1−K)）算出一个风险差，再用 `t = 1 + b01/K; OR = t(1−K)/(1−tK)` 反推比值比。但二分类结局下 IV 估计量的 log-OR 渐近方差是 `1/(N·K·(1−K)·R²)`（Burgess 2014），两者不是同一个量。后果：
+
+| 指标（ENPP2，最强工具） | 原第一阶近似 | logistic delta 法 |
+|---|---|---|
+| 可检出 OR（80% power） | 1.894674 | **2.286904** |
+| 隐含 SE（log-OR） | 0.2281 | 0.2953 |
+| OR≤1.5 所需例数（best basis） | 2,185 | **2,981** |
+| OR≤1.3 / 1.2 例数 | 5,852 / 12,885 | **7,118 / 14,739** |
+
+**决定性旁证**：ENPP2 的 **实测** IVW 固定效应 SE 是 0.3228（`layer1/decode_mr_estimates.tsv`），既大于 logistic 理论值 0.2953，更远大于第一阶近似隐含的 0.2281。也就是说，716 例下检出 OR=1.895 的实际 power 只有 **0.51（实测 SE）/ 0.58（logistic 理论）**，不是 80%。第一阶数值是偏乐观的。
+
+**第二个发现（比上面更尖锐）**：两法的比值随工具变弱而塌陷——ENPP2 0.83、MMP9 0.35、TLR2 0.14、**CXCL8 0.11**。旧 Table 4 把 CXCL8 的可检出 OR 写成 4.343，logistic 下是 **41.114**。旧表在这一列上对弱工具系统性乐观，而弱工具恰好是本稿的核心处境。
+
+| # | 动作 | 结果 |
+|---|---|---|
+| 1 | 新建可追溯产物 | ✅ `config/power_approximation_sensitivity.py` → `layer1/power_approximation_sensitivity.tsv`（10 行：8 蛋白 + BEST_ENPP2/MEDIAN 两个 basis，含两法 mdOR、比值、实测 SE、三档目标 OR 的例数）。生成器已进 MANIFEST CORE |
+| 2 | Table 4 并列两列 | ✅ `Minimum OR (80%), first-order` 与 `Minimum OR (80%), logistic`；表注写明方差式、比值范围（0.83→0.11）与两套例数（2,185/5,852/12,885 与 2,981/7,118/14,739；median basis 7,918/21,206/46,694 与 10,800/25,794/53,413） |
+| 3 | 摘要改为区间 | ✅ 「1.89 at 80% power」→「1.89–2.29 at 80% power depending on approximation」；为守 300 词上限压缩 1 处（`mechanistically separable`→`separable`），最终 **299 词** |
+| 4 | Results / Discussion / Limitations 三处同步 | ✅ Results 增「716 例下检出该 OR 的 power 为 0.58」与两套例数；Discussion 的 Grading 段改为 1.89–2.29 / 2,185–2,981；Limitations 第 2 条并列两值并说明「第一阶是更乐观的那个，早期草稿只引了它」 |
+| 5 | Methods 说明为何报两个 | ✅ 「Because that formulation applies a probability-scale variance to an odds ratio, the logistic delta-method variance … was computed alongside it」 |
+| 6 | Cover letter 同步 | ✅ 「computed under two power approximations whose spread widens as the instrument weakens, so that readers can see which figures are optimistic bounds」 |
+| 7 | Gate D 新增断言 5 项 | ✅ 两列同时在、`1.894674`/`2.286904` 同时在、产物与正文一致（含 2981/7918 反查）、例数区间在正文、摘要为区间、Limitations 携带两值 |
+| 8 | 验证 | ✅ Gate A/B/C/E PASS；Gate D **115 PASS / 0 FAIL**；MANIFEST 266 行；DOCX 509 段、5 表（Table 4 为 9×10）；计数 A72/A73/A74 = 266 / 270 / 13 |
+
+**未改**：任何 MR 估计、p 值、coloc 后验、阈值、结论方向。此轮只改「power 怎么算出来的这件事怎么表述」，而且是把更保守的那个一并交出来。
+
+**教训**：`0.000942×112 = 0.1055`、`2,185→5,852→12,885` 这类数字在前几轮都被验过「与脚本输出一致」，但**没有验过「脚本本身的函数对不对」**——正是既往记忆里记过的那条："script 输出一致"不等于"script 正确"。一个只在摘要里出现、从未被独立重算的公式，撑了四个版本。

@@ -50,6 +50,20 @@ def read_tsv(name: str) -> list[dict[str, str]]:
         return list(csv.DictReader(fh, delimiter="\t"))
 
 
+def read_layer1(name: str) -> list[dict[str, str]]:
+    with open(ROOT / "layer1" / name, encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh, delimiter="\t"))
+
+
+# Two power approximations are reported. The first-order probability-scale
+# value is the one the project already used; the logistic delta-method value
+# is the asymptotic variance for a binary outcome. They diverge as the
+# instrument weakens, so a single figure would be an undeclared choice.
+POWER_SENS = {r["protein_or_basis"]: r
+              for r in read_layer1("power_approximation_sensitivity.tsv")
+              if r["row_type"] == "protein"}
+
+
 def clean(value: str) -> str:
     value = (value or "").strip()
     if not value:
@@ -217,20 +231,31 @@ for r in read_tsv("table1_instruments_and_power.tsv"):
     t4_rows.append([
         r["protein"], r["n_cis_leads_after_clumping"], r["n_iv_used"],
         r["method"].replace("_fixed", " (fixed)"), r["analysis_role"],
-        r["R2_combined"], pp(r["min_detectable_OR_80pct_power"], 3), ci,
+        r["R2_combined"], pp(r["min_detectable_OR_80pct_power"], 3),
+        pp(POWER_SENS[r["protein"]]["mdor_logistic_delta"], 3), ci,
         pp(r["p"], 4),
     ])
 TABLE4 = (
     "**Table 4. cis instruments, variance explained, MR estimates and power.**\n\n"
     + table(["Protein", "cis leads", "IVs", "Method", "Role", "R²",
-             "Minimum OR (80%)", "OR (95% CI)", "p"], t4_rows)
+             "Minimum OR (80%), first-order",
+             "Minimum OR (80%), logistic", "OR (95% CI)", "p"], t4_rows)
     + "\n\n*PSME2 had two instruments and is exploratory only; it is excluded "
-      "from the 7-protein primary correction family. The minimum detectable OR "
-      "at 80% power was 1.894674 at ENPP2's combined cis R² = 0.01862801. "
-      "Detecting OR ≤ 1.5 / 1.3 / 1.2 would require 2,185 / 5,852 / 12,885 "
-      "cases with the best instrument basis, or 7,918 / 21,206 / 46,694 with "
-      "the median basis; the case fraction is fixed at 0.14. Full instrument-"
-      "level values are archived in the Layer 1 artifacts.*"
+      "from the 7-protein primary correction family. Two power approximations "
+      "are reported because they diverge as the instrument weakens. The "
+      "first-order probability-scale value (mRnd, reference 15) was 1.894674 "
+      "for ENPP2 at combined cis R² = 0.01862801; the logistic delta-method "
+      "value for a binary outcome, which uses the asymptotic variance "
+      "1/(N·K·(1−K)·R²), was 2.286904 for the same design. Their ratio runs "
+      "from 0.83 for ENPP2 to 0.11 for CXCL8, so the first-order figure is an "
+      "optimistic bound and the logistic figure is the conservative one. "
+      "Detecting OR ≤ 1.5 / 1.3 / 1.2 requires 2,185 / 5,852 / 12,885 cases "
+      "under the first-order approximation and 2,981 / 7,118 / 14,739 under "
+      "the logistic one with the best instrument basis; the median basis "
+      "requires 7,918 / 21,206 / 46,694 and 10,800 / 25,794 / 53,413. The case "
+      "fraction is fixed at 0.14 throughout, so each case count implies a "
+      "proportionally larger at-risk control number. Instrument-level values "
+      "are in the archived analysis files listed under Data availability.*"
 )
 
 # ---------------------------------------------------------------------------
@@ -466,6 +491,65 @@ REPLACEMENTS: list[tuple[str, str]] = [
      "power; the nulls are underpowered."),
     ("with a degenerate permutation null.",
      "with a degenerate null."),
+
+    # -----------------------------------------------------------------
+    # Round 6 — the power boundary is approximation-dependent.
+    #
+    # The project computed the minimum detectable OR with one first-order
+    # probability-scale formula (mRnd / Brion 2013). For a binary outcome the
+    # asymptotic variance of the IV log-OR is 1/(N*K*(1-K)*R2), which is a
+    # different quantity; on these inputs it gives 2.286904 rather than
+    # 1.894674 for the same design, and the gap widens to ~9-fold for the
+    # weakest instrument. The old text stated a single figure as if it were
+    # method-free. Both are now reported, from the archived artifact
+    # layer1/power_approximation_sensitivity.tsv. No MR estimate changes.
+    # -----------------------------------------------------------------
+    ("Whether cardiopulmonary bypass and one-lung ventilation are mechanistically separable endotypes is unresolved.",
+     "Whether cardiopulmonary bypass and one-lung ventilation are separable endotypes is unresolved."),
+    ("the minimum detectable odds ratio was 1.89 at 80% power; the nulls are underpowered.",
+     "the minimum detectable odds ratio was 1.89–2.29 at 80% power depending on approximation; the nulls are underpowered."),
+
+    ("Power used the mRnd binary-outcome formula with thresholds derived from archived artifacts.",
+     "Power used the mRnd binary-outcome first-order formula. Because that "
+     "formulation applies a probability-scale variance to an odds ratio, the "
+     "logistic delta-method variance for a binary outcome "
+     "(1/(N·K·(1−K)·R²)) was computed alongside it, and both are reported "
+     "with the case counts each implies."),
+
+    ("The minimum detectable OR at 80% power was **1.894674** at ENPP2's\n"
+     "combined cis R² = 0.01862801. Detecting OR ≤ 1.5 / 1.3 / 1.2 would\n"
+     "require **2,185 / 5,852 / 12,885** cases using the best instrument basis, or 7,918 / 21,206 / 46,694 using the median instrument basis. These projections hold the case fraction fixed at 0.14, so each case count implies a proportionally larger at-risk control number. These nulls are\n"
+     "therefore **underpowered**, not evidence of no effect; they cannot be converted\n"
+     "into a positive ARDS claim by changing estimators.",
+     "The minimum detectable OR at 80% power was **1.894674** at ENPP2's\n"
+     "combined cis R² = 0.01862801 under the first-order probability-scale\n"
+     "approximation, and **2.286904** under the logistic delta-method variance\n"
+     "for a binary outcome; the two agree closely for the strongest instrument\n"
+     "and separate as the instrument weakens (ratio 0.83 for ENPP2, 0.11 for\n"
+     "CXCL8). Detecting OR ≤ 1.5 / 1.3 / 1.2 would require **2,185 / 5,852 /\n"
+     "12,885** cases using the best instrument basis under the first-order\n"
+     "approximation, or 2,981 / 7,118 / 14,739 under the logistic one, and\n"
+     "7,918 / 21,206 / 46,694 or 10,800 / 25,794 / 53,413 using the median\n"
+     "instrument basis. These projections hold the case fraction fixed at 0.14,\n"
+     "so each case count implies a proportionally larger at-risk control\n"
+     "number. At 716 cases the power to detect the OR that the first-order\n"
+     "approximation calls 80% detectable is 0.58 under the logistic variance.\n"
+     "These nulls are therefore **underpowered**, not evidence of no effect;\n"
+     "they cannot be converted into a positive ARDS claim by changing\n"
+     "estimators."),
+
+    ("absence: the minimum detectable OR at 80% power was 1.894674, and detecting OR ≤ 1.5 would require 2,185 cases with the best instrument basis.",
+     "absence: the minimum detectable OR at 80% power was 1.89 to 2.29 depending on the power approximation, and detecting OR ≤ 1.5 would require 2,185 to 2,981 cases with the best instrument basis."),
+
+    ("2. **Power.** 716 cases and minimum detectable OR 1.894674\n"
+     "   make all ARDS MR nulls uninformative about modest effects; all 9 ARDS coloc\n"
+     "   rows are INDETERMINATE.",
+     "2. **Power.** 716 cases and a minimum detectable OR of 1.89 (first-order\n"
+     "   approximation) to 2.29 (logistic delta method) make all ARDS MR nulls\n"
+     "   uninformative about modest effects; all 9 ARDS coloc rows are\n"
+     "   INDETERMINATE. The two approximations are reported side by side in\n"
+     "   Table 4 because the first-order value is the more optimistic of the\n"
+     "   two, and it is the one an earlier draft quoted alone."),
 ]
 
 out = src

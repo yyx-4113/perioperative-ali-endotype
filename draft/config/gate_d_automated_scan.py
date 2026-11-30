@@ -886,6 +886,52 @@ else:
       else "FAIL",
       "legacy packager must not target submission/cover_letter.md")
 
+    # --- Power boundary must be reported under BOTH approximations ---------
+    # The first-order probability-scale formula and the logistic delta-method
+    # variance are different quantities. They agree for the strongest
+    # instrument and diverge ~9-fold for the weakest, so a single unlabelled
+    # figure would be an undeclared methodological choice.
+    F("v2.1_power_reported_under_two_approximations",
+      "PASS" if "Minimum OR (80%), first-order" in v21
+      and "Minimum OR (80%), logistic" in v21
+      and "1.894674" in v21 and "2.286904" in v21 else "FAIL",
+      "both power columns and both ENPP2 values must be present")
+
+    _psens = ROOT / "layer1" / "power_approximation_sensitivity.tsv"
+    _ps_ok, _ps_msg = False, "artifact missing"
+    if _psens.exists():
+        _rows = list(csv.DictReader(open(_psens, encoding="utf-8"),
+                                    delimiter="\t"))
+        _p = {r["protein_or_basis"]: r for r in _rows if r["row_type"] == "protein"}
+        _b = {r["protein_or_basis"]: r for r in _rows if r["row_type"] == "basis"}
+        _ps_ok = (
+            len(_p) == 8
+            and abs(float(_p["ENPP2"]["mdor_logistic_delta"]) - 2.286904) < 1e-6
+            and abs(float(_p["ENPP2"]["mdor_mrnd_brion"]) - 1.894674) < 1e-6
+            and int(_b["BEST_ENPP2"]["cases_logistic_OR1.5"]) == 2981
+            and int(_b["MEDIAN"]["cases_mrnd_OR1.5"]) == 7918
+        )
+        _ps_msg = "ENPP2 %.6f/%.6f; cases 1.5 best=%s median=%s" % (
+            float(_p["ENPP2"]["mdor_mrnd_brion"]),
+            float(_p["ENPP2"]["mdor_logistic_delta"]),
+            _b["BEST_ENPP2"]["cases_logistic_OR1.5"],
+            _b["MEDIAN"]["cases_mrnd_OR1.5"])
+    F("v2.1_power_artifact_matches_text", "PASS" if _ps_ok else "FAIL", _ps_msg)
+
+    F("v2.1_power_conservative_bound_in_text",
+      "PASS" if "2,981 / 7,118 / 14,739" in v21
+      and "10,800 / 25,794 / 53,413" in v21 else "FAIL",
+      "logistic case counts must appear alongside the first-order ones")
+
+    F("v2.1_abstract_power_is_a_range",
+      "PASS" if "1.89–2.29 at 80% power" in _abs21 else "FAIL",
+      "the abstract must not quote a single power approximation")
+
+    F("v2.1_limitations_state_both_power_values",
+      "PASS" if re.search(r"1\.89 \(first-order", v21)
+      and "2.29 (logistic delta method)" in v21 else "FAIL",
+      "Limitations item 2 must carry both values")
+
     F("v2.1_five_main_tables_embedded",
       "PASS" if all(("**Table %d." % n) in v21 for n in range(1, 6))
       and len(re.findall(r"(?m)^\| ", v21)) >= 5 else "FAIL",
