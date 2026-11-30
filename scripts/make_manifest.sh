@@ -157,9 +157,11 @@ CORE=(
   draft/config/build_manuscript_docx.py
   config/build_plosone_manuscript.py
   config/build_plosone_v12.py
+  config/build_plosone_v13.py
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_v1.0.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.1.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.2.md
+  draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.3.md
   draft/manuscript/supplement/supplementary_material.md
   draft/manuscript/supplement/supplement_index.tsv
   draft/manuscript/supplement/supplementary_numeric_audit.tsv
@@ -180,6 +182,7 @@ CORE=(
   draft/manuscript/submission/docx_content_check.tsv
   draft/manuscript/submission/shared-cxcl8-genetic-signals-model-dependent_v1.0.docx
   draft/manuscript/submission/journal_target_metrics.json
+  draft/manuscript/submission/zenodo_deposit.json
   draft/manuscript/submission/journal_candidates_verified_2026-11-09.md
   draft/manuscript/submission/ethics/PLOS_Human_Participants_Research_Checklist_2026.pdf
   draft/manuscript/submission/ethics/PLOS_Human_Participants_Research_Checklist_2026_filled.pdf

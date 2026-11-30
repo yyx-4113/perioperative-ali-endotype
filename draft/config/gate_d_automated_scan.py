@@ -55,7 +55,7 @@ SCAN = [
     DRAFT / "manuscript" / "submission" / "cover_letter.md",
     DRAFT / "manuscript" / "submission" / "submission_checklist.md",
     DRAFT / "manuscript" /
-    "shared-cxcl8-genetic-signals-model-dependent_plosone_v1.2.md",
+    "shared-cxcl8-genetic-signals-model-dependent_plosone_v1.3.md",
 ]
 
 # Prohibited phrasings cumulative from outline section 10 + Gate D section 2.
@@ -381,10 +381,26 @@ F("repository_urls_match_configured_remote",
   "remote=%s cited=%s unbacked=%s"
   % (sorted(allowed_urls), sorted(cited_urls), unbacked))
 
-zen = re.findall(r"10\.5281/zenodo\.\d+", all_text)
-F("no_unminted_zenodo_doi", "PASS" if not zen else "FAIL",
-  "hits=%s (a DOI may only appear once it has actually been minted and is "
-  "recorded in the deposit record)" % (zen[:3] or "none"))
+# A Zenodo DOI may appear only if it was actually minted. The expectation is
+# read from draft/manuscript/submission/zenodo_deposit.json, the artifact
+# written from the deposit API response and re-checked against the public
+# record, so neither an invented DOI nor a stale one can pass: an invented DOI
+# is not in the record, and a superseded DOI is no longer the record's value.
+deposit_path = DRAFT / "manuscript" / "submission" / "zenodo_deposit.json"
+deposit = (json.loads(deposit_path.read_text(encoding="utf-8"))
+           if deposit_path.is_file() else {})
+dep_doi = deposit.get("doi", "")
+dep_concept = deposit.get("conceptdoi", "")
+deposit_is_published = (deposit.get("status") == "published"
+                        and deposit.get("submitted") is True
+                        and dep_doi.startswith("10.5281/zenodo."))
+zen = set(re.findall(r"10\.5281/zenodo\.\d+", all_text))
+F("cited_zenodo_doi_matches_deposit_record",
+  "PASS" if deposit_is_published and zen and zen <= {dep_doi, dep_concept}
+  else "FAIL",
+  "record=%s concept=%s cited=%s published=%s"
+  % (dep_doi or "none", dep_concept or "none", sorted(zen) or "none",
+     deposit_is_published))
 
 # --- 5f. PLOS ONE target-journal live metrics (2026-11-09) ----------------
 # Validates the journal-specific derivative v1.1 against the live-verified
@@ -508,6 +524,77 @@ F("v1.2_has_no_placeholder_text",
   "PASS" if v12 and "[PLACEHOLDER" not in v12 else "FAIL",
   "no unfilled placeholder remains in the submission file")
 
+# --- 5h. PLOS ONE v1.3 deposit-identifier derivative (2026-11-30) ---------
+# Same contract as v1.2: the committed file must equal the builder's output
+# from v1.2 plus exactly the declared spans, and the DOI must equal the one in
+# the deposit record rather than a literal in this script.
+v13_path = (DRAFT / "manuscript" /
+            "shared-cxcl8-genetic-signals-model-dependent_plosone_v1.3.md")
+v13 = v13_path.read_text(encoding="utf-8") if v13_path.is_file() else ""
+v13_header = v13.split("## Abstract")[0] if v13 else ""
+
+_b13_spec = importlib.util.spec_from_file_location(
+    "build_plosone_v13", ROOT / "config" / "build_plosone_v13.py")
+b13 = importlib.util.module_from_spec(_b13_spec)
+try:
+    _b13_spec.loader.exec_module(b13)
+    b13_error = ""
+except SystemExit as exc:            # the builder refuses unpublished DOIs
+    b13, b13_error = None, str(exc)
+
+rebuilt13, undo13 = (b13.apply(v12) if b13 else ("", []))
+
+F("v1.3_matches_declared_builder",
+  "PASS" if b13 and v13 and rebuilt13 == v13 else "FAIL",
+  "declared_spans=%s builder=config/build_plosone_v13.py %s"
+  % (len(b13.SPANS) if b13 else "import-failed", b13_error))
+
+back13 = rebuilt13
+for _i, _j, _orig in reversed(undo13):
+    back13 = back13[: _i] + _orig + back13[_j:]
+F("v1.3_blast_radius_is_declared_spans_only",
+  "PASS" if b13 and back13 == v12 else "FAIL",
+  "reversing the declared spans restores v1.2 byte-for-byte")
+
+F("v1.3_header_declares_target_journal",
+  "PASS" if v13_header and tj in v13_header else "FAIL",
+  "header mentions %s" % tj)
+F("v1.3_header_declares_SCIE",
+  "PASS" if (vm["scie"] and "SCIE" in v13_header) else "FAIL",
+  "scie=%s" % vm["scie"])
+F("v1.3_header_declares_JIF",
+  "PASS" if jif_token in v13_header else "FAIL", "jif_2025=%s" % vm["jif_2025"])
+F("v1.3_header_declares_JCR_quartile",
+  "PASS" if vm["jcr_quartile"] in v13_header else "FAIL",
+  "jcr_quartile=%s" % vm["jcr_quartile"])
+F("v1.3_header_declares_APC",
+  "PASS" if apc_token in v13_header else "FAIL", "apc_usd=%s" % vm["apc_usd"])
+
+_v13_abs = v13.split("## Abstract")[1].split("---")[0] if v13 else ""
+_v13_abs_words = len(re.findall(r"\S+", _v13_abs))
+F("v1.3_abstract_within_word_limit",
+  "PASS" if _v13_abs and _v13_abs_words <= vm["abstract_max_words"] else "FAIL",
+  "words=%d limit=%s" % (_v13_abs_words, vm["abstract_max_words"]))
+F("v1.3_abstract_has_no_citations",
+  "PASS" if not re.search(r"\[\d+\]", _v13_abs) else "FAIL",
+  "citation tokens found in abstract")
+F("v1.3_cites_deposit_doi_exactly_once",
+  "PASS" if dep_doi and v13.count(dep_doi) == 1 else "FAIL",
+  "doi=%s occurrences=%d" % (dep_doi or "none", v13.count(dep_doi)))
+F("v1.3_data_availability_names_configured_remote",
+  "PASS" if allowed_urls and v13 and all(u in v13 for u in allowed_urls)
+  else "FAIL", "expected=%s" % sorted(allowed_urls))
+F("v1.3_names_release_tag",
+  "PASS" if b13 and v13 and b13.RELEASE_TAG in v13 else "FAIL",
+  "tag=%s" % (b13.RELEASE_TAG if b13 else "?"))
+F("v1.3_has_no_placeholder_text",
+  "PASS" if v13 and "[PLACEHOLDER" not in v13 else "FAIL",
+  "no unfilled placeholder remains in the submission file")
+F("v1.3_no_superseded_doi",
+  "PASS" if v13 and not (set(re.findall(r"10\.5281/zenodo\.\d+", v13))
+                         - {dep_doi, dep_concept}) else "FAIL",
+  "only the minted version and concept DOIs appear")
+
 st = subprocess.check_output(["git", "status", "--porcelain"], text=True).splitlines()
 F("working_tree_state", "INFO",
   "%d changed/untracked path(s); cleanliness is enforced by Gate E and the "
@@ -535,5 +622,9 @@ print("\nPhrase hits (all are rule/negation mentions unless flagged):")
 for f in findings:
     if f["check"] == "prohibited_phrase":
         print("  %-26s %s:%s  %s" % (f["status"], f["file"], f["line"], f["detail"]))
-print("\nGate D itself is NOT declared passed: iThenticate, competitor-status "
-      "re-verification, journal metrics and the author's signature remain pending.")
+print("\nGate D itself is NOT declared passed: competitor-status re-verification "
+      "and the figure callouts (open item B7) remain outside this scan. The "
+      "similarity check is performed by PLOS itself (Crossref Similarity "
+      "Check), the author's signature was applied 2026-11-28 and the Zenodo "
+      "DOI is verified against the deposit record, so those three are no "
+      "longer open.")

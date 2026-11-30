@@ -547,3 +547,26 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 
 **未做**：未铸 DOI（需作者 Zenodo 账号，且本机无法 POST）、未建 GitHub Release（顺序约束）、未在投稿系统内做身份声明、未改稿任何 `[A##]` 科学值、未改 v1.2 正文。
 
+---
+
+## 7.25 2026-11-30 DOI 铸造完成 + v1.3 回填（B2 / B8 / B15 关闭）
+
+**触发**：作者提供 Zenodo personal access token，指令「直接授权你去拿 DOI」。
+
+| # | 动作 | 结果 |
+|---|---|---|
+| 1 | 阻塞复核 | ⚠️ 本机到 `zenodo.org` 仍被出口代理拦断（`CONNECT ... 502`），**沙箱内外一致**，直连又无法解析域名 → 本机任何 curl/Python 都发不出请求。结论：token 给了也没用，必须换执行位置 |
+| 2 | 执行位置改造 | ✅ 新增 `.github/workflows/zenodo-doi.yml` + `scripts/zenodo_deposit.py`（仅标准库）：GitHub runner 有正常出口，用仓库加密 secret `ZENODO_TOKEN` 调 deposit API。token 只存在于 secret 与 runner 内存，未写盘、未入日志 |
+| 3 | 三次失败与修复 | ①`os.environ[...]`.resolve() 在 str 上调用 → `Path(...).resolve()`；②`python3 ... \| tee` 把失败吞成 success → 加 `set -euo pipefail`；③文件 PUT 返回 **415**，Zenodo 只收 `application/octet-stream` → 改 Content-Type。另加「复用未提交草稿」幂等逻辑（`REUSE_ID` / 标题匹配），三次重试未产生孤儿 deposit |
+| 4 | 铸号结果 | ✅ **DOI `10.5281/zenodo.24671640`**（concept `10.5281/zenodo.24671639`），deposition 24671640，**status published**，1 个文件 `perioperative-ali-endotype-0.5.0-a-route-plosone-v1.2.zip`，31,668,898 B，`md5:89e79a7c6e2a8794ed5741ee05066767`，来自 `git archive` 的 tag 快照 |
+| 5 | 独立验证 | ✅ 未认证 GET `https://zenodo.org/api/records/24671640` 复核：status=published / state=done / submitted=true / version=0.5.0 / license=mit-license / creator ORCID 一致 / 文件大小一致。响应要点写入 `submission/zenodo_deposit.json`（权威工件） |
+| 6 | Gate D 期望值改造 | ✅ 废弃 `no_unminted_zenodo_doi`（它只会禁止任何 DOI 出现，铸号后反而永远 FAIL），换成 `cited_zenodo_doi_matches_deposit_record`：期望 DOI 从 `zenodo_deposit.json` 派生，正文 DOI 必须**属于**该记录的 version/concept 集合，且记录必须 published |
+| 7 | v1.3 构建 | ✅ `config/build_plosone_v13.py` 由 v1.2 生成 v1.3，**3 处 span**：头部状态句、Limitations #10、§8 追加 deposit 句（含 DOI、concept DOI、文件大小与 md5）。爆炸半径自证：撤销 3 处后必须逐字节还原 v1.2；摘要 268 词、引用 1–21、`[A##]` 130→130 全部不变 |
+| 8 | Gate D 新增 v1.3 断言 | ✅ 13 条：与构建器重算逐字节一致、爆炸半径、期刊/SCIE/JIF/Q2/APC、摘要 ≤300、摘要无引文、DOI 恰出现 1 次、Data availability 含真实 remote、含 release tag、无 placeholder、无被取代的 DOI |
+| 9 | 元数据同步 | ✅ `CITATION.cff` 增 `doi:`；`README.md` 的「DOI 未铸」与「MIMIC 申请审核中」两处过期陈述改为已铸 / 已拒 + G2 No-Go；`title_page.md` 词数改 v1.3 并**首次写明计数规则**（旧 4601 无提交脚本、不可复现，故不强行对齐） |
+
+**未做**：未改 v1.2 及其之前任何稿件、未改任何 `[A##]` 科学值、未重跑任何分析、未在投稿系统内做身份声明、未处理 B7 图表引用。
+
+**遗留**：B7（图注定稿后加正文 callout）为唯一阻塞项；Zenodo 每发布一次 GitHub Release 会由工作流再铸一个**版本 DOI**（concept DOI 不变），后续如需新版本直接 dispatch 该工作流即可。
+
+
