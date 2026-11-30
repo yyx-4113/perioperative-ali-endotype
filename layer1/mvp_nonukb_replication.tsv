@@ -1,0 +1,2 @@
+gene	trait_key	discovery_outcome_id	discovery_p	discovery_beta	outcome_id	outcome_label	source_tier	n	n_iv_total	n_iv	coverage	source_status	direction_consistent	b	se	p	effect	effect_lo	effect_hi	Q	Q_p	verdict
+ENPP2	PLT	ebi-a-GCST90028999	0.002247	-0.031219	GCST90476296	PLT_MVP2024_EUR	INDEPENDENT_NON_UKB	406601	5	5	1.000	DISTINCT_SOURCE	TRUE	-0.07972128	0.01579430	4.47695e-07	-0.079721	-0.110678	-0.048764	14.608238	0.00558669	NOMINAL_REPLICATION

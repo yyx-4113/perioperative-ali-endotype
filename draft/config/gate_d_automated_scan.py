@@ -38,6 +38,7 @@ Usage: python3 draft/config/gate_d_automated_scan.py
 """
 from __future__ import annotations
 import csv
+import math
 import hashlib
 import json
 import re
@@ -1392,15 +1393,26 @@ with open(S7P, encoding="utf-8", newline="") as _fh10:
 _est10 = [r for r in _s7_10 if (r["p"] or "").strip()]
 _nocov10 = [r for r in _s7_10 if not (r["p"] or "").strip()]
 
-F("r10_independent_non_ukb_evidence_is_one_cell",
-  "PASS" if len(_est10) == 1 and len(_nocov10) == 2
+# Round 11 added a second estimable independent cell (Veteran cohort), so the
+# Round 10 expectation of "exactly one" is now wrong by construction. The
+# assertion is kept as a census of the independent tier so that any further
+# change to it fails loudly instead of passing silently.
+F("r11_independent_tier_census",
+  "PASS" if len(_est10) == 2 and len(_nocov10) == 2
   and all(r["verdict"] == "NO_INSTRUMENT_COVERAGE" for r in _nocov10) else "FAIL",
-  "estimable=%d no-coverage=%d of %d independent-tier rows"
+  "estimable=%d no-coverage=%d of %d independent-tier rows (Round 11: 2/2/4)"
   % (len(_est10), len(_nocov10), len(_s7_10)))
 
 _lo_txt, _hi_txt = "", ""
-if _est10:
+_gieger = [r for r in _est10 if r["outcome_id"] == "ieu-a-1008"]
+if len(_gieger) == 1:
+    _c10 = _gieger[0]
+elif _est10:
     _c10 = _est10[0]
+else:
+    _c10 = None
+
+if _c10 is not None:
     _b10, _se10 = float(_c10["b"]), float(_c10["se"])
     _lo_re = _b10 - 1.959964 * _se10
     _hi_re = _b10 + 1.959964 * _se10
@@ -1491,6 +1503,175 @@ if V24DOCX.exists():
         F("r10_v24_docx_content", "FAIL", "cannot read DOCX: %s" % _e)
 else:
     F("r10_v24_docx_content", "FAIL", "v2.4 DOCX missing")
+
+# ---------------------------------------------------------------------------
+# Round 11: a genuinely independent cohort was added, so the gate has to
+# recompute its estimate from the per-SNP rows rather than trust the summary.
+# ---------------------------------------------------------------------------
+V25 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.5.md"
+V25DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.5.docx"
+BUILDER25 = ROOT / "config/build_submission_v25.py"
+DOCXBUILDER25 = ROOT / "config/build_submission_docx_v25.py"
+MVPR = ROOT / "layer1/mvp_nonukb_replication.tsv"
+MVPA = ROOT / "layer1/mvp_nonukb_associations.tsv"
+MVPL = ROOT / "layer1/mvp_loo_sensitivity.tsv"
+S7P = SUB2 / "supplementary/S7_Table.tsv"
+
+if MVPR.exists() and MVPA.exists() and MVPL.exists():
+    with open(MVPR, encoding="utf-8") as _f11:
+        _m11 = [r for r in csv.DictReader(_f11, delimiter="\t") if r["gene"] == "ENPP2"]
+    with open(MVPA, encoding="utf-8") as _f11:
+        _a11 = [r for r in csv.DictReader(_f11, delimiter="\t")
+                if r["used"] == "TRUE"]
+    with open(MVPL, encoding="utf-8") as _f11:
+        _l11 = list(csv.DictReader(_f11, delimiter="\t"))
+
+    F("r11_mvp_artifacts_present",
+      "PASS" if len(_m11) == 1 and len(_a11) >= 2 else "FAIL",
+      "replication rows=%d, usable instruments=%d" % (len(_m11), len(_a11)))
+
+    if _m11 and _a11:
+        _r11 = _m11[0]
+        _w = [1.0 / float(x["se_wald"]) ** 2 for x in _a11]
+        _th = [float(x["wald_ratio"]) for x in _a11]
+        _sw = sum(_w)
+        _b11 = sum(wi * ti for wi, ti in zip(_w, _th)) / _sw
+        _se11 = (1.0 / _sw) ** 0.5
+        _z11 = abs(_b11 / _se11)
+        _p11 = math.erfc(_z11 / math.sqrt(2))
+        _ok11 = (abs(_b11 - float(_r11["b"])) < 1e-6
+                 and abs(_se11 - float(_r11["se"])) < 1e-6
+                 and abs(_p11 - float(_r11["p"])) / max(float(_r11["p"]), 1e-300) < 1e-3)
+        F("r11_mvp_ivw_recomputed_from_snps", "PASS" if _ok11 else "FAIL",
+          "recomputed b=%.8f se=%.8f p=%.4g vs stored b=%s se=%s p=%s"
+          % (_b11, _se11, _p11, _r11["b"], _r11["se"], _r11["p"]))
+
+        _full = next((x for x in _l11 if x["analysis"] == "full"), None)
+        _loo = [x for x in _l11 if x["analysis"] == "leave_one_out"]
+        _weak = max(_loo, key=lambda x: float(x["p"])) if _loo else None
+        _not_robust = bool(_full and _weak
+                           and float(_full["p"]) < 0.05
+                           and float(_weak["p"]) >= 0.05)
+        F("r11_mvp_not_robust_to_leave_one_out",
+          "PASS" if _not_robust else "FAIL",
+          "full p=%s, weakest drop %s p=%s"
+          % (_full["p"] if _full else "NA",
+             _weak["dropped"] if _weak else "NA",
+             _weak["p"] if _weak else "NA"))
+
+        if V25.exists():
+            _v25 = V25.read_text(encoding="utf-8")
+            _flat25 = " ".join(_v25.split())
+            _lim25 = " ".join(_v25.split("## 5. Limitations", 1)[1].split(
+                "## 6. Data availability", 1)[0].split())
+            _need11 = ["%s European-ancestry" % format(int(_r11["n"]), ","),
+                       "%d of %d instruments" % (int(_r11["n_iv"]),
+                                                 int(_r11["n_iv_total"])),
+                       "p = %.5e" % float(_r11["p"]),
+                       "I\u00b2 = %.1f%%" % float(_full["I2"]),
+                       "p = %.6f" % float(_weak["p"])]
+            _miss11 = [t for t in _need11 if t not in _lim25]
+            F("r11_limitations_reports_independent_cohort",
+              "PASS" if not _miss11 else "FAIL",
+              "expected values derived from artefacts; missing=%s"
+              % (_miss11 or "none"))
+
+            F("r11_prose_calls_it_instrument_driven",
+              "PASS" if "instrument-driven" in _flat25
+              and "did not survive leave-one-out" in _lim25 else "FAIL",
+              "the replication must not be described as robust")
+
+            _abs25 = _v25.split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
+            F("r11_abstract_reflects_independent_cohort",
+              "PASS" if format(int(_r11["n"]), ",") in _abs25
+              and "genuinely non-UK-Biobank attempt was null" not in _abs25
+              and len(_abs25.split()) <= 300 else "FAIL",
+              "abstract words=%d" % len(_abs25.split()))
+
+            F("r11_stale_null_claim_absent",
+              "PASS" if "genuinely non-UK-Biobank attempt was null" not in _flat25
+              else "FAIL", "the blanket null claim must be gone")
+
+            _ref25 = _v25.split("## 7. References", 1)[1].split(
+                "## Supporting Information", 1)[0]
+            _rn25 = [int(m) for m in re.findall(r"(?m)^(\d+)\. ", _ref25)]
+            _body25 = _v25.split("## 7. References", 1)[0]
+            _first = {}
+            for _n in range(1, 24):
+                _mm = re.search(r"\[%d\]|reference %d\b" % (_n, _n), _body25)
+                if _mm:
+                    _first[_n] = _mm.start()
+            _order = sorted(_first, key=_first.get)
+            F("r11_references_1_to_23_first_appearance",
+              "PASS" if _rn25 == list(range(1, 24))
+              and _order == list(range(1, 24))
+              and "10.1126/science.adj1182" in _ref25 else "FAIL",
+              "entries=%d order_ok=%s" % (len(_rn25),
+                                          _order == list(range(1, 24))))
+
+            F("r11_data_availability_lists_independent_cohort",
+              "PASS" if "GCST90476296" in _flat25 else "FAIL",
+              "the new source must be in the data-availability statement")
+        else:
+            for _ck in ("r11_limitations_reports_independent_cohort",
+                        "r11_prose_calls_it_instrument_driven",
+                        "r11_abstract_reflects_independent_cohort",
+                        "r11_stale_null_claim_absent",
+                        "r11_references_1_to_23_first_appearance",
+                        "r11_data_availability_lists_independent_cohort"):
+                F(_ck, "FAIL", "v2.5 Markdown missing")
+
+F("r11_v25_builders_exist",
+  "PASS" if BUILDER25.exists() and DOCXBUILDER25.exists() else "FAIL",
+  "deterministic Markdown/DOCX builders for v2.5")
+
+# S7 must carry the new cell AND a q recomputed over the merged denominator.
+if S7P.exists():
+    with open(S7P, encoding="utf-8") as _f11:
+        _s7 = list(csv.DictReader(_f11, delimiter="\t"))
+    _tested7 = [r for r in _s7 if (r["p"] or "").strip()]
+    _ps = sorted(float(r["p"]) for r in _tested7)
+    _n7 = len(_ps)
+    _qs = [p * _n7 / (i + 1) for i, p in enumerate(_ps)]
+    for _i in range(_n7 - 2, -1, -1):
+        _qs[_i] = min(_qs[_i], _qs[_i + 1])
+    _qmap = {r["p"]: q for r, q in zip(sorted(_tested7, key=lambda r: float(r["p"])), _qs)}
+    _mvp7 = [r for r in _s7 if r["outcome_id"] == "GCST90476296"]
+    _q_ok = (len(_mvp7) == 1
+             and abs(float(_mvp7[0]["p_BH_global"])
+                     - _qmap[_mvp7[0]["p"]]) / _qmap[_mvp7[0]["p"]] < 1e-4)
+    F("r11_s7_includes_independent_cohort_with_recomputed_q",
+      "PASS" if len(_s7) == 35 and _n7 == 33 and _q_ok else "FAIL",
+      "rows=%d estimable=%d mvp_q=%s recomputed=%s"
+      % (len(_s7), _n7,
+         _mvp7[0]["p_BH_global"] if _mvp7 else "absent",
+         "%.6g" % _qmap[_mvp7[0]["p"]] if _mvp7 else "-"))
+
+if V25DOCX.exists():
+    try:
+        from docx import Document as _D25
+        _d25 = _D25(V25DOCX)
+        _dt25 = "\n".join(p.text for p in _d25.paragraphs)
+        _refD25 = _dt25.split("7. References", 1)[1].split(
+            "Supporting Information", 1)[0]
+        _rnD25 = [int(m) for m in re.findall(r"(?m)^(\d+)\. ", _refD25)]
+        _needD25 = ["406,601", "instrument-driven", "rs7829390",
+                    "10.1126/science.adj1182"]
+        _missD25 = [t for t in _needD25 if t not in _dt25]
+        F("r11_v25_docx_content",
+          "PASS" if len(_d25.tables) == 5 and _rnD25 == list(range(1, 24))
+          and not _missD25 and "`" not in _dt25 else "FAIL",
+          "tables=%d refs=%d missing=%s backticks=%d"
+          % (len(_d25.tables), len(_rnD25), _missD25 or "none",
+             _dt25.count("`")))
+        _paras25 = [x for x in (p.text for p in _d25.paragraphs) if x.strip()]
+        F("r11_v25_docx_not_line_wrapped",
+          "PASS" if 110 <= len(_paras25) <= 210 else "FAIL",
+          "non-empty paragraphs=%d" % len(_paras25))
+    except Exception as _e:  # pragma: no cover
+        F("r11_v25_docx_content", "FAIL", "cannot read DOCX: %s" % _e)
+else:
+    F("r11_v25_docx_content", "FAIL", "v2.5 DOCX missing")
 
 with open(DRAFT / "gate_d_automated_scan.tsv", "w", encoding="utf-8",
           newline="") as fh:

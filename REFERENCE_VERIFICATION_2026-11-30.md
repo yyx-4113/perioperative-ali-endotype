@@ -173,3 +173,34 @@ CI is -11.02 to +10.34 on that study's platelet scale. Limitations item 4 now
 states this, names the n = 1 structure (one cohort, one outcome, 3 of 5
 instruments) and calls the result an absence of evidence rather than a failed
 replication. Every number is read from the artefact at build time.
+
+## 8. Round 11 addendum (2026-12-01): the independent cohort that does exist
+
+Round 10 said no accessible non-UK-Biobank cohort could carry the replication.
+That was wrong, and the correction is worth recording because of why it was
+wrong: the search had been limited to OpenGWAS, whose token had expired, while
+the data were in the GWAS Catalog all along.
+
+Source: Verma A et al. Science 2024;385(6706):eadj1182 (PMID 39024449), VA
+Million Veteran Program, GWAS Catalog GCST90476296, platelet count (maximum of
+repeated measures, inverse-normal transformed), 406,601 European-ancestry
+participants. File md5 017d9cb9ffd59159e1a7cfe6357bcec3, 611,797,086 bytes.
+The abstract states the cohort is 635,969 VA participants; no UK Biobank
+contribution.
+
+Result, with the three checks that constrain how it may be described:
+
+| Quantity | Value |
+|---|---|
+| Fixed-effect IVW | b = -0.0797, 95% CI -0.1107 to -0.0488, p = 4.47695e-07 |
+| Heterogeneity | Q = 14.608 (4 df, p = 0.0056), I2 = 72.6% |
+| Random effects | p = 0.00826 |
+| BH over the 33 estimable panel cells | q = 1.47739e-05 |
+| Leave-one-out, drop rs7829390 | b = -0.0423, p = 0.164 |
+| Leave-one-out, drop rs10109973 | Q p = 0.321, p = 5.10e-09 |
+
+The cell survives FDR and fails leave-one-out at the same time. Both facts are
+reported; the prose calls it direction-concordant and instrument-driven, never
+"replicated". Reference 22 is new (Verma 2024, verified via Crossref and
+PubMed); Liu moves to 23. S7 now has 35 rows and its q column is recomputed
+over 33 estimable cells rather than inherited.

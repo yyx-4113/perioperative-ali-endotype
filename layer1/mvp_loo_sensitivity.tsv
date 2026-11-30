@@ -1,0 +1,8 @@
+analysis	dropped	k	b	se	p	Q	Q_p	I2	se_re	p_re	note
+full		5	-0.07972128	0.01579430	4.47695e-07	14.608239	0.00558669	72.6	0.03018348	0.00826075	fixed-effect IVW, all instruments
+random_effects		5	-0.07972128	0.03018348	0.00826075	14.608239	0.00558669	72.6	0.03018348	0.00826075	multiplicative random effects, se*sqrt(Q/(k-1))
+leave_one_out	rs10109973	4	-0.09732081	0.01665326	5.09775e-09	3.494847	0.321431	14.2	0.01797433	6.14833e-08	fixed-effect IVW without this instrument
+leave_one_out	rs10111952	4	-0.08315841	0.01638078	3.84278e-07	13.982170	0.00292952	78.5	0.03536398	0.0186979	fixed-effect IVW without this instrument
+leave_one_out	rs147305264	4	-0.07678721	0.01616926	2.04462e-06	13.889940	0.00305886	78.4	0.03479202	0.0273116	fixed-effect IVW without this instrument
+leave_one_out	rs17788736	4	-0.07327487	0.01623580	6.38667e-06	11.669588	0.00860513	74.3	0.03202143	0.0221197	fixed-effect IVW without this instrument
+leave_one_out	rs7829390	4	-0.04226014	0.03037875	0.164193	12.524309	0.00578684	76.0	0.06207064	0.495973	fixed-effect IVW without this instrument

@@ -1,0 +1,2 @@
+gwas_id	label	n_snp	best_discovery_match	n_shared	frac_identical	source_status	phenotype	ancestry	n
+GCST90476296	PLT_MVP2024_EUR	19	ebi-a-GCST90018901	19	0.0000	DISTINCT_SOURCE	platelet count (maximum of repeated measures, inv-norm)	European (US veterans)	406601

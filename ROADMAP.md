@@ -820,3 +820,40 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **门禁**：新增 10 项 `r10_*`；Gate D 0 FAIL；A/B/C/E PASS；MANIFEST 重算；refs 1–22 不变；摘要 299 词不变；DOCX 134 段、5 表、0 反引号。
 
 **未改**：任何 MR 估计、p 值、coloc 后验、检验数、阈值、结论方向、摘要、文献表。
+
+### 7.36 2026-12-01 第 11 轮：补入真正独立的非 UKB 队列（v2.4 → v2.5）
+
+**触发**：第 10 轮结语里我写了「补一个真正的独立非 UKB 蛋白 pQTL 队列（目前没有可用工具覆盖）」，用户选择走这条路而不是改 Discussion 措辞。**我此前那句判断是错的**——确实存在可用队列，只是不在 OpenGWAS 里（token 已失效），而在 GWAS Catalog 的全量统计中。
+
+**数据源（联网核验）**
+- Verma A 等，Science 2024;385(6706):eadj1182，PMID 39024449，VA Million Veteran Program；PubMed 摘要明确为「635,969 participants in the Department of Veterans Affairs Million Veteran Program」，**不含 UK Biobank**。
+- 具体文件：GWAS Catalog `GCST90476296`，platelet count（重复测量最大值，逆正态变换），406,601 欧洲裔，GRCh38，harmonised 版 611,797,086 字节，md5 `017d9cb9ffd59159e1a7cfe6357bcec3`（下载后本地校验一致）。
+- 下载：EBI 单连接被限速到约 235 KB/s，故 `config/fetch_mvp_summary_stats.py` 用 8 路 Range 并发 + 偏移写入 + md5 校验，13.5 分钟完成。
+
+**结果（5/5 工具全部可用，coverage=1.000）**
+
+| 指标 | 值 |
+|---|---|
+| 固定效应 IVW | b = −0.0797，95% CI −0.1107 至 −0.0488，p = 4.47695e-07 |
+| 方向 | 与发现期一致（discovery beta −0.031219） |
+| 异质性 | Q = 14.608239（4 df，p = 0.00558669），I² = 72.6% |
+| 乘法随机效应 | p = 0.00826075 |
+| BH（33 个可估细胞） | q = 1.47739e-05（**通过 FDR**） |
+| 留一法 | 去掉 rs7829390（唯一常见位点，MAF 0.39）→ b = −0.0423，**p = 0.164193** |
+| 留一法（另一侧） | 去掉 rs10109973（Wald 比方向相反）→ Q p = 0.321431，p = 5.09775e-09 |
+
+**关键判断**：这一格**通过 FDR 却被单一 instrument 驱动**。若只报 p = 4.48e-07，正是本文批评的那种过度解读。因此正文、Limitations、摘要一律写「方向一致、FDR 存活，但由单一位点驱动、异质性高、留一法不成立」，不写「复制成功」。又因 ENPP2–platelet 的 coloc 是 H3 主导，这一结果也不升级「共享因果变异」的证据。
+
+**同时纠正的旧表述（4 处）**
+1. 摘要「the genuinely non-UK-Biobank attempt was null」→ 改为「独立队列方向一致、留一法失效」（298 词，仍 ≤300）。
+2. Results 校正段结尾「the genuinely non-UKB result is null」→ 分别陈述两个非 UKB 来源。
+3. Discussion「because ... the genuinely non-UKB attempt was null」→ 改为「一个可测目标方向一致但依赖单一 instrument」。
+4. Limitations 第 4 条整段重写（不再说「absence of evidence」，改为如实报告 n=1 目标 + 留一法失效）。
+
+**文献**：新增 ref 22（Verma 2024，Crossref + PubMed 双核验），Liu 22→23；`references_verified_final_v4.tsv` 23 行；首次出现顺序仍为 1..23。
+
+**S7 表**：35 行（原 34 + MVP 1），可估 33 个细胞，BH 分母随之改为 33 —— 每行 q 值都重算，不沿用 32 时的旧值（`config/merge_s7_nonukb.py`）。
+
+**门禁**：新增 13 项 `r11_*`（含从逐位点行独立重算 IVW、从产物核对留一法不成立、S7 BH 重算校验、摘要与文献顺序）；第 10 轮那条「独立层只有 1 个可估细胞」的断言改为 `r11_independent_tier_census`（期望 2 可估 / 2 无覆盖），因为事实已变，硬留着就是保护错误数字。Gate D **182 PASS / 0 FAIL**；A/B/C/E PASS；MANIFEST 297 行；refs 1–23；DOCX 135 段、5 表。
+
+**未改**：ARDS MR 估计、112 检验 panel、coloc 后验、BH(64) 复制 panel、任何阈值。
