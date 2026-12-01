@@ -1,2 +1,9 @@
 gwas_id	label	n_snp	best_discovery_match	n_shared	frac_identical	source_status	phenotype	ancestry	n
 GCST90476296	PLT_MVP2024_EUR	19	ebi-a-GCST90018901	19	0.0000	DISTINCT_SOURCE	platelet count (maximum of repeated measures, inv-norm)	European (US veterans)	406601
+GCST90476451	WBC_MVP2024_EUR	19	ebi-a-GCST90018901	19	0.0000	DISTINCT_SOURCE	white blood cell count (maximum of repeated measures, inv-norm)	European (US veterans)	380686
+GCST90475526	NEU_MVP2024_EUR	19	ebi-a-GCST90018901	19	0.0000	DISTINCT_SOURCE	neutrophil absolute count (maximum of repeated measures, inv-norm)	European (US veterans)	274370
+GCST90475423	LYM_MVP2024_EUR	19	ebi-a-GCST90018901	19	0.0000	DISTINCT_SOURCE	lymphocyte absolute count (maximum of repeated measures, inv-norm)	European (US veterans)	253142
+GCST90476643	CRP_MVP2024_EUR	19	ebi-a-GCST90018901	19	0.0000	DISTINCT_SOURCE	C-reactive protein, mg/L (maximum of repeated measures, inv-norm)	European (US veterans)	26548
+GCST90475091	GLY_MVP2024_EUR	19	ebi-a-GCST90018901	19	0.0000	DISTINCT_SOURCE	HbA1c (maximum of repeated measures, inv-norm)	European (US veterans)	338857
+GCST90475311	FER_MVP2024_EUR	19	ebi-a-GCST90018901	19	0.0000	DISTINCT_SOURCE	ferritin (maximum of repeated measures, inv-norm)	European (US veterans)	89503
+GCST90479342	SEP_MVP2024_EUR	19	ebi-a-GCST90018901	19	0.0000	DISTINCT_SOURCE	sepsis, PheCode 994.2 (case-control; 15,503 cases)	European (US veterans)	437133

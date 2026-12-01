@@ -20,6 +20,12 @@ contains no UK Biobank participants, so it is independent of both UKB and of
 the Icelandic deCODE exposure data. The phenotype is the maximum of repeated
 counts rather than a single measurement, which is disclosed.
 
+Round 12 adds the remaining seven traits (WBC, NEU, LYM, CRP, HbA1c, ferritin,
+sepsis). The sepsis file is a PheCode case-control GWAS and reports
+`odds_ratio` instead of `beta`; the point estimate is converted to log(OR) at
+read time and `standard_error` is already the SE of log(OR), so no transform is
+applied to it.
+
 DESIGN DISCIPLINE (unchanged from the fixed panel)
 --------------------------------------------------
 * The target list is NOT expanded. Only the 13 pre-specified (gene, trait)
@@ -58,11 +64,52 @@ import decode_mr_panel as dmp  # harmonise / norm_sf / chi2_sf / bh_adjust
 
 # ---- NEW SOURCES (one row per downloaded MVP summary-statistics file) ----
 # trait_key must match the keys used in decode_mr_nonukb.py
+# Round 11 shipped platelet only, because that was the one target the paper's
+# prose depended on. Round 12 completes the set: every trait_key that appears in
+# TARGETS now has a Veteran-cohort file, so all 13 pre-specified targets get an
+# independent test instead of one. Phenotype convention is held constant -
+# the MAXIMUM of repeated measures in every source - so the "which measurement"
+# choice cannot differ between traits.
 SOURCES = [
     dict(gwas_id="GCST90476296", label="PLT_MVP2024_EUR", trait_key="PLT",
          tier="INDEPENDENT_NON_UKB", n=406601,
          path="data/outcome/MVP_PLT_GCST90476296.h.tsv.gz",
          phenotype="platelet count (maximum of repeated measures, inv-norm)",
+         ancestry="European (US veterans)"),
+    dict(gwas_id="GCST90476451", label="WBC_MVP2024_EUR", trait_key="WBC",
+         tier="INDEPENDENT_NON_UKB", n=380686,
+         path="data/outcome/MVP_WBC_GCST90476451.h.tsv.gz",
+         phenotype="white blood cell count (maximum of repeated measures, inv-norm)",
+         ancestry="European (US veterans)"),
+    dict(gwas_id="GCST90475526", label="NEU_MVP2024_EUR", trait_key="NEU",
+         tier="INDEPENDENT_NON_UKB", n=274370,
+         path="data/outcome/MVP_NEU_GCST90475526.h.tsv.gz",
+         phenotype="neutrophil absolute count (maximum of repeated measures, inv-norm)",
+         ancestry="European (US veterans)"),
+    dict(gwas_id="GCST90475423", label="LYM_MVP2024_EUR", trait_key="LYM",
+         tier="INDEPENDENT_NON_UKB", n=253142,
+         path="data/outcome/MVP_LYM_GCST90475423.h.tsv.gz",
+         phenotype="lymphocyte absolute count (maximum of repeated measures, inv-norm)",
+         ancestry="European (US veterans)"),
+    dict(gwas_id="GCST90476643", label="CRP_MVP2024_EUR", trait_key="CRP",
+         tier="INDEPENDENT_NON_UKB", n=26548,
+         path="data/outcome/MVP_CRP_GCST90476643.h.tsv.gz",
+         phenotype="C-reactive protein, mg/L (maximum of repeated measures, inv-norm)",
+         ancestry="European (US veterans)"),
+    dict(gwas_id="GCST90475091", label="GLY_MVP2024_EUR", trait_key="GLY",
+         tier="INDEPENDENT_NON_UKB", n=338857,
+         path="data/outcome/MVP_GLY_GCST90475091.h.tsv.gz",
+         phenotype="HbA1c (maximum of repeated measures, inv-norm)",
+         ancestry="European (US veterans)"),
+    dict(gwas_id="GCST90475311", label="FER_MVP2024_EUR", trait_key="FER",
+         tier="INDEPENDENT_NON_UKB", n=89503,
+         path="data/outcome/MVP_FER_GCST90475311.h.tsv.gz",
+         phenotype="ferritin (maximum of repeated measures, inv-norm)",
+         ancestry="European (US veterans)"),
+    dict(gwas_id="GCST90479342", label="SEP_MVP2024_EUR", trait_key="SEP",
+         tier="INDEPENDENT_NON_UKB", n=437133,
+         path="data/outcome/MVP_SEP_GCST90479342.h.tsv.gz",
+         phenotype="sepsis, PheCode 994.2 (case-control; 15,503 cases)",
          ancestry="European (US veterans)"),
 ]
 
@@ -108,9 +155,33 @@ def resolve(header):
                 out[key] = header.index(c)
                 break
         else:
+            if key == "beta" and "odds_ratio" in header:
+                # Case-control GWAS in GWAS-SSF report odds_ratio rather than
+                # beta; the MR unit is log(OR), and standard_error in such files
+                # is already the SE of log(OR), so only the point estimate needs
+                # transforming. Flagged so the caller cannot forget.
+                out["beta"] = header.index("odds_ratio")
+                out["beta_is_odds_ratio"] = True
+                continue
             raise SystemExit("FATAL: none of %s found in header %s"
                              % (cands, header))
     return out
+
+
+def fnum(x):
+    """float() that maps the archive's NA/'' sentinels to NaN instead of raising."""
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return float("nan")
+
+
+def beta_value(parts, cols):
+    """Point estimate on the log scale, whatever column the source reports."""
+    v = fnum(parts[cols["beta"]])
+    if not math.isfinite(v):
+        return float("nan")
+    return math.log(v) if cols.get("beta_is_odds_ratio") else v
 
 
 def main() -> int:
@@ -187,8 +258,8 @@ def main() -> int:
             same = 0
             for rs in shared:
                 parts = grabbed[rs]
-                b = float(parts[cols["beta"]])
-                s = float(parts[cols["se"]])
+                b = beta_value(parts, cols)
+                s = fnum(parts[cols["se"]])
                 if abs(b - dmap[rs][0]) < 1e-9 and abs(s - dmap[rs][1]) < 1e-9:
                     same += 1
             frac = same / len(shared)
@@ -238,10 +309,18 @@ def main() -> int:
                                          beta_exp="", wald_ratio="", se_wald="",
                                          orientation=""))
                     continue
-                bo = sign * float(parts[cols["beta"]])
-                se = float(parts[cols["se"]])
+                bo = sign * beta_value(parts, cols)
+                se = fnum(parts[cols["se"]])
                 bx = ea[2]
                 if not (math.isfinite(bo) and math.isfinite(se)) or se <= 0 or bx == 0:
+                    # record it: a silently dropped instrument would show up only
+                    # as coverage < 1 with no explanation anywhere
+                    snp_rows.append(dict(gene=gene, gwas_id=src["gwas_id"],
+                                         label=src["label"], rsid=rs, used="FALSE",
+                                         drop_reason="non_finite_effect_or_se",
+                                         beta_out_raw="", beta_out_harmonised="",
+                                         se_out="", beta_exp="", wald_ratio="",
+                                         se_wald="", orientation=""))
                     continue
                 theta = bo / bx
                 setheta = se / abs(bx)
@@ -249,7 +328,7 @@ def main() -> int:
                 snp_rows.append(dict(gene=gene, gwas_id=src["gwas_id"],
                                      label=src["label"], rsid=rs, used="TRUE",
                                      drop_reason="",
-                                     beta_out_raw="%.8g" % float(parts[cols["beta"]]),
+                                     beta_out_raw="%.8g" % beta_value(parts, cols),
                                      beta_out_harmonised="%.8g" % bo,
                                      se_out="%.8g" % se,
                                      beta_exp="%.8g" % bx,

@@ -58,6 +58,12 @@ def ivw(rows):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".")
+    # Round 12 made the per-SNP file carry every gene, so the original
+    # "read all used rows" behaviour would pool instruments across genes and
+    # produce a meaningless estimate. The filter is explicit and defaults to the
+    # single cell this script was written for, keeping its output reproducible.
+    ap.add_argument("--gene", default="ENPP2")
+    ap.add_argument("--gwas", default="GCST90476296")
     a = ap.parse_args()
     l1 = os.path.join(a.root, "layer1")
 
@@ -66,6 +72,8 @@ def main() -> int:
               encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             if r["used"] != "TRUE":
+                continue
+            if r["gene"] != a.gene or r["gwas_id"] != a.gwas:
                 continue
             rows.append((r["rsid"], float(r["wald_ratio"]), float(r["se_wald"])))
     rows.sort(key=lambda x: x[0])

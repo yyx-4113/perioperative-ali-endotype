@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Merge the Veteran-cohort test into the non-UK-Biobank panel and rebuild S7.
+"""Merge the Veteran-cohort tests into the non-UK-Biobank panel and rebuild S7.
 
 The S7 table is the complete list of non-UK-Biobank replication attempts. The
-fixed panel (34 cells from `decode_mr_nonukb.tsv`) is extended by the one cell
-the Veteran cohort can support (ENPP2-platelet), giving 35 cells, of which 33
-carry an estimable effect. Because the FDR denominator changes, the global
+fixed panel (34 cells from `decode_mr_nonukb.tsv`) is extended by every cell the
+Veteran cohort can support - one in Round 11 (ENPP2-platelet), all 13
+pre-specified targets in Round 12, minus any that lack instrument coverage.
+Because the FDR denominator changes with each addition, the global
 Benjamini-Hochberg column is recomputed across the whole merged panel rather
 than copied from either input - a q value computed over 32 tests is not the
-same number as one computed over 33.
+same number as one computed over 45.
 
-Ordering: the original 34 cells keep their order, the new cell is appended.
-Values are never edited; only `p_BH_global` is recomputed.
+Ordering: the original 34 cells keep their order, the new cells are appended in
+the order the replication script emitted them. Values are never edited; only
+`p_BH_global` is recomputed.
 
 OUTPUT
   layer1/decode_mr_nonukb_plus_mvp.tsv
@@ -39,8 +41,8 @@ def main() -> int:
         extra = list(csv.DictReader(fh, delimiter="\t"))
     if len(base) != 34:
         sys.exit("FATAL: base panel is %d cells, expected 34" % len(base))
-    if len(extra) != 1:
-        sys.exit("FATAL: expected 1 new cell, got %d" % len(extra))
+    if not extra:
+        sys.exit("FATAL: the Veteran-cohort artefact has no rows")
 
     cols = list(base[0].keys())
     # the new artefact carries every column except the BH column, which is

@@ -1393,15 +1393,21 @@ with open(S7P, encoding="utf-8", newline="") as _fh10:
 _est10 = [r for r in _s7_10 if (r["p"] or "").strip()]
 _nocov10 = [r for r in _s7_10 if not (r["p"] or "").strip()]
 
-# Round 11 added a second estimable independent cell (Veteran cohort), so the
-# Round 10 expectation of "exactly one" is now wrong by construction. The
-# assertion is kept as a census of the independent tier so that any further
-# change to it fails loudly instead of passing silently.
+# Round 10 expected "exactly one" estimable independent cell, Round 11 expected
+# two, Round 12 made it thirteen. A frozen count would fail every time the panel
+# legitimately grows and would teach nothing; what must hold is the structure:
+# every independent-tier row is either estimable or explicitly recorded as
+# having no instrument coverage, with nothing falling between the two.
+_orphan10 = [r for r in _s7_10
+             if r["source_tier"] == "INDEPENDENT_NON_UKB"
+             and not (r["p"] or "").strip()
+             and r["verdict"] != "NO_INSTRUMENT_COVERAGE"]
 F("r11_independent_tier_census",
-  "PASS" if len(_est10) == 2 and len(_nocov10) == 2
-  and all(r["verdict"] == "NO_INSTRUMENT_COVERAGE" for r in _nocov10) else "FAIL",
-  "estimable=%d no-coverage=%d of %d independent-tier rows (Round 11: 2/2/4)"
-  % (len(_est10), len(_nocov10), len(_s7_10)))
+  "PASS" if not _orphan10 and len(_est10) + len(_nocov10) == len(_s7_10)
+  and len(_est10) >= 2 else "FAIL",
+  "estimable=%d no-coverage=%d of %d independent-tier rows; unexplained=%s"
+  % (len(_est10), len(_nocov10), len(_s7_10),
+     [(r["gene"], r["trait_key"]) for r in _orphan10] or "none"))
 
 _lo_txt, _hi_txt = "", ""
 _gieger = [r for r in _est10 if r["outcome_id"] == "ieu-a-1008"]
@@ -1519,10 +1525,17 @@ S7P = SUB2 / "supplementary/S7_Table.tsv"
 
 if MVPR.exists() and MVPA.exists() and MVPL.exists():
     with open(MVPR, encoding="utf-8") as _f11:
-        _m11 = [r for r in csv.DictReader(_f11, delimiter="\t") if r["gene"] == "ENPP2"]
+        # Round 12 made this file carry every trait, so the Round 11 assertion
+        # "exactly one ENPP2 row" is now wrong by construction. The cell it was
+        # written about is identified by its trait instead of by being alone.
+        _m11 = [r for r in csv.DictReader(_f11, delimiter="\t")
+                if r["gene"] == "ENPP2" and r["trait_key"] == "PLT"]
     with open(MVPA, encoding="utf-8") as _f11:
+        # the file now carries every gene; this assertion recomputes the
+        # ENPP2-platelet IVW, so it must read only that cell's instruments
         _a11 = [r for r in csv.DictReader(_f11, delimiter="\t")
-                if r["used"] == "TRUE"]
+                if r["used"] == "TRUE" and r["gene"] == "ENPP2"
+                and r["gwas_id"] == "GCST90476296"]
     with open(MVPL, encoding="utf-8") as _f11:
         _l11 = list(csv.DictReader(_f11, delimiter="\t"))
 
@@ -1640,10 +1653,21 @@ if S7P.exists():
     _q_ok = (len(_mvp7) == 1
              and abs(float(_mvp7[0]["p_BH_global"])
                      - _qmap[_mvp7[0]["p"]]) / _qmap[_mvp7[0]["p"]] < 1e-4)
+    # The denominators moved in Round 12 (34 base + 13 Veteran cells). The
+    # expectation is now derived from the merged panel artefact instead of being
+    # frozen at the Round 11 numbers, so a stale constant cannot protect a
+    # wrong table.
+    _panel_path = ROOT / "layer1/decode_mr_nonukb_plus_mvp.tsv"
+    if _panel_path.exists():
+        with open(_panel_path, encoding="utf-8") as _fp:
+            _pp = list(csv.DictReader(_fp, delimiter="\t"))
+        _pp_est = len([r for r in _pp if (r["p"] or "").strip()])
+    else:
+        _pp, _pp_est = [], -1
     F("r11_s7_includes_independent_cohort_with_recomputed_q",
-      "PASS" if len(_s7) == 35 and _n7 == 33 and _q_ok else "FAIL",
-      "rows=%d estimable=%d mvp_q=%s recomputed=%s"
-      % (len(_s7), _n7,
+      "PASS" if len(_s7) == len(_pp) and _n7 == _pp_est and _q_ok else "FAIL",
+      "rows=%d (panel %d) estimable=%d (panel %d) mvp_q=%s recomputed=%s"
+      % (len(_s7), len(_pp), _n7, _pp_est,
          _mvp7[0]["p_BH_global"] if _mvp7 else "absent",
          "%.6g" % _qmap[_mvp7[0]["p"]] if _mvp7 else "-"))
 
@@ -1672,6 +1696,152 @@ if V25DOCX.exists():
         F("r11_v25_docx_content", "FAIL", "cannot read DOCX: %s" % _e)
 else:
     F("r11_v25_docx_content", "FAIL", "v2.5 DOCX missing")
+
+# ---------------------------------------------------------------------------
+# Round 12: the independent panel is all 13 targets, not one
+# ---------------------------------------------------------------------------
+V26 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.6.md"
+V26DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.6.docx"
+LOOPP = ROOT / "layer1/mvp_loo_panel.tsv"
+
+F("r12_v26_builders_exist",
+  "PASS" if (ROOT / "config/build_submission_v26.py").exists()
+  and (ROOT / "config/build_submission_docx_v26.py").exists()
+  and (ROOT / "config/mvp_loo_panel.py").exists() else "FAIL",
+  "deterministic Markdown/DOCX builders for v2.6 plus the per-cell sensitivity script")
+
+if MVPR.exists() and LOOPP.exists():
+    with open(MVPR, encoding="utf-8") as _f12:
+        _rep12 = list(csv.DictReader(_f12, delimiter="\t"))
+    with open(LOOPP, encoding="utf-8") as _f12:
+        _loo12 = list(csv.DictReader(_f12, delimiter="\t"))
+    _est12 = [r for r in _rep12 if (r["p"] or "").strip()]
+    _noc12 = [r for r in _rep12 if not (r["p"] or "").strip()]
+
+    F("r12_independent_panel_census",
+      "PASS" if len(_rep12) == 13 and len(_est12) == 12 and len(_noc12) == 1
+      and len({r["trait_key"] for r in _rep12}) == 8 else "FAIL",
+      "targets=%d estimable=%d no-coverage=%d traits=%d"
+      % (len(_rep12), len(_est12), len(_noc12),
+         len({r["trait_key"] for r in _rep12})))
+
+    # every cell's IVW must be reproducible from its own per-SNP rows
+    _snp12 = {}
+    with open(MVPA, encoding="utf-8") as _f12:
+        for _r in csv.DictReader(_f12, delimiter="\t"):
+            if _r["used"] == "TRUE":
+                _snp12.setdefault((_r["gene"], _r["gwas_id"]), []).append(_r)
+    _bad12 = []
+    for _r in _est12:
+        _rows = _snp12.get((_r["gene"], _r["outcome_id"]), [])
+        _w = [1.0 / float(x["se_wald"]) ** 2 for x in _rows]
+        _th = [float(x["wald_ratio"]) for x in _rows]
+        _sw = sum(_w)
+        _b = sum(wi * ti for wi, ti in zip(_w, _th)) / _sw
+        _se = (1.0 / _sw) ** 0.5
+        if abs(_b - float(_r["b"])) > 1e-6 or abs(_se - float(_r["se"])) > 1e-6:
+            _bad12.append("%s-%s" % (_r["gene"], _r["trait_key"]))
+    F("r12_every_cell_ivw_recomputed_from_snps",
+      "PASS" if len(_est12) == 12 and not _bad12 else "FAIL",
+      "cells checked=%d mismatched=%s" % (len(_est12), _bad12 or "none"))
+
+    F("r12_single_instrument_cells_have_exactly_one_snp",
+      "PASS" if all(len(_snp12.get((r["gene"], r["outcome_id"]), [])) == 1
+                    for r in _est12 if int(r["n_iv"]) == 1) else "FAIL",
+      "k=1 cells=%d" % len([r for r in _est12 if int(r["n_iv"]) == 1]))
+
+    # the central claim: no independent cell is both FDR-significant and robust
+    _both12 = []
+    for _r in _est12:
+        _q = next((x for x in _pp if x["gene"] == _r["gene"]
+                   and x["trait_key"] == _r["trait_key"]
+                   and x["outcome_id"] == _r["outcome_id"]), None) if _pp else None
+        _lc = next((x for x in _loo12 if x["gene"] == _r["gene"]
+                    and x["gwas_id"] == _r["outcome_id"]), None)
+        if _q and _q["p_BH_global"] and float(_q["p_BH_global"]) < 0.05 \
+                and _lc and _lc["loo_robust"] == "TRUE":
+            _both12.append("%s-%s" % (_r["gene"], _r["trait_key"]))
+    F("r12_no_independent_cell_is_both_fdr_significant_and_loo_robust",
+      "PASS" if not _both12 else "FAIL",
+      "cells meeting both criteria=%s" % (_both12 or "none"))
+
+    _surv12 = [r for r in _pp if r.get("source_tier") == "INDEPENDENT_NON_UKB"
+               and r["outcome_id"].startswith("GCST")
+               and (r["p_BH_global"] or "").strip()
+               and float(r["p_BH_global"]) < 0.05]
+    F("r12_exactly_one_independent_fdr_survivor",
+      "PASS" if len(_surv12) == 1
+      and _surv12[0]["gene"] == "ENPP2" and _surv12[0]["trait_key"] == "PLT"
+      else "FAIL",
+      "survivors=%s" % [(r["gene"], r["trait_key"], r["p_BH_global"])
+                        for r in _surv12])
+
+    if V26.exists():
+        _v26 = V26.read_text(encoding="utf-8")
+        _flat26 = " ".join(_v26.split())
+        _abs26 = _v26.split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
+        _lim26 = " ".join(_v26.split("## 5. Limitations", 1)[1].split(
+            "## 6. Data availability", 1)[0].split())
+        _q26 = "%.6g" % float(_surv12[0]["p_BH_global"]) if _surv12 else "NA"
+        _need26 = ["%d of the %d" % (len(_est12), len(_rep12)),
+                   "%d of the %d" % (len([r for r in _est12 if int(r["n_iv"]) == 1]),
+                                     len(_est12)),
+                   "No cell in this panel met both criteria",
+                   "q = %s" % _q26,
+                   "on %d df" % (int(_surv12[0]["n_iv"]) - 1) if _surv12 else "on 4 df"]
+        _miss26 = [x for x in _need26 if x not in _flat26]
+        F("r12_prose_reports_panel_census",
+          "PASS" if not _miss26 else "FAIL",
+          "expected values derived from artefacts; missing=%s" % (_miss26 or "none"))
+
+        F("r12_limitations_states_the_census",
+          "PASS" if "no independent test here is both" in _lim26.lower()
+          and "12 of the 13" in _lim26 and _q26 in _lim26 else "FAIL",
+          "limitations must repeat the census and the q derived from S7")
+
+        F("r12_abstract_matches_the_panel",
+          "PASS" if "three of twelve" in _abs26
+          and "none survived leave-one-out" in _abs26
+          and len(_abs26.split()) <= 300 else "FAIL",
+          "abstract words=%d" % len(_abs26.split()))
+
+        F("r12_stale_single_target_claim_absent",
+          "PASS" if "the single target it could test" not in _flat26
+          and "supplied **5 of 5**" not in _v26 else "FAIL",
+          "v2.5 wording about a single testable target must be gone")
+
+if V26DOCX.exists():
+    try:
+        from docx import Document as _D26
+        _d26 = _D26(V26DOCX)
+        _dt26 = "\n".join(p.text for p in _d26.paragraphs)
+        _refD26 = _dt26.split("7. References", 1)[1].split(
+            "Supporting Information", 1)[0]
+        _rnD26 = [int(m) for m in re.findall(r"(?m)^(\d+)\. ", _refD26)]
+        _needD26 = ["No cell in this panel met both criteria", "12 of the 13",
+                    "10.1126/science.adj1182"]
+        _missD26 = [x for x in _needD26 if x not in _dt26]
+        F("r12_v26_docx_content",
+          "PASS" if len(_d26.tables) == 5 and _rnD26 == list(range(1, 24))
+          and not _missD26 and "`" not in _dt26 else "FAIL",
+          "tables=%d refs=%d missing=%s backticks=%d"
+          % (len(_d26.tables), len(_rnD26), _missD26 or "none",
+             _dt26.count("`")))
+        _paras26 = [x.text for x in _d26.paragraphs if x.text.strip()]
+        # the correction note must be its own paragraph: v2.5 had merged it into
+        # a 2,669-character block with the preceding Results paragraph
+        _own26 = [x for x in _paras26 if x.startswith("Correction applied 2026-11-09")]
+        F("r12_correction_note_is_its_own_paragraph",
+          "PASS" if len(_own26) == 1 and len(_own26[0]) < 2000 else "FAIL",
+          "found=%d longest=%d" % (len(_own26),
+                                   max((len(x) for x in _own26), default=0)))
+        F("r12_v26_docx_not_line_wrapped",
+          "PASS" if 110 <= len(_paras26) <= 210 else "FAIL",
+          "non-empty paragraphs=%d" % len(_paras26))
+    except Exception as _e:  # pragma: no cover
+        F("r12_v26_docx_content", "FAIL", "cannot read DOCX: %s" % _e)
+else:
+    F("r12_v26_docx_content", "FAIL", "v2.6 DOCX missing")
 
 with open(DRAFT / "gate_d_automated_scan.tsv", "w", encoding="utf-8",
           newline="") as fh:

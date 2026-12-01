@@ -204,3 +204,35 @@ reported; the prose calls it direction-concordant and instrument-driven, never
 "replicated". Reference 22 is new (Verma 2024, verified via Crossref and
 PubMed); Liu moves to 23. S7 now has 35 rows and its q column is recomputed
 over 33 estimable cells rather than inherited.
+
+## 9. Round 12 addendum (2026-12-01): the independent panel is a panel, not a cell
+
+Round 11 could test one target outside UK Biobank and deCODE. Round 12 adds the
+seven remaining Veteran-cohort traits, so 12 of the 13 pre-specified targets now
+have an independent test. Reference numbering is unchanged.
+
+| Trait | Accession | n | Bytes | md5 |
+|---|---|---|---|---|
+| WBC (max of repeats) | GCST90476451 | 380,686 | 611,578,062 | 257499ed54adcef818087ff5653fbb1b |
+| Neutrophil, absolute | GCST90475526 | 274,370 | 610,082,694 | 25fbcd03a269803852b27fd510119548 |
+| Lymphocyte, absolute | GCST90475423 | 253,142 | 612,379,415 | 8dd2af7066f28bbb803d05d3445aac93 |
+| CRP, mg/L | GCST90476643 | 26,548 | 532,486,762 | 478241302dce79c6feecbbc23f4e0c64 |
+| HbA1c | GCST90475091 | 338,857 | 611,465,535 | d089996f87a3efcbe587d9d998294005 |
+| Ferritin | GCST90475311 | 89,503 | 608,991,140 | a3def91dbaeb0cda30bdba1d26a3d929 |
+| Sepsis (PheCode 994.2) | GCST90479342 | 437,133 | 1,046,606,926 | 48f49b5463277b048854d372b983628f |
+
+Result: 12 estimable cells, 3 nominal in the discovery direction (ENPP2-platelet
+p = 4.47695e-07; MMP9-neutrophil p = 0.027668; MMP9-WBC p = 0.040154), 1 nominal
+in the opposite direction (ENPP2-HbA1c p = 0.025940), 8 null, 1 without
+instrument coverage. Over the merged panel's 44 estimable cells only
+ENPP2-platelet survives BH (q = 1.96986e-05), and it fails leave-one-out.
+
+Two structural facts govern how this may be described. Six of the twelve cells
+rest on a single clumped variant, so their estimate is one Wald ratio with no
+internal check, and that includes two of the three nominal hits. Of the six cells
+with three to five instruments, the only nominally significant one is
+instrument-driven. No cell meets both criteria.
+
+The opposite-direction result is reported because omitting it would be
+selective: the discovery estimate for ENPP2-HbA1c is -0.0633 and the Veteran
+estimate is +0.0350 at p = 0.0259, from five instruments with I2 = 76.2%.
