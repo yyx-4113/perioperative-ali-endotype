@@ -24,5 +24,5 @@
     "pseudo-replication",
     "transcriptomics"
   ],
-  "notes": "Single author. This deposit accompanies a manuscript that is not yet submitted. Version tag and DOI are minted per release; the MANIFEST file lists every hashed artefact and is itself under version control. Versions before 0.8.1 predate the Veteran-cohort replication panel and do not contain it."
+  "notes": "Single author. This deposit accompanies a manuscript that is not yet submitted. Version tag and DOI are minted per release; the MANIFEST file lists every hashed artefact and is itself under version control. Versions before 0.8.1 predate the Veteran-cohort replication panel and do not contain it. Version 0.9.0 bundles submission copy v2.10, which adds the PLOS-required short title on the title page; the manuscript inside the archive states the DOI of the deposit that was current when that copy was frozen, so its DOI is deliberately one generation behind this record."
 }

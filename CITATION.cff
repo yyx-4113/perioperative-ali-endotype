@@ -11,12 +11,13 @@ authors:
 repository-code: "https://github.com/yyx-4113/perioperative-ali-endotype"
 # Minted 2026-12-01 by .github/workflows/zenodo-doi.yml; version DOI for the
 # 0.8.1 release (tag v0.8.1-zenodo-archive-v2.7), the first deposit that
-# contains the VA Million Veteran Program replication panel. The concept DOI
+# contains the VA Million Veteran Program replication panel. Superseded by 0.9.0
+# (tag v0.9.0-zenodo-archive-v2.10), which bundles submission copy v2.10. The concept DOI
 # 10.5281/zenodo.24671639 is stable across versions; 10.5281/zenodo.24673454
 # (0.5.1) predates that panel and is superseded.
 doi: "10.5281/zenodo.24715689"
 license: MIT
-version: 0.8.1
+version: 0.9.0
 date-released: 2026-12-01
 keywords:
   - perioperative acute lung injury
