@@ -977,3 +977,36 @@ v1.3 构建器改为按版本号取快照，重构建后**逐字节相同**。�
 **门禁**：新增 14 项 `r14_*`。Gate D **226 PASS / 0 FAIL**；A/B/C/E PASS；MANIFEST 315 行全哈希通过且全部 git-tracked；refs 1–23；摘要 297 词且**与 v2.7 逐字节相同**（本轮未动任何结果）；DOCX 140 段 / 5 表 / 0 反引号。
 
 **遗留（已写进审核记录）**：存档按构造落后一个稿件版本（已披露并加断言）；0.5.1 仍可解析且不含面板（存档 `notes` 已警告）；Zenodo 元数据取自 dispatch 分支而非 tag，下次发布前需核对。
+
+
+## 7.40 Round 15 — 组装投稿包：四类文件，三个真缺陷
+
+**用户要求「投稿需要的所有文件放同一个文件夹，并给出投稿网址」。** 做法不是手工拷贝，而是写 `config/build_upload_package.py` 现构建——包是期刊实际收到的唯一东西，而它的来源有五个（稿件、存档记录、图件、SI 表、投稿信），彼此会漂移。构建器对每个输入先断言再拷贝，目录每次清空重建，旧文件不可能残留。
+
+**R15-1（实质）：图件尺寸根本不符合 PLOS 规格。**
+交付的 `Fig1-3.png` 是 **150 dpi、物理宽 10 英寸**。PLOS 只收 TIFF/EPS，300–600 dpi，宽 789–2250 px（即 2.63–7.5 英寸），高 ≤2625 px。10 英寸宽的图在排版时会被缩到 7.5 英寸，图内 8.6 pt 的字会变成 6.4 pt。修法不是在画布上「提高分辨率」（PLOS 明确说这没用），而是**改回 R 源码重绘**：把 `draw_figures.R` 的三段绘图代码提成 `fig1()/fig2()/fig3()`，同一份代码跑两个设备——150 dpi PNG 存档不变，300 dpi TIFF 供投稿（2250 px 宽，LZW，<1 MB）。**验证方式是 PNG 逐字节不变**：`git diff` 为空，证明重构没动任何像素。图内文字实测 8.4–10.2 pt；Fig2 的单元标签单独参数化（PNG 保留 0.62，TIFF 用 0.67 = 8.04 pt），因为 7.4 pt 低于 PLOS 的 8 pt 下限，而直接改公共参数会让存档 PNG 变样。
+
+**R15-2（实质）：投稿信里引的还是被取代的 DOI。**
+v2.8 换了 DOI 之后，`cover_letter.md` 仍写 `10.5281/zenodo.24673454`。这是投稿信——编辑第一眼看到的东西——指向一个不含最终面板的存档。已改为版本 DOI `24715689` 并注明含 Veteran 面板；构建器现在扫描包内**每份** docx/md/txt 的正文 XML，任何不在 lineage 里的 DOI 一律 abort。
+
+**R15-3（流程）：SI 表是 TSV，审稿人双击常常整列进一列。**
+9 个补充表转 `.xlsx`，但**每个单元格都存成文本**——`5.82004e-06`、`0.968144991843966` 这类数字一旦进浮点单元格就会被悄悄改写，而这张稿子的全部立论依赖数字可追溯。构建时逐表回读比对，9/9 完全一致（113/65/10/5/6/15/48/22/6 行）。
+
+**投稿包内容（18 个文件，扁平）**
+
+| # | 文件 | EM Item Type |
+|---|---|---|
+| 1 | `Cover_Letter.docx` | Cover Letter |
+| 2 | `<稿件>_v2.8.docx` | Manuscript |
+| 3–5 | `Fig1-3.tif` | Figure ×3 |
+| 6–14 | `S1-S9_Table.xlsx` | Supporting Information ×9 |
+| 15 | `S1_Methods.docx` | Supporting Information |
+| 16 | `Human_Participants_Research_Checklist.pdf` | Other |
+
+外加 `README_UPLOAD_ORDER.md`（上传顺序、四项声明原文、系统内易错题）与 `SHA256SUMS.txt`（17 条，`sha256sum -c` 可验）。图件**不加序号前缀**：PLOS 要求文件名与图注标签一致，`03_Fig1.tif` 会破坏这条。
+
+**投稿网址实测**：`https://www.editorialmanager.com/pone`，登录页自称 PLOS ONE，与期刊 Submit Now 页给出的链接一致（PLOS 官方支持文档、第三方博客一律不作为依据）。
+
+**两处被构建器抓到的自己的错**：README 的伦理声明最初按 `"**Ethics.** "` 切分，结果抓到的是 Limitations 第 9 条，把后面两节整段拖进 README 并重复了 DA 段——改为按唯一前缀取整段；`SHA256SUMS.txt` 用 `write_text` 在 Windows 上写出 CRLF，`sha256sum -c` 全部报「文件不存在」——改 `newline="\n"`。
+
+**门禁**：新增 7 项 `r15_*`（文件集由来源派生、包内校验和自洽、图件符合 PLOS 规格、上传稿与仓库 v2.8 逐字节相同、只引 lineage DOI、投稿信引当前 DOI、无内部材料泄漏）。Gate D **233 PASS / 0 FAIL**；A/B/C/E PASS；MANIFEST 320 行。

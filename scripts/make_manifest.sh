@@ -156,6 +156,9 @@ CORE=(
   draft/manuscript/figures/Fig1.png
   draft/manuscript/figures/Fig2.png
   draft/manuscript/figures/Fig3.png
+  draft/manuscript/figures/Fig1.tif
+  draft/manuscript/figures/Fig2.tif
+  draft/manuscript/figures/Fig3.tif
   draft/manuscript/figures/figure_captions.md
   draft/gate_d_automated_report.md
   # --- 2026-11-09: A-route content v1.0, supplement, submission package ----
@@ -186,6 +189,7 @@ CORE=(
   config/build_submission_docx_v27.py
   config/build_submission_v28.py
   config/build_submission_docx_v28.py
+  config/build_upload_package.py
   config/count_words.py
   config/mvp_loo_panel.py
   config/fetch_mvp_summary_stats.py

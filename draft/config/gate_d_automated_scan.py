@@ -2198,6 +2198,139 @@ if V28DOCX.exists():
 else:
     F("r14_v28_docx_content", "FAIL", "v2.8 DOCX missing")
 
+# ---------------------------------------------------------------------------
+# Round 15: the upload package is a derived deliverable, so it can go stale
+# silently while every other gate stays green. These checks compare it against
+# its own sources rather than trusting that it was rebuilt.
+# ---------------------------------------------------------------------------
+import hashlib as _hl
+import zipfile as _zf
+
+PKG = ROOT / "submission_package_v2.8"
+PKG_BUILDER = ROOT / "config/build_upload_package.py"
+
+F("r15_package_builder_exists", "PASS" if PKG_BUILDER.is_file() else "FAIL",
+  "config/build_upload_package.py")
+
+if PKG.is_dir():
+    _files = sorted(x.name for x in PKG.iterdir() if x.is_file())
+    _si = sorted(x.name for x in (SUB2 / "supplementary").glob("S*_Table.tsv"))
+    _expect = ({"Cover_Letter.docx", "README_UPLOAD_ORDER.md", "SHA256SUMS.txt",
+                "S1_Methods.docx", "Fig1.tif", "Fig2.tif", "Fig3.tif"}
+               | {"S%d_Table.xlsx" % int(re.findall(r"\d+", n)[0]) for n in _si}
+               | {"%s.docx" % V28.stem})
+    _chk = PKG / "Human_Participants_Research_Checklist.pdf"
+    if _chk.is_file():
+        _expect.add(_chk.name)
+    F("r15_package_file_set_is_derived_from_sources",
+      "PASS" if set(_files) == _expect else "FAIL",
+      "missing=%s extra=%s"
+      % (sorted(_expect - set(_files)) or "none", sorted(set(_files) - _expect) or "none"))
+
+    # the package carries its own checksum list; it must cover every file and match
+    _sums = (PKG / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
+    _listed, _bad = {}, []
+    for line in _sums:
+        if not line.strip():
+            continue
+        h, name = line.split("  ", 1)
+        _listed[name.strip()] = h
+        f = PKG / name.strip()
+        if not f.is_file():
+            _bad.append("%s:missing" % name.strip())
+        elif _hl.sha256(f.read_bytes()).hexdigest() != h:
+            _bad.append("%s:hash" % name.strip())
+    _cov = (_listed.keys() | {"SHA256SUMS.txt"}) == set(_files)
+    F("r15_package_checksums_cover_every_file_and_match",
+      "PASS" if not _bad and _cov else "FAIL",
+      "entries=%d bad=%s coverage=%s" % (len(_listed), _bad or "none", _cov))
+
+    # figures: PLOS format rules, and the file name must match the Fig label
+    try:
+        from PIL import Image as _IM
+        _fissues = []
+        for _k in (1, 2, 3):
+            _fp = PKG / ("Fig%d.tif" % _k)
+            if not _fp.is_file():
+                _fissues.append("Fig%d missing" % _k)
+                continue
+            with _IM.open(_fp) as _im:
+                _w, _h = _im.size
+                _dpi = tuple(round(v) for v in _im.info.get("dpi", (0, 0)))
+                _fmt = _im.format
+            if _fmt != "TIFF":
+                _fissues.append("Fig%d:%s" % (_k, _fmt))
+            if _dpi != (300, 300):
+                _fissues.append("Fig%d:dpi%s" % (_k, _dpi))
+            if not (789 <= _w <= 2250) or _h > 2625:
+                _fissues.append("Fig%d:%dx%d" % (_k, _w, _h))
+            if _fp.stat().st_size > 10 * 1024 * 1024:
+                _fissues.append("Fig%d:size" % _k)
+        F("r15_package_figures_meet_plos_spec",
+          "PASS" if not _fissues else "FAIL", "issues=%s" % (_fissues or "none"))
+    except Exception as _e:  # pragma: no cover
+        F("r15_package_figures_meet_plos_spec", "FAIL", "cannot read TIFF: %s" % _e)
+
+    # the uploaded manuscript must be byte-identical to the repository copy
+    _pm = PKG / ("%s.docx" % V28.stem)
+    F("r15_package_manuscript_is_the_repository_v28",
+      "PASS" if _pm.is_file()
+      and _hl.sha256(_pm.read_bytes()).hexdigest()
+      == _hl.sha256(V28DOCX.read_bytes()).hexdigest() else "FAIL",
+      "byte-identical DOCX expected")
+
+    # every DOI in the package, and the DOI in the cover letter specifically
+    _seen = {}
+    for _n in _files:
+        if _n.endswith((".docx", ".md", ".txt")):
+            try:
+                with _zf.ZipFile(PKG / _n) as _z:
+                    _blob = "".join(_z.read(_x).decode("utf-8", "replace")
+                                    for _x in _z.namelist() if _x.endswith(".xml"))
+            except _zf.BadZipFile:
+                _blob = (PKG / _n).read_text(encoding="utf-8", errors="replace")
+            for _d in re.findall(r"10\.5281/zenodo\.\d+", _blob):
+                _seen.setdefault(_d, set()).add(_n)
+    _allowed = {x.get("doi") for x in deposit.get("lineage", [])} \
+        | set(deposit.get("previous_version_dois", [])) \
+        | {deposit.get("doi", ""), deposit.get("conceptdoi", "")}
+    _stray = sorted(d for d in _seen if d not in _allowed)
+    F("r15_package_cites_only_lineage_dois",
+      "PASS" if not _stray and deposit.get("doi") in _seen else "FAIL",
+      "stray=%s current_present=%s"
+      % (_stray or "none", deposit.get("doi") in _seen))
+
+    F("r15_cover_letter_cites_the_current_doi",
+      "PASS" if "Cover_Letter.docx" in _seen.get(deposit.get("doi"), set()) else "FAIL",
+      "cover_letter DOIs=%s"
+      % sorted(d for d, fs in _seen.items() if "Cover_Letter.docx" in fs))
+
+    # nothing internal may leak into the upload set
+    _leak = [n for n in _files
+             if re.search(r"EDITORIAL_REVIEW|ROADMAP|MANIFEST|zenodo_deposit|"
+                          r"submission_checklist|word_counts|UPLOAD_MANIFEST|PROTOCOL", n)]
+    _leaktext = []
+    for _n in _files:
+        if _n.endswith((".md", ".txt")):
+            _t = (PKG / _n).read_text(encoding="utf-8", errors="replace")
+            # the README legitimately names the excluded internal files, so the
+            # text scan looks for secrets only; file names are checked separately
+            for _tok in ("zs.zenodo", "ZENODO_TOKEN", "Authorization: Bearer"):
+                if _tok in _t:
+                    _leaktext.append("%s:%s" % (_n, _tok))
+    F("r15_package_contains_no_internal_material",
+      "PASS" if not _leak and not _leaktext else "FAIL",
+      "files=%s tokens=%s" % (_leak or "none", _leaktext or "none"))
+else:
+    for _name in ("r15_package_file_set_is_derived_from_sources",
+                  "r15_package_checksums_cover_every_file_and_match",
+                  "r15_package_figures_meet_plos_spec",
+                  "r15_package_manuscript_is_the_repository_v28",
+                  "r15_package_cites_only_lineage_dois",
+                  "r15_cover_letter_cites_the_current_doi",
+                  "r15_package_contains_no_internal_material"):
+        F(_name, "FAIL", "submission_package_v2.8 is missing")
+
 with open(DRAFT / "gate_d_automated_scan.tsv", "w", encoding="utf-8",
           newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=["check", "status", "detail", "file",
