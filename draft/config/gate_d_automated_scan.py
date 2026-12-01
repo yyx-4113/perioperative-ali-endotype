@@ -428,6 +428,17 @@ dep_concept = deposit.get("conceptdoi", "")
 dep_lineage = {d for d in (dep_doi, dep_concept) if d}
 dep_lineage.update(d for d in deposit.get("previous_version_dois", []) if d)
 dep_previous_doi = deposit.get("previous_version", {}).get("doi", "")
+# Frozen manuscripts must be checked against the DOI that was current when they
+# were written. Reading "the newest DOI" here would fail every historical file the
+# moment a new version is published -- the same frozen-expectation trap that the
+# r10 assertion hit when the panel grew. The map comes from the record itself.
+doi_of_version = {str(v.get("version")): v.get("doi", "")
+                  for v in deposit.get("lineage", [])}
+doi_for_manuscript = {}
+for _v in deposit.get("lineage", []):
+    for _m in _v.get("cited_by_manuscript", []):
+        doi_for_manuscript[_m] = _v.get("doi", "")
+
 deposit_is_published = (deposit.get("status") == "published"
                         and deposit.get("submitted") is True
                         and dep_doi.startswith("10.5281/zenodo.")
@@ -619,9 +630,10 @@ F("v1.3_abstract_has_no_citations",
 # v1.3 is frozen and pins the v0.5.0 version DOI, which is now the previous
 # version. Its expected DOI comes from the deposit record's lineage section.
 F("v1.3_cites_its_pinned_version_doi_exactly_once",
-  "PASS" if dep_previous_doi and v13.count(dep_previous_doi) == 1 else "FAIL",
-  "doi=%s occurrences=%d" % (dep_previous_doi or "none",
-                             v13.count(dep_previous_doi)))
+  "PASS" if doi_for_manuscript.get("v1.3")
+  and v13.count(doi_for_manuscript["v1.3"]) == 1 else "FAIL",
+  "doi=%s occurrences=%d" % (doi_for_manuscript.get("v1.3") or "none",
+                             v13.count(doi_for_manuscript.get("v1.3") or "\x00")))
 F("v1.3_data_availability_names_configured_remote",
   "PASS" if allowed_urls and v13 and all(u in v13 for u in allowed_urls)
   else "FAIL", "expected=%s" % sorted(allowed_urls))
@@ -796,7 +808,8 @@ else:
 
     # Both DOI forms must appear: exact version for the archived analysis,
     # concept DOI as the "latest version" pointer.
-    for label, doi in (("version", dep_doi), ("concept", dep_concept)):
+    for label, doi in (("version", doi_for_manuscript.get("v2.0", dep_doi)),
+                       ("concept", dep_concept)):
         F("v2.0_cites_%s_doi" % label,
           "PASS" if doi in v20 else "FAIL", "doi=%s" % doi)
 
@@ -967,7 +980,8 @@ else:
 
     F("v2.1_data_availability_executable",
       "PASS" if "fd2e500c64b2d485a1cac43115e54513" in v21
-      and dep_doi in v21 and dep_concept in v21 else "FAIL",
+      and doi_for_manuscript.get("v2.1", dep_doi) in v21 \
+      and dep_concept in v21 else "FAIL",
       "full MD5 and both DOI forms present")
 
     F("v2.1_layer2_dataset_accounting_consistent",
@@ -2026,6 +2040,163 @@ if V27DOCX.exists():
         F("r13_v27_docx_content", "FAIL", "cannot read DOCX: %s" % _e)
 else:
     F("r13_v27_docx_content", "FAIL", "v2.7 DOCX missing")
+
+# ---------------------------------------------------------------------------
+# Round 14: the deposit moved to 0.8.1 and the Data-availability paragraph had
+# to follow it. Every identifier below is read from zenodo_deposit.json; the
+# point of these checks is that no identifier can be typed into prose and then
+# drift when the record changes.
+# ---------------------------------------------------------------------------
+V28 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.8.md"
+V28DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.8.docx"
+
+F("r14_v28_builders_exist",
+  "PASS" if (ROOT / "config/build_submission_v28.py").exists()
+  and (ROOT / "config/build_submission_docx_v28.py").exists() else "FAIL",
+  "deterministic Markdown/DOCX builders for v2.8")
+
+if V28.exists():
+    _v28 = V28.read_text(encoding="utf-8")
+    _flat28 = " ".join(_v28.split())
+    _dep_ver = str(deposit.get("version", ""))
+    _dep_doi = deposit.get("doi", "")
+    _dep_bytes = format(int(deposit["file"]["bytes"]), ",") if "file" in deposit else ""
+    _dep_md5 = deposit.get("file", {}).get("zenodo_checksum", "").split(":")[-1]
+    _dep_tag = deposit.get("tag", "")
+
+    F("r14_deposit_is_published_and_versioned",
+      "PASS" if deposit.get("status") == "published"
+      and deposit.get("submitted") is True
+      and _dep_ver == "0.8.1"
+      and deposit.get("publication_date") == "2026-12-01" else "FAIL",
+      "version=%s status=%s date=%s"
+      % (_dep_ver, deposit.get("status"), deposit.get("publication_date")))
+
+    # a new version must stay under the original concept, not fork a new one
+    _concept_suffix = deposit.get("conceptdoi", "").rsplit(".", 1)[-1]
+    _prev_concept = str((deposit.get("previous_version") or {}).get(
+        "conceptrecid", deposit.get("conceptrecid", "")))
+    F("r14_new_version_keeps_the_same_concept",
+      "PASS" if _concept_suffix == str(deposit.get("conceptrecid"))
+      and str(deposit.get("conceptrecid")) == "24671639" else "FAIL",
+      "conceptdoi=%s conceptrecid=%s"
+      % (deposit.get("conceptdoi"), deposit.get("conceptrecid")))
+
+    _lin = deposit.get("lineage", [])
+    _vers = [str(x.get("version")) for x in _lin]
+    _dois = [x.get("doi") for x in _lin]
+    _cited_map_ok = all(
+        doi_for_manuscript.get(m) == x.get("doi")
+        for x in _lin for m in x.get("cited_by_manuscript", []))
+    F("r14_lineage_is_complete_and_unique",
+      "PASS" if _vers == ["0.8.1", "0.5.1", "0.5.0"]
+      and len(set(_dois)) == 3 and _cited_map_ok
+      and "v2.8" in _lin[0].get("cited_by_manuscript", []) else "FAIL",
+      "versions=%s unique_dois=%d map_ok=%s"
+      % (_vers, len(set(_dois)), _cited_map_ok))
+
+    F("r14_v28_cites_the_published_doi_exactly_once",
+      "PASS" if _v28.count(_dep_doi) == 1 else "FAIL",
+      "doi=%s occurrences=%d" % (_dep_doi, _v28.count(_dep_doi)))
+
+    _facts = [(_dep_doi, "version DOI"), (deposit.get("conceptdoi", ""), "concept DOI"),
+              (_dep_bytes, "byte count"), (_dep_md5, "MD5"), (_dep_tag, "tag"),
+              ("version %s" % _dep_ver, "version string")]
+    _missf = [lab for val, lab in _facts if val and val not in _flat28]
+    F("r14_v28_archive_facts_match_the_record",
+      "PASS" if not _missf else "FAIL", "missing=%s" % (_missf or "none"))
+
+    _prev_doi = (deposit.get("previous_version") or {}).get("doi", "")
+    _prev_ver = str((deposit.get("previous_version") or {}).get("version", ""))
+    F("r14_v28_labels_the_prior_version_superseded",
+      "PASS" if ("Version %s (DOI `%s`)" % (_prev_ver, _prev_doi)) in _v28
+      and "is superseded" in _flat28 and "not withdrawn" not in _flat28.lower()
+      else "FAIL",
+      "prior=%s v%s named as superseded lineage" % (_prev_doi, _prev_ver))
+
+    # these three sentences were true in v2.7 and became false at 11:25 UTC
+    _stale = [
+        "That frozen version predates the Veteran-cohort panel",
+        "32,021,604",
+        "v0.8.0-editorial-v2.7",
+        "does not contain it",
+    ]
+    _live = [x for x in _stale if x in _flat28]
+    F("r14_stale_frozen_version_claims_absent",
+      "PASS" if not _live else "FAIL", "surviving=%s" % (_live or "none"))
+
+    F("r14_v28_discloses_which_manuscript_is_archived",
+      "PASS" if "The manuscript inside that archive is version 2.7" in _flat28
+      and "differs from this version only in this paragraph" in _flat28 else "FAIL",
+      "the archive holds v2.7; the difference must be stated, not implied")
+
+    # no frozen manuscript may silently gain a DOI from a later era
+    _drift = []
+    for _entry in _lin:
+        for _m in _entry.get("cited_by_manuscript", []):
+            if _m.startswith("v1."):
+                _fp = DRAFT / ("manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_%s.md" % _m)
+            else:
+                _fp = SUB2 / ("model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_%s.md" % _m)
+            if not _fp.is_file():
+                _drift.append("%s:missing" % _m)
+                continue
+            _found = set(re.findall(r"10\.5281/zenodo\.\d+", _fp.read_text(encoding="utf-8")))
+            _found.discard(deposit.get("conceptdoi", ""))
+            # a manuscript may name an OLDER version only to declare it superseded;
+            # it may never name a NEWER one, and it must name its own era's DOI.
+            _idx = _lin.index(_entry)
+            _allowed = {x.get("doi") for x in _lin[_idx:]}
+            if _entry.get("doi") not in _found or not _found <= _allowed:
+                _drift.append("%s:%s" % (_m, sorted(_found)))
+    F("r14_each_frozen_manuscript_cites_its_own_era_doi",
+      "PASS" if not _drift else "FAIL", "drift=%s" % (_drift or "none"))
+
+    cff_path = ROOT / "CITATION.cff"
+    _cff = cff_path.read_text(encoding="utf-8") if cff_path.is_file() else ""
+    _zen = json.loads((ROOT / ".zenodo.json").read_text(encoding="utf-8"))
+    F("r14_citation_cff_matches_the_deposit",
+      "PASS" if ('"%s"' % _dep_doi) in _cff
+      and ("version: %s" % _dep_ver) in _cff
+      and _zen["title"] in _cff else "FAIL",
+      "CITATION.cff doi/version/title must agree with the record and .zenodo.json")
+
+    _chk = (SUB2 / "submission_checklist.md").read_text(encoding="utf-8")
+    _upm = (SUB2 / "UPLOAD_MANIFEST.md").read_text(encoding="utf-8")
+    F("r14_submission_paperwork_carries_the_new_doi",
+      "PASS" if _dep_doi in _chk and _dep_doi in _upm
+      and "v2.8" in _upm and "superseded by v2.8" in _upm else "FAIL",
+      "checklist B2 and upload manifest both point at %s" % _dep_doi)
+
+    _a27 = (SUB2 / ("model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.7.md")
+            ).read_text(encoding="utf-8").split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
+    _a28 = _v28.split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
+    F("r14_abstract_unchanged_because_no_result_moved",
+      "PASS" if _a27 == _a28 and len(_a28.split()) <= 300 else "FAIL",
+      "abstract identical to v2.7 and %d words" % len(_a28.split()))
+
+if V28DOCX.exists():
+    try:
+        from docx import Document as _D28
+        _d28 = _D28(V28DOCX)
+        _t28 = "\n".join(p.text for p in _d28.paragraphs)
+        _ref28 = _t28.split("7. References", 1)[1].split("Supporting Information", 1)[0]
+        _rn28 = [int(m) for m in re.findall(r"(?m)^(\d+)\. ", _ref28)]
+        _par28 = [x.text for x in _d28.paragraphs if x.text.strip()]
+        _need28 = [deposit.get("doi", ""), deposit.get("conceptdoi", ""),
+                   deposit.get("tag", ""), "superseded"]
+        _miss28 = [x for x in _need28 if x and x not in _t28]
+        F("r14_v28_docx_content",
+          "PASS" if len(_d28.tables) == 5 and _rn28 == list(range(1, 24))
+          and not _miss28 and "`" not in _t28
+          and 110 <= len(_par28) <= 210 else "FAIL",
+          "tables=%d refs=%d paragraphs=%d missing=%s backticks=%d"
+          % (len(_d28.tables), len(_rn28), len(_par28),
+             _miss28 or "none", _t28.count("`")))
+    except Exception as _e:  # pragma: no cover
+        F("r14_v28_docx_content", "FAIL", "cannot read DOCX: %s" % _e)
+else:
+    F("r14_v28_docx_content", "FAIL", "v2.8 DOCX missing")
 
 with open(DRAFT / "gate_d_automated_scan.tsv", "w", encoding="utf-8",
           newline="") as fh:

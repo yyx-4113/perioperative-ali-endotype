@@ -1,17 +1,17 @@
 {
-  "deposition_id": 24673454,
+  "deposition_id": 24715689,
   "conceptrecid": "24671639",
-  "doi": "10.5281/zenodo.24673454",
-  "doi_url": "https://doi.org/10.5281/zenodo.24673454",
+  "doi": "10.5281/zenodo.24715689",
+  "doi_url": "https://doi.org/10.5281/zenodo.24715689",
   "conceptdoi": "10.5281/zenodo.24671639",
   "conceptdoi_url": "https://doi.org/10.5281/zenodo.24671639",
-  "record_url": "https://zenodo.org/records/24673454",
+  "record_url": "https://zenodo.org/records/24715689",
   "status": "published",
   "state": "done",
   "submitted": true,
-  "tag": "v0.5.1-a-route-plosone-v1.4",
-  "version": "0.5.1",
-  "publication_date": "2026-11-30",
+  "tag": "v0.8.1-zenodo-archive-v2.7",
+  "version": "0.8.1",
+  "publication_date": "2026-12-01",
   "license": "mit-license",
   "creator": {
     "name": "Yang, Yongxin",
@@ -19,45 +19,104 @@
     "affiliation": "The Second Affiliated Hospital of Fujian University of Traditional Chinese Medicine, Fuzhou, Fujian 350003, China"
   },
   "file": {
-    "key": "perioperative-ali-endotype-0.5.1-a-route-plosone-v1.4.zip",
-    "bytes": 32021604,
-    "zenodo_checksum": "md5:fd2e500c64b2d485a1cac43115e54513"
+    "key": "perioperative-ali-endotype-0.8.1-zenodo-archive-v2.7.zip",
+    "bytes": 32880878,
+    "zenodo_checksum": "md5:3082390b26906ccdf19df27bb5ee8b50"
   },
-  "previous_version": {
-    "deposition_id": 24671640,
-    "doi": "10.5281/zenodo.24671640",
-    "version": "0.5.0",
-    "tag": "v0.5.0-a-route-plosone-v1.2",
-    "publication_date": "2026-11-30",
-    "record_url": "https://zenodo.org/records/24671640",
-    "file": {
-      "key": "perioperative-ali-endotype-0.5.0-a-route-plosone-v1.2.zip",
-      "bytes": 31668898,
-      "zenodo_checksum": "md5:89e79a7c6e2a8794ed5741ee05066767"
+  "lineage": [
+    {
+      "version": "0.8.1",
+      "doi": "10.5281/zenodo.24715689",
+      "tag": "v0.8.1-zenodo-archive-v2.7",
+      "publication_date": "2026-12-01",
+      "contains_veteran_panel": true,
+      "cited_by_manuscript": [
+        "v2.8"
+      ],
+      "record_url": "https://zenodo.org/records/24715689",
+      "file": {
+        "key": "perioperative-ali-endotype-0.8.1-zenodo-archive-v2.7.zip",
+        "bytes": 32880878,
+        "zenodo_checksum": "md5:3082390b26906ccdf19df27bb5ee8b50"
+      }
     },
-    "note": "Retained because the frozen v1.3 manuscript cites this version DOI. It is a lineage DOI, not a candidate for the submitted manuscript, which cites only the concept DOI."
+    {
+      "version": "0.5.1",
+      "doi": "10.5281/zenodo.24673454",
+      "tag": "v0.5.1-a-route-plosone-v1.4",
+      "publication_date": "2026-11-30",
+      "contains_veteran_panel": false,
+      "cited_by_manuscript": [
+        "v2.0",
+        "v2.1",
+        "v2.2",
+        "v2.3",
+        "v2.4",
+        "v2.5",
+        "v2.6",
+        "v2.7"
+      ],
+      "record_url": "https://zenodo.org/records/24673454",
+      "file": {
+        "key": "perioperative-ali-endotype-0.5.1-a-route-plosone-v1.4.zip",
+        "bytes": 32021604,
+        "zenodo_checksum": "md5:fd2e500c64b2d485a1cac43115e54513"
+      }
+    },
+    {
+      "version": "0.5.0",
+      "doi": "10.5281/zenodo.24671640",
+      "tag": "v0.5.0-a-route-plosone-v1.2",
+      "publication_date": "2026-11-30",
+      "contains_veteran_panel": false,
+      "cited_by_manuscript": [
+        "v1.3"
+      ],
+      "record_url": "https://zenodo.org/records/24671640",
+      "file": {
+        "key": "perioperative-ali-endotype-0.5.0-a-route-plosone-v1.2.zip",
+        "bytes": 31668898,
+        "zenodo_checksum": "md5:89e79a7c6e2a8794ed5741ee05066767"
+      }
+    }
+  ],
+  "previous_version": {
+    "deposition_id": 24673454,
+    "doi": "10.5281/zenodo.24673454",
+    "version": "0.5.1",
+    "tag": "v0.5.1-a-route-plosone-v1.4",
+    "publication_date": "2026-11-30",
+    "record_url": "https://zenodo.org/records/24673454",
+    "file": {
+      "key": "perioperative-ali-endotype-0.5.1-a-route-plosone-v1.4.zip",
+      "bytes": 32021604,
+      "zenodo_checksum": "md5:fd2e500c64b2d485a1cac43115e54513"
+    },
+    "note": "The version cited by manuscript v2.7 and by every frozen version up to v2.7. It predates the Veteran-cohort replication panel and does not contain it. Retained as a lineage DOI: it is superseded, not withdrawn, and the archived record stays resolvable."
   },
   "previous_version_dois": [
+    "10.5281/zenodo.24673454",
     "10.5281/zenodo.24671640"
   ],
   "provenance": {
-    "minted_by": "GitHub Actions run 46369887785 (.github/workflows/zenodo-doi.yml) calling scripts/zenodo_deposit.py with PARENT_ID=24671640",
-    "method": "POST /api/deposit/depositions/24671640/actions/newversion, then GET links.latest_draft, replace file, PUT metadata, POST actions/publish; a plain POST /depositions would have minted a different concept DOI",
+    "minted_by": "GitHub Actions run 46636245256 (.github/workflows/zenodo-doi.yml) calling scripts/zenodo_deposit.py with PARENT_ID=24673454",
+    "method": "POST /api/deposit/depositions/24673454/actions/newversion, then GET links.latest_draft, replace file, PUT metadata, POST actions/publish; a plain POST /depositions would have minted a different concept DOI",
     "reason_for_runner": "the author's workstation cannot reach zenodo.org: its egress proxy answers HTTP 502 for CONNECT zenodo.org:443 while api.github.com returns 200",
-    "verified_at_utc": "2026-11-30T06:58:00Z",
-    "verified_by": "independent unauthenticated GET of https://zenodo.org/api/records/24673454 plus doi.org resolution of 10.5281/zenodo.24673454",
+    "verified_at_utc": "2026-12-01T11:32:00Z",
+    "verified_by": "independent unauthenticated GET of https://zenodo.org/api/records/24715689 from outside the runner, reconciled field by field against the runner's zenodo_deposit_result.json artifact",
     "verified_fields": [
       "status=published",
       "state=done",
       "submitted=true",
-      "doi=10.5281/zenodo.24673454",
-      "conceptdoi=10.5281/zenodo.24671639 (unchanged from v0.5.0)",
+      "doi=10.5281/zenodo.24715689",
+      "conceptdoi=10.5281/zenodo.24671639 (unchanged from 0.5.1)",
       "conceptrecid=24671639",
-      "metadata.version=0.5.1",
-      "metadata.relations.version[0].parent.pid_value=24671639",
-      "metadata.related_identifiers[0]=https://github.com/yyx-4113/perioperative-ali-endotype/tree/v0.5.1-a-route-plosone-v1.4",
-      "files[0].size=32021604",
-      "files[0].checksum=md5:fd2e500c64b2d485a1cac43115e54513",
+      "metadata.version=0.8.1",
+      "metadata.publication_date=2026-12-01",
+      "metadata.relations.version[0].parent.pid_value=24671639 (index 2, is_last=true)",
+      "metadata.related_identifiers[0]=https://github.com/yyx-4113/perioperative-ali-endotype/tree/v0.8.1-zenodo-archive-v2.7",
+      "files[0].size=32880878",
+      "files[0].checksum=md5:3082390b26906ccdf19df27bb5ee8b50",
       "metadata.license.id=mit-license",
       "metadata.creators[0].orcid=0009-0004-9698-6552"
     ],

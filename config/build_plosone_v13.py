@@ -54,11 +54,23 @@ if dep.get("status") != "published" or not dep.get("submitted"):
     sys.exit("ABORT: the deposit record is not published (status=%r submitted=%r); "
              "a DOI may not be cited before it exists"
              % (dep.get("status"), dep.get("submitted")))
-# v1.3 is frozen and pins the v0.5.0 version DOI. Once v0.5.1 was minted the
-# authoritative record moved on, but it retains that snapshot under
-# "previous_version"; rebuilding v1.3 must read the pinned snapshot, not the
-# current version, or the historical file would fail its own builder check.
-pinned = dep.get("previous_version") or dep
+# v1.3 is frozen and pins the v0.5.0 version DOI. The authoritative record has
+# since moved on twice (0.5.1, then 0.8.1), so "previous_version" no longer means
+# what it meant when this builder was written. The pinned snapshot is therefore
+# looked up by VERSION in the record's lineage table; reading either the current
+# version or the most recent predecessor would make the historical file fail its
+# own builder check.
+def _lineage(ver):
+    for entry in dep.get("lineage", []):
+        if str(entry.get("version")) == ver:
+            return entry
+    return None
+
+
+pinned = _lineage("0.5.0")
+if not pinned or not pinned.get("file"):
+    sys.exit("ABORT: the deposit record has no lineage entry for 0.5.0; v1.3 "
+             "cannot be rebuilt against the DOI it actually cites")
 DOI = pinned["doi"]
 CONCEPT_DOI = dep["conceptdoi"]
 RECORD_URL = pinned["record_url"]

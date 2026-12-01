@@ -939,3 +939,41 @@ v2.6 的守门断言先过滤到 `INDEPENDENT_NON_UKB` 再数幸存者，得到 
 **字数口径修正**：旧 `word_counts.tsv` 由 v1.0 期脚本生成，其锚点（`## 6 / Tables`、`## 9. Drafting-round`）在现稿中已不存在，数字不可复现。新增 `config/count_words.py` 固定口径并写进 note 列，v2.7 为 abstract 297 / main 7341 / refs 714 / whole 8688。
 
 **未改**：ARDS MR 估计（8 蛋白全零）、112 检验 panel、coloc 后验与 H3/H4 判定、BH(64) 复制 panel、power 边界、任何阈值与结论方向。
+
+
+## 7.39 Round 14 — 发布 0.8.1，以及「以最近一次为基准」的断言第三次翻车
+
+**这一轮不是读稿，是发 DOI。** 发一个 DOI 会把三句话从真变成假，会把三个元数据文件从「陈旧但无害」变成「公开地错」。所以审核范围改成一句话：**这次发布让什么不再成立？** 用户批准了「发 0.8.0 换 DOI」，实际铸出的是 **0.8.1**（原因见 R14-3）。
+
+**R14-1（实质）：存档会描述一个不含最后三轮工作的包。**
+`.zenodo.json` 写于 2026-11-27，早于 Veteran 面板存在，列了五项分析、一个复制工作都没提。而 workflow 读的是**被 dispatch 的分支**上的 `.zenodo.json`，不是 tag 里的——照原样发布，等于把一个 11 月 27 日的描述贴到 12 月 1 日的包上。已重写描述：八个 accession、逐细胞留一法、44 细胞 BH 家族、11/13 同分析物普查、四个幸存者及其层级、以及「唯一独立幸存者靠 5 个工具中的 1 个」。数字全部在提交前从 `layer1/*.tsv` 现算。
+
+**R14-2（实质）：`CITATION.cff` 引用的是另一篇论文的标题。**
+title 仍是早期工作标题 *"Contrasting perioperative acute lung injury endotypes: CPB-ARDS vs one-lung ventilation lung injury"*。任何人点 GitHub 的 "Cite this repository" 或解析存档，拿到的是一篇不存在于该名下的论文。已改为与稿件/存档一致的标题，doi→0.8.1，version→0.8.1，date→2026-12-01。
+
+**R14-3（方法学）：铸新版本会静默打碎三条历史断言——同一个坑第三次。**
+门禁曾断言 v1.3 引用 `deposit["previous_version"]["doi"]`、v2.0/v2.1 引用 `dep_doi`，即**最近铸出的那个 DOI**。在 0.5.1 是记录头时这两种读法都对；0.8.1 一发布，`dep_doi` 变成 24715689、`previous_version` 变成 0.5.1，三个冻结稿件立刻「错」在引用它们本来就该引的 DOI。`config/build_plosone_v13.py` 更脆：它靠 `previous_version` 一层嵌套去够 0.5.0 快照，**只经得起一次重新发布**。
+
+修法：记录里加显式 `lineage` 数组（version / DOI / tag / record URL / 字节 / 校验和 / 被哪些稿件版本引用），门禁由它生成 `doi_for_manuscript`，并把不变量写成有方向的形式：
+
+> 冻结稿件必须引用**自己那一代**的 DOI；只能为了声明「已被取代」而提到**更旧**的版本；**永远不得**提到更新的版本。
+
+v1.3 构建器改为按版本号取快照，重构建后**逐字节相同**。这与 r10、r11 是同一类失效：**期望值被钉在「当前状态」而非「当时状态」上**。通用规则再写一遍——**关于冻结文件的断言必须按版本钉，不能按新旧钉。**
+
+**本轮的连锁修改**
+
+| 项 | v2.7（当时为真） | v2.8（现在为真） |
+|---|---|---|
+| 存档版本 | 0.5.1，`10.5281/zenodo.24673454` | **0.8.1，`10.5281/zenodo.24715689`** |
+| 是否含 Veteran 面板 | 否，且用粗体声明 | 是 |
+| tag 指针 | `v0.8.0-editorial-v2.7` | `v0.8.1-zenodo-archive-v2.7` |
+| 包大小 / MD5 | 32,021,604 / `fd2e500c…` | **32,880,878 / `3082390b…`** |
+| 前一版 | 当前版 | 0.5.1，**已被取代**，仍可解析 |
+
+**存档无法包含自己的 DOI**：DOI 由 tag 铸出，tag 必然早于 DOI。不打破这个递归，改为明写关系——「存档内的稿件是 v2.7，与本版仅此段不同」——并用 `r14_v28_discloses_which_manuscript_is_archived` 守住：若披露句被删而差异仍在，门禁 FAIL。
+
+**发布事实**：GitHub Actions run `46636245256`，`PARENT_ID=24673454` → `actions/newversion`，concept DOI 保持 `24671639`；独立无认证 `GET /api/records/24715689` 逐字段核对（version 0.8.1、parent 24671639、files[0].size 32880878、md5 `3082390b…`、license mit-license、creators[0].orcid 一致）。
+
+**门禁**：新增 14 项 `r14_*`。Gate D **226 PASS / 0 FAIL**；A/B/C/E PASS；MANIFEST 315 行全哈希通过且全部 git-tracked；refs 1–23；摘要 297 词且**与 v2.7 逐字节相同**（本轮未动任何结果）；DOCX 140 段 / 5 表 / 0 反引号。
+
+**遗留（已写进审核记录）**：存档按构造落后一个稿件版本（已披露并加断言）；0.5.1 仍可解析且不含面板（存档 `notes` 已警告）；Zenodo 元数据取自 dispatch 分支而非 tag，下次发布前需核对。
