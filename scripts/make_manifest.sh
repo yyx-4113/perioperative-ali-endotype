@@ -228,26 +228,26 @@ CORE=(
   draft/manuscript/submission/title_page.md
   draft/manuscript/submission/cover_letter.md
   draft/manuscript/submission/UPLOAD_MANIFEST.md
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.md
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.docx
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.md
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.docx
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.2.md
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.2.docx
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.3.md
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.3.docx
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.4.md
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.4.docx
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.5.md
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.5.docx
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.6.md
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.6.docx
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.7.md
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.7.docx
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.8.md
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.8.docx
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.9.md
-  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.9.docx
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.0.md
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.0.docx
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.1.md
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.1.docx
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.2.md
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.2.docx
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.3.md
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.3.docx
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.4.md
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.4.docx
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.5.md
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.5.docx
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.6.md
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.6.docx
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.7.md
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.7.docx
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.8.md
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.8.docx
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.9.md
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.9.docx
   draft/manuscript/submission/supplementary/S1_Table.tsv
   draft/manuscript/submission/supplementary/S2_Table.tsv
   draft/manuscript/submission/supplementary/S3_Table.tsv

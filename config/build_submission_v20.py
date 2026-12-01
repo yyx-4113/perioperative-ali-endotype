@@ -38,7 +38,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.4.md"
-OUT = ROOT / "draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.md"
+OUT = ROOT / "draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.0.md"
 DEPOSIT = ROOT / "draft/manuscript/submission/zenodo_deposit.json"
 
 dep = json.loads(DEPOSIT.read_text(encoding="utf-8"))

@@ -51,8 +51,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SUB = ROOT / "draft/manuscript/submission"
-SRC = SUB / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.6.md"
-OUT = SUB / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.7.md"
+SRC = SUB / "cxcl8-model-dependent-colocalization_submission_v2.6.md"
+OUT = SUB / "cxcl8-model-dependent-colocalization_submission_v2.7.md"
 MVP = ROOT / "layer1/mvp_nonukb_replication.tsv"
 PANEL = ROOT / "layer1/decode_mr_nonukb_plus_mvp.tsv"
 

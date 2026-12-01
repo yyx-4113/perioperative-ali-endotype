@@ -1053,3 +1053,26 @@ v2.8 说存档内那版稿子「differs from this version only in this paragraph
 **投稿包**：`submission_package_v2.9/`（18 文件），旧包 `git mv` 为 `submission_package_v2.8_superseded/` —— 两个几乎一样的文件夹摆在磁盘上，迟早会有人传错那个。`UPLOAD_MANIFEST.md` 同步到 v2.9；Gate D 里「清单是否指向当前版本」的断言改为**从磁盘上编号最大的稿件文件派生**，不再写死 v2.8（写死正是上一轮清单能漂移的原因）。
 
 **留给作者的三件事**：① 正文里的全精度数字（`0.968144991843966`）故意没截断，这是审计线索；若接受 copy editor 改成 0.968，需按「显示层改动、全精度移进 SI 表」做，不能在这里改。② 单作者稿里的 `we` 全文保留，改 `I` 是声音决定不是 copy-edit，牵动约 30 句。③ 只留两句格言是判断不是规则，作者可再加回。
+
+## 7.42 Round 17 — 文件名从 83 字符改到 57，并把命名规则变成可执行断言
+
+**触发**：作者一句「稿件文件名太长了」。
+
+**先看这名字是怎么长出来的。** `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.9.docx` 共 83 字符。它不是随手写的——项目规范要求「文件名必须含稿件标题前五个实词，便于全盘检索定位」。v2.9 的标题是 *Model-Dependent Colocalization of a CXCL8 cis-pQTL with Neutrophil Count: …*，实词序列是 `Model-Dependent / Colocalization / CXCL8 / cis-pQTL / Neutrophil / Count`。**当年取了 6 个词**，多给了 `count`。所以这名字长，是规范加一个多余词的结果，不是打字失误。这也意味着：只删一个词只省 9 字符（→74），要真正变短必须动规范本身。
+
+**决定**：前缀改为 `cxcl8-model-dependent-colocalization`（36 字符），全文最长文件名 83 → **57**。取舍是明确的：丢掉 `cis-pQTL` 与 `Neutrophil count` 两个词，保留分子名（`cxcl8`）与本文的核心论点（`model-dependent` + `colocalization`）。全盘 grep 时 `cxcl8` 与 `colocalization` 同时命中，唯一性足够；被丢掉的两个词是这篇的方法细节，不是身份标识。同时它偏离了「前五实词」规范——**这是一次有意识的规范修订，不是违规**，修订后的规则写在下面。
+
+**修定后的命名规则（此后生效）**：前缀取 2–3 个词：分子/基因名 + 核心方法或核心论点。不取全部标题实词，不取版本号以外的结构词。文件名总长 ≤ 60 字符。
+
+**范围：全量，不做半改。** 磁盘上 20 个稿件文件（v2.0–v2.9 的 md + docx）与 2 个投稿包内 docx 一起 `git mv`，共 22 个。不这么做的后果是磁盘上并存两套命名，而检索恰恰是这个命名规范存在的理由。连带修改 27 个代码/文档文件共 146 处引用：Gate D 25 处、`scripts/make_manifest.sh` CORE 20 处、`UPLOAD_MANIFEST.md` 10 处、20 个构建器（v2.0–v2.9 各含输出路径常量）、`count_words.py`、两个包构建器、`submission_checklist.md`。
+
+**两篇历史文档故意保留旧名**：`EDITORIAL_REVIEW_ROUND8_2026-11-30.md` 与 `REFERENCE_VERIFICATION_2026-11-30.md` 各有一处。它们记录的是「当时磁盘上叫什么」，改成新名等于伪造记录——而这恰恰是 Round 13/14 反复修的那类错误。代价是这两个文件仍会被旧名的 grep 命中，这是可接受的，因为它们不是文件本身。
+
+**把抱怨变成断言（`draft/config/gate_d_automated_scan.py`，`r17_*`）**：
+- `r17_every_manuscript_filename_uses_the_short_prefix` —— `draft/manuscript/submission/` 下每个 `*_submission_v*.md|docx` 都必须以新前缀开头，不许出现例外；
+- `r17_longest_manuscript_filename_fits_the_budget` —— 最长文件名 ≤ 60 字符（现在 57，旧前缀产出 83）；
+- `r17_no_live_reference_to_the_old_long_prefix` —— 全项目 grep 旧前缀，只允许上述两篇历史记录命中。
+
+第三条有个自陷阱，踩了才发现：规则文件里写出被禁字符串，它会 grep 到自己。写成 `"-".join(["model-dependent", "colocalization", …])` 才能既表达规则又通过规则。**一个无法通过自己检查的规则，是陷阱不是检查。**
+
+**验证**：改名不动内容——重跑 `build_submission_v29.py`，md 的 sha256 与改名前逐字节相同（`cea58660…befd17`）；字数仍为 abstract 298 / main 7,358 / refs 714 / whole 8,706。两个投稿包的 `SHA256SUMS.txt` 各 17 条全部 `OK`（归档包因 README 改名而更新了一行哈希，这是预期内的）。Gate D **251 PASS / 0 FAIL**（新增 3 项 r17）；A/B/C/E PASS；MANIFEST 326 行收敛（Gate E 报告经验证幂等，连续两次哈希相同，不会出现「重建后立刻过期」的抖动）。

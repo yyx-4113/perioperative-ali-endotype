@@ -22,8 +22,8 @@ from docx.shared import Pt
 
 ROOT = Path(__file__).resolve().parent.parent
 SUB = ROOT / "draft/manuscript/submission"
-SRC = SUB / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.md"
-OUT = SUB / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.docx"
+SRC = SUB / "cxcl8-model-dependent-colocalization_submission_v2.0.md"
+OUT = SUB / "cxcl8-model-dependent-colocalization_submission_v2.0.docx"
 
 src = SRC.read_text(encoding="utf-8")
 

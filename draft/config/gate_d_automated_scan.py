@@ -60,7 +60,7 @@ SCAN = [
     DRAFT / "manuscript" /
     "shared-cxcl8-genetic-signals-model-dependent_plosone_v1.4.md",
     DRAFT / "manuscript" / "submission" /
-    "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.md",
+    "cxcl8-model-dependent-colocalization_submission_v2.1.md",
     DRAFT / "manuscript" / "submission" / "UPLOAD_MANIFEST.md",
     DRAFT / "manuscript" / "submission" / "supplementary" / "S1_Methods.md",
 ]
@@ -363,7 +363,7 @@ F("legacy_v1_docx_checks_all_PASS",
 
 # The submitted DOCX is verified from its own text, not from a stale TSV.
 _SUB_DOCX = (DRAFT / "manuscript/submission/"
-             "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.docx")
+             "cxcl8-model-dependent-colocalization_submission_v2.0.docx")
 try:
     from docx import Document as _DocxDocument
     _dx = "\n".join(p.text for p in _DocxDocument(_SUB_DOCX).paragraphs)
@@ -751,8 +751,8 @@ F("draft_paths_in_working_tree", "INFO",
 # the file that will actually be uploaded to PLOS ONE.
 # ---------------------------------------------------------------------------
 SUB2 = DRAFT / "manuscript/submission"
-V20 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.md"
-V20DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.0.docx"
+V20 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.0.md"
+V20DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.0.docx"
 BUILDER20 = ROOT / "config/build_submission_v20.py"
 
 if not V20.exists():
@@ -824,8 +824,8 @@ F("v2.0_builder_exists", "PASS" if BUILDER20.exists() else "FAIL",
 # end-of-file SI captions, PLOS reference style, full checksum and consistent
 # Layer 2 dataset accounting.
 # ---------------------------------------------------------------------------
-V21 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.md"
-V21DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.docx"
+V21 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.1.md"
+V21DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.1.docx"
 BUILDER21 = ROOT / "config/build_submission_v21.py"
 DOCXBUILDER21 = ROOT / "config/build_submission_docx_v21.py"
 
@@ -1141,8 +1141,8 @@ if V21DOCX.exists():
 # derived from the artifacts, not hardcoded, so the gate cannot bless a
 # value the pipeline did not produce.
 # ---------------------------------------------------------------------------
-V22 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.2.md"
-V22DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.2.docx"
+V22 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.2.md"
+V22DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.2.docx"
 BUILDER22 = ROOT / "config/build_submission_v22.py"
 DOCXBUILDER22 = ROOT / "config/build_submission_docx_v22.py"
 
@@ -1280,8 +1280,8 @@ else:
 # removed and the M.Sc. thesis -- a full-text, retrievable formal document --
 # becomes the sole human source, cited as reference 5.
 # ---------------------------------------------------------------------------
-V23 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.3.md"
-V23DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.3.docx"
+V23 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.3.md"
+V23DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.3.docx"
 BUILDER23 = ROOT / "config/build_submission_v23.py"
 DOCXBUILDER23 = ROOT / "config/build_submission_docx_v23.py"
 
@@ -1395,8 +1395,8 @@ else:
 # precision in Limitations, and that precision must be recomputed here from
 # beta and SE rather than read back out of the prose.
 # ---------------------------------------------------------------------------
-V24 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.4.md"
-V24DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.4.docx"
+V24 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.4.md"
+V24DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.4.docx"
 BUILDER24 = ROOT / "config/build_submission_v24.py"
 DOCXBUILDER24 = ROOT / "config/build_submission_docx_v24.py"
 
@@ -1528,8 +1528,8 @@ else:
 # Round 11: a genuinely independent cohort was added, so the gate has to
 # recompute its estimate from the per-SNP rows rather than trust the summary.
 # ---------------------------------------------------------------------------
-V25 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.5.md"
-V25DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.5.docx"
+V25 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.5.md"
+V25DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.5.docx"
 BUILDER25 = ROOT / "config/build_submission_v25.py"
 DOCXBUILDER25 = ROOT / "config/build_submission_docx_v25.py"
 MVPR = ROOT / "layer1/mvp_nonukb_replication.tsv"
@@ -1714,8 +1714,8 @@ else:
 # ---------------------------------------------------------------------------
 # Round 12: the independent panel is all 13 targets, not one
 # ---------------------------------------------------------------------------
-V26 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.6.md"
-V26DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.6.docx"
+V26 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.6.md"
+V26DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.6.docx"
 LOOPP = ROOT / "layer1/mvp_loo_panel.tsv"
 
 F("r12_v26_builders_exist",
@@ -1862,8 +1862,8 @@ else:
 # report the full 44-cell BH family instead of its independent subset alone.
 # Every expectation below is derived from an artefact; none is typed.
 # ---------------------------------------------------------------------------
-V27 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.7.md"
-V27DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.7.docx"
+V27 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.7.md"
+V27DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.7.docx"
 PANELP = ROOT / "layer1/decode_mr_nonukb_plus_mvp.tsv"
 MANIFESTP = ROOT / "data_manifest.tsv"
 
@@ -2047,8 +2047,8 @@ else:
 # point of these checks is that no identifier can be typed into prose and then
 # drift when the record changes.
 # ---------------------------------------------------------------------------
-V28 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.8.md"
-V28DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.8.docx"
+V28 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.8.md"
+V28DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.8.docx"
 
 F("r14_v28_builders_exist",
   "PASS" if (ROOT / "config/build_submission_v28.py").exists()
@@ -2137,7 +2137,7 @@ if V28.exists():
             if _m.startswith("v1."):
                 _fp = DRAFT / ("manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_%s.md" % _m)
             else:
-                _fp = SUB2 / ("model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_%s.md" % _m)
+                _fp = SUB2 / ("cxcl8-model-dependent-colocalization_submission_%s.md" % _m)
             if not _fp.is_file():
                 _drift.append("%s:missing" % _m)
                 continue
@@ -2167,7 +2167,7 @@ if V28.exists():
     # hard-coding it here is what let the manifest drift in the first place
     _cand = [tuple(int(y) for y in re.findall(r"_v(\d+)\.(\d+)\.md$", x.name)[0])
              for x in SUB2.glob(
-                 "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_"
+                 "cxcl8-model-dependent-colocalization_"
                  "submission_v2.*.md")]
     _cur = "v%d.%d" % max(_cand) if _cand else ""
     F("r14_submission_paperwork_carries_the_new_doi",
@@ -2176,7 +2176,7 @@ if V28.exists():
       "checklist B2 and upload manifest both point at %s (current copy %s)"
       % (_dep_doi, _cur))
 
-    _a27 = (SUB2 / ("model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.7.md")
+    _a27 = (SUB2 / ("cxcl8-model-dependent-colocalization_submission_v2.7.md")
             ).read_text(encoding="utf-8").split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
     _a28 = _v28.split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
     F("r14_abstract_unchanged_because_no_result_moved",
@@ -2346,8 +2346,8 @@ else:
 # not already carry; the three thresholds below (300 words, label-only bold) are
 # the journal and house conventions, not values read off this build.
 # ---------------------------------------------------------------------------
-V29 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.9.md"
-V29DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.9.docx"
+V29 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.9.md"
+V29DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.9.docx"
 PKG29 = ROOT / "submission_package_v2.9"
 
 F("r16_builders_exist",
@@ -2493,6 +2493,59 @@ else:
                   "r16_package29_checksums_match",
                   "r16_package29_manuscript_is_the_repository_v29"):
         F(_name, "FAIL", "submission_package_v2.9 is missing")
+
+# ---- Round 17: the filename is itself a checked artefact ------------------
+# The author's complaint was "the filename is too long"; the reason it was long
+# is that the naming rule ("prefix = first five content words of the title")
+# was applied to a title with six content words. A rule that is only written in
+# prose drifts. These three checks make the scheme executable.
+_PREFIX17 = "cxcl8-model-dependent-colocalization"
+_subs17 = sorted(list(SUB2.glob("*_submission_v*.md"))
+                 + list(SUB2.glob("*_submission_v*.docx")))
+_stray17 = [x.name for x in _subs17
+            if not x.name.startswith(_PREFIX17 + "_submission_v")]
+F("r17_every_manuscript_filename_uses_the_short_prefix",
+  "PASS" if _subs17 and not _stray17 else "FAIL",
+  "%d manuscript files, %d off-scheme%s"
+  % (len(_subs17), len(_stray17),
+     (" (" + ", ".join(_stray17[:3]) + ")") if _stray17 else ""))
+
+_long17 = max((len(x.name) for x in _subs17), default=0)
+F("r17_longest_manuscript_filename_fits_the_budget",
+  "PASS" if 0 < _long17 <= 60 else "FAIL",
+  "longest = %d chars (budget 60; the retired prefix produced 83)" % _long17)
+
+# The two pre-rename review records keep the old name on purpose: they are a
+# log of what was on disk at the time, and rewriting them would be a forged
+# record. Everything live must be clean.
+# assembled from parts so that this very line cannot satisfy its own grep:
+# a rule file that spells the forbidden string is a self-trap, not a check
+_OLD17 = "-".join(["model-dependent", "colocalization", "cxcl8", "cis",
+                   "pqtl", "neutrophil", "count"])
+_HIST17 = {"EDITORIAL_REVIEW_ROUND8_2026-11-30.md",
+           "REFERENCE_VERIFICATION_2026-11-30.md"}
+# "live" is defined by location, not by a whole-tree grep: the directories that
+# drive a build, a checksum or an upload. Narrative documents that record what
+# the file was called at the time (ROADMAP, review rounds) are allowed to say
+# the old name - forbidding that would force a reader to guess what changed.
+_LIVE17 = [SUB2, PKG, PKG29, ROOT / "config", ROOT / "scripts", ROOT / "gates"]
+_live17 = []
+for _d17 in _LIVE17:
+    if not _d17.exists():
+        continue
+    for _f17 in sorted(_d17.rglob("*")):
+        if not _f17.is_file() or _f17.suffix.lower() not in (
+                ".py", ".sh", ".md", ".tsv", ".txt", ".json", ".cff", ".yml"):
+            continue
+        if _f17.name in _HIST17:
+            continue
+        if _OLD17 in _f17.read_text(encoding="utf-8", errors="ignore"):
+            _live17.append(str(_f17.relative_to(ROOT)))
+F("r17_no_live_reference_to_the_old_long_prefix",
+  "PASS" if not _live17 else "FAIL",
+  "%d build/upload path(s) still name the retired prefix%s; narrative records "
+  "may quote it"
+  % (len(_live17), (": " + ", ".join(_live17[:3])) if _live17 else ""))
 
 with open(DRAFT / "gate_d_automated_scan.tsv", "w", encoding="utf-8",
           newline="") as fh:

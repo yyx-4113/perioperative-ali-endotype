@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SUB = ROOT / "draft/manuscript/submission"
-STEM = "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_"
+STEM = "cxcl8-model-dependent-colocalization_submission_"
 
 ver = sys.argv[1] if len(sys.argv) > 1 else "v2.7"
 src = SUB / (STEM + ver + ".md")

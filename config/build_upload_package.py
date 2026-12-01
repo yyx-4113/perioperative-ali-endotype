@@ -43,7 +43,7 @@ SUPP = SUB / "supplementary"
 FIGS = ROOT / "draft" / "manuscript" / "figures"
 PKG = ROOT / "submission_package_v2.8"
 
-NAME = "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.8"
+NAME = "cxcl8-model-dependent-colocalization_submission_v2.8"
 MD = SUB / ("%s.md" % NAME)
 DOCX = SUB / ("%s.docx" % NAME)
 

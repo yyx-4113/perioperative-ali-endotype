@@ -9,7 +9,7 @@ In Editorial Manager choose **Submit New Manuscript**, then upload each file wit
 | # | File | Item Type | Description to enter |
 |---|---|---|---|
 | 1 | `Cover_Letter.docx` | Cover Letter | Cover letter |
-| 2 | `model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.9.docx` | Manuscript | Manuscript (title page, abstract, body, references, SI captions) |
+| 2 | `cxcl8-model-dependent-colocalization_submission_v2.9.docx` | Manuscript | Manuscript (title page, abstract, body, references, SI captions) |
 | 3 | `Fig1.tif` | Figure | Fig 1. 2250 x 1575 px, 300 dpi, TIFF, 0.3 MB |
 | 4 | `Fig2.tif` | Figure | Fig 2. 2250 x 1350 px, 300 dpi, TIFF, 0.1 MB |
 | 5 | `Fig3.tif` | Figure | Fig 3. 2250 x 1425 px, 300 dpi, TIFF, 0.1 MB |

@@ -51,7 +51,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SUB = ROOT / "draft" / "manuscript" / "submission"
-NAME = "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission"
+NAME = "cxcl8-model-dependent-colocalization_submission"
 SRC = SUB / ("%s_v2.8.md" % NAME)
 OUT = SUB / ("%s_v2.9.md" % NAME)
 WIDTH = 78

@@ -37,8 +37,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SUB = ROOT / "draft/manuscript/submission"
-SRC = SUB / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.1.md"
-OUT = SUB / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.2.md"
+SRC = SUB / "cxcl8-model-dependent-colocalization_submission_v2.1.md"
+OUT = SUB / "cxcl8-model-dependent-colocalization_submission_v2.2.md"
 TABLES = ROOT / "draft/manuscript/tables"
 REFS_TSV = ROOT / "draft/manuscript/references_verified_final_v2.tsv"
 
