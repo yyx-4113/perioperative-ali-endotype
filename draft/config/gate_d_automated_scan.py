@@ -2348,7 +2348,7 @@ else:
 # ---------------------------------------------------------------------------
 V29 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.9.md"
 V29DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.9.docx"
-PKG29 = ROOT / "submission_package_v2.9"
+PKG29 = ROOT / "submission_package_v2.9_superseded"
 
 F("r16_builders_exist",
   "PASS" if all((ROOT / "config" / n).is_file() for n in
@@ -2546,6 +2546,86 @@ F("r17_no_live_reference_to_the_old_long_prefix",
   "%d build/upload path(s) still name the retired prefix%s; narrative records "
   "may quote it"
   % (len(_live17), (": " + ", ".join(_live17[:3])) if _live17 else ""))
+
+# ---- Round 18: the PLOS short title is required, and it now exists --------
+# PLOS ONE requires a short title of <= 100 characters on the title page
+# ("State the topic of the study", verified 2026-12-01). v2.9 had none, which
+# is a send-back, not a review comment. Three things are checked: the field is
+# present and short enough, it sits where PLOS looks for it, and its addition
+# moved nothing else.
+V210 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.10.md"
+V210DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.10.docx"
+PKG210 = ROOT / "submission_package_v2.10"
+_SHORT18 = ("Model dependence of CXCL8 cis-pQTL colocalization "
+            "with neutrophil count")
+_INS18 = "**Short title.** %s\n" % _SHORT18
+
+_r18_names = ["r18_v210_is_v29_plus_the_short_title_line",
+              "r18_short_title_is_within_the_plos_limit",
+              "r18_short_title_sits_on_the_title_page",
+              "r18_v210_carries_no_number_that_v29_lacked",
+              "r18_v210_docx_carries_the_label_once",
+              "r18_package210_is_the_current_upload_set"]
+if V210.exists() and V29.exists():
+    _t18 = V210.read_text(encoding="utf-8")
+    _t29b = V29.read_text(encoding="utf-8")
+
+    # the inserted line must be the entire difference; if any other sentence
+    # drifted, deleting the line would not restore v2.9 byte for byte
+    F(_r18_names[0],
+      "PASS" if _t18.count(_INS18) == 1
+      and _t18.replace(_INS18, "", 1) == _t29b else "FAIL",
+      "deleting the short-title line restores v2.9 exactly")
+
+    F(_r18_names[1],
+      "PASS" if len(_SHORT18) <= 100 else "FAIL",
+      "%d characters (PLOS limit 100, full title 165 of 250)"
+      % len(_SHORT18))
+
+    _titleblock = _t18.split("## Abstract", 1)[0]
+    F(_r18_names[2],
+      "PASS" if _INS18 in _titleblock
+      and _titleblock.index(_INS18) > _titleblock.index("**Correspondence.**")
+      else "FAIL",
+      "sits after the correspondence line and before the abstract")
+
+    # a digit glued to a letter is a gene symbol, not a quantity
+    _num18 = re.compile(r"(?<![A-Za-z0-9])\d[\d,]*(?:\.\d+)?(?:[eE][-+]?\d+)?")
+    F(_r18_names[3],
+      "PASS" if sorted(_num18.findall(_t18)) == sorted(_num18.findall(_t29b))
+      else "FAIL",
+      "%d numeric tokens, same multiset as v2.9" % len(_num18.findall(_t18)))
+
+    if V210DOCX.exists():
+        from docx import Document as _D210
+        _d18 = "\n".join(x.text for x in _D210(V210DOCX).paragraphs)
+        F(_r18_names[4],
+          "PASS" if _d18.count("Short title.") == 1
+          and _SHORT18 in _d18 else "FAIL",
+          "%d label(s) in the DOCX title page" % _d18.count("Short title."))
+    else:
+        F(_r18_names[4], "FAIL", "v2.10 DOCX is missing")
+else:
+    for _n in _r18_names[:5]:
+        F(_n, "FAIL", "submission copy v2.10 is missing")
+
+if PKG210.exists():
+    _p18 = sorted(x.name for x in PKG210.iterdir() if x.is_file())
+    _m18 = PKG210 / ("%s.docx" % V210.stem)
+    import hashlib as _h18
+    _same = (_m18.is_file() and V210DOCX.is_file()
+             and _h18.sha256(_m18.read_bytes()).hexdigest()
+             == _h18.sha256(V210DOCX.read_bytes()).hexdigest())
+    _sums = (PKG210 / "SHA256SUMS.txt").read_text(encoding="utf-8")
+    _listed = [l.split("  ", 1)[1] for l in _sums.splitlines() if "  " in l]
+    _bad18 = [n for n in _listed if not (PKG210 / n).is_file()]
+    F(_r18_names[5],
+      "PASS" if len(_p18) == 18 and _same and _listed and not _bad18
+      and V210.stem + ".docx" in " ".join(_listed) else "FAIL",
+      "%d files; manuscript byte-identical to the repository copy; %d checksums "
+      "listed, %d dangling" % (len(_p18), len(_listed), len(_bad18)))
+else:
+    F(_r18_names[5], "FAIL", "submission_package_v2.10 is missing")
 
 with open(DRAFT / "gate_d_automated_scan.tsv", "w", encoding="utf-8",
           newline="") as fh:

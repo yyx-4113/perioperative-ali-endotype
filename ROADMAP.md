@@ -1076,3 +1076,28 @@ v2.8 说存档内那版稿子「differs from this version only in this paragraph
 第三条有个自陷阱，踩了才发现：规则文件里写出被禁字符串，它会 grep 到自己。写成 `"-".join(["model-dependent", "colocalization", …])` 才能既表达规则又通过规则。**一个无法通过自己检查的规则，是陷阱不是检查。**
 
 **验证**：改名不动内容——重跑 `build_submission_v29.py`，md 的 sha256 与改名前逐字节相同（`cea58660…befd17`）；字数仍为 abstract 298 / main 7,358 / refs 714 / whole 8,706。两个投稿包的 `SHA256SUMS.txt` 各 17 条全部 `OK`（归档包因 README 改名而更新了一行哈希，这是预期内的）。Gate D **251 PASS / 0 FAIL**（新增 3 项 r17）；A/B/C/E PASS；MANIFEST 326 行收敛（Gate E 报告经验证幂等，连续两次哈希相同，不会出现「重建后立刻过期」的抖动）。
+
+## 7.43 Round 18 — PLOS 必填的 short title 从缺到有（v2.10）
+
+**触发**：作者「短标题」。查稿件后发现 v2.9 的标题页只有完整标题，**没有 short title**。
+
+**规格先核实，不凭记忆。** PLOS ONE 投稿指南（journals.plos.org/plosone/s/submission-guidelines，2026-12-01 实读）写明：「Include a full title and a short title for the manuscript」，short title 上限 **100 字符**，作用是 "state the topic of the study"，且**随稿件标题页提交**，不是只在 EM 表单里填。我记忆里存的「≤50 字符」来自一份第三方 Word 模板，与官方不符，已更正。缺这个字段的后果不是审稿意见，而是 "Submissions Sent Back to Author"。
+
+**取值**：`Model dependence of CXCL8 cis-pQTL colocalization with neutrophil count`，**71 字符**。选主题型而非发现型（如 "CXCL8 colocalization with neutrophil count is model-dependent"）的理由：PLOS 要的是 topic，不是 conclusion；而这句结论是阴性/方法学结论，写成断言句会让审稿人先要求你证明「模型依赖」的普遍性。完整标题 165 字符（上限 250），未动。
+
+**为什么是 v2.10 而不是改 v2.9。** v2.9 已提交、已打 tag v0.9.2/v0.9.3、已进 MANIFEST、已被 r16 断言钉住。就地改会让 tag 指向一个磁盘上不存在的版本——正是 Round 13/14 花两轮修的「记录与磁盘不符」。short title 是新增内容，就给它一个新版本号，哪怕只多一行。
+
+**构建器的不变量（`config/build_submission_v210.py`）**
+- 锚点 `**Correspondence.**` 必须唯一命中，否则插入位置有歧义；
+- **输出 = 输入 + 1 行，且删掉该行必须逐字节还原 v2.9**——这是「只有一行在动」的硬证据，比任何声明都强；
+- short title ≤100 字符，且首词之后不得有大写（`CXCL8` 作为基因符号豁免）；
+- 完整标题 ≤250 字符；
+- 数值 token 的多重集不变，引用序列不变。
+
+踩到一个坑：`CXCL8` 里的 **8** 被数值正则当成数量，导致「数字变了」误报。改成 `(?<![A-Za-z0-9])\d…`——**贴着字母的数字是基因符号，不是量**。同一规则两边都用，比较依然有效。
+
+**连带同步**：`title_page.md`（内部标题页单一真源）、`UPLOAD_MANIFEST.md`（改 v2.10，并把 v2.9 列进 superseded，现共 9 条）、包目录 `submission_package_v2.10`（18 文件，17 条校验和全 OK），v2.9 包 `git mv` 为 `submission_package_v2.9_superseded`（仍 17/17 校验通过）。
+
+**门禁**：新增 6 项 `r18_*`——v2.10 是 v2.9 加一行、short title ≤100、位于标题页（Correspondence 之后 Abstract 之前）、无数值漂移、DOCX 里 `Short title.` 恰出现一次、包内稿件与仓库 DOCX 逐字节相同且校验和无悬空。Gate D **257 PASS / 0 FAIL**；A/B/C/E PASS；MANIFEST 331 行。DOCX 段落数 140 → 141，正是多出的那一行。
+
+**遗留**：Zenodo 最新存档仍是 0.8.1（内含 v2.7），与 v2.10 差三个版本。若投稿前要让存档跟上，需再铸一版（约 33 MB、约 9 分钟），并由作者确认；本轮未动。

@@ -1,10 +1,10 @@
-# PLOS ONE upload manifest — v2.9 submission copy
+# PLOS ONE upload manifest — v2.10 submission copy
 
 ## Upload these files only
 
 | PLOS file type | Local path | Note |
 |---|---|---|
-| Manuscript | `cxcl8-model-dependent-colocalization_submission_v2.9.docx` | Clean submission copy. **v2.9 is an expression-only pass over v2.8**: no number, table, figure, SI file or DOI changed; emphasis bold was reduced to run-in labels. The numbers quoted in this row are unchanged from v2.8. Tables 1–5 are embedded as real Word tables (Table 4 carries OR point estimates). References 1–23 in first-appearance order; no conference-abstract citation (the human BALF evidence is cited to the M.Sc. thesis, ref 5). Funding and Competing interests declarations are in the manuscript. The independent panel (VA Million Veteran Program, eight European-ancestry trait files) covers 11 of the 13 pre-specified targets on the **same analyte**; a 12th (ENPP2–GlycA) could only be tested on a substituted analyte (HbA1c) and is reported as a negative control, not as a replication. Of the 11 same-analyte cells, 3 replicated nominally, none was direction-discordant, 8 were null, and no cell is both FDR-significant and robust to leave-one-out. Four of the 44 merged-panel cells pass BH at q < 0.05, three of them UK Biobank-containing; the single independent survivor is ENPP2–platelet (q = 1.96986e-05 over 44 cells, 5.82004e-06 over the 13 independent cells alone). Limitations item 4 states this census. No internal audit markers. |
+| Manuscript | `cxcl8-model-dependent-colocalization_submission_v2.10.docx` | Clean submission copy. **v2.10 is v2.9 plus one line**: the PLOS-required short title on the title page — `Model dependence of CXCL8 cis-pQTL colocalization with neutrophil count` (71 characters, PLOS limit 100), alongside the 165-character full title. No other sentence, number, table, figure, SI file or DOI changed; v2.9 was itself an expression-only pass over v2.8. The numbers quoted in this row are unchanged from v2.9. Tables 1–5 are embedded as real Word tables (Table 4 carries OR point estimates). References 1–23 in first-appearance order; no conference-abstract citation (the human BALF evidence is cited to the M.Sc. thesis, ref 5). Funding and Competing interests declarations are in the manuscript. The independent panel (VA Million Veteran Program, eight European-ancestry trait files) covers 11 of the 13 pre-specified targets on the **same analyte**; a 12th (ENPP2–GlycA) could only be tested on a substituted analyte (HbA1c) and is reported as a negative control, not as a replication. Of the 11 same-analyte cells, 3 replicated nominally, none was direction-discordant, 8 were null, and no cell is both FDR-significant and robust to leave-one-out. Four of the 44 merged-panel cells pass BH at q < 0.05, three of them UK Biobank-containing; the single independent survivor is ENPP2–platelet (q = 1.96986e-05 over 44 cells, 5.82004e-06 over the 13 independent cells alone). Limitations item 4 states this census. No internal audit markers. |
 | Cover Letter | `cover_letter.md` | ≤1 page. |
 | Figure | `../figures/Fig1.png` | Label `Fig 1`; caption in manuscript. |
 | Figure | `../figures/Fig2.png` | Label `Fig 2`. |
@@ -23,7 +23,7 @@
 
 **Do not upload the five main tables as separate files.** PLOS ONE requires main tables to be embedded in the manuscript file, directly after the paragraph of first citation. The DOCX already contains them.
 
-## Main-table numbering in v2.9
+## Main-table numbering in v2.10
 
 | Label | Content | Underlying artifact |
 |---|---|---|
@@ -45,15 +45,16 @@
 
 The following files are project records, credentialing history, internal notes or superseded versions. Several contain personal email addresses, institutional contact details, token/secret descriptions or unreleased drafting history. They must not be attached to the PLOS submission.
 
-- `cxcl8-model-dependent-colocalization_submission_v2.0.md` and `.docx` (superseded by v2.9)
-- `cxcl8-model-dependent-colocalization_submission_v2.1.md` and `.docx` (superseded by v2.9)
-- `cxcl8-model-dependent-colocalization_submission_v2.2.md` and `.docx` (superseded by v2.9)
-- `cxcl8-model-dependent-colocalization_submission_v2.3.md` and `.docx` (superseded by v2.9)
-- `cxcl8-model-dependent-colocalization_submission_v2.4.md` and `.docx` (superseded by v2.9)
-- `cxcl8-model-dependent-colocalization_submission_v2.5.md` and `.docx` (superseded by v2.9)
-- `cxcl8-model-dependent-colocalization_submission_v2.6.md` and `.docx` (superseded by v2.9)
+- `cxcl8-model-dependent-colocalization_submission_v2.0.md` and `.docx` (superseded by v2.10)
+- `cxcl8-model-dependent-colocalization_submission_v2.1.md` and `.docx` (superseded by v2.10)
+- `cxcl8-model-dependent-colocalization_submission_v2.2.md` and `.docx` (superseded by v2.10)
+- `cxcl8-model-dependent-colocalization_submission_v2.3.md` and `.docx` (superseded by v2.10)
+- `cxcl8-model-dependent-colocalization_submission_v2.4.md` and `.docx` (superseded by v2.10)
+- `cxcl8-model-dependent-colocalization_submission_v2.5.md` and `.docx` (superseded by v2.10)
+- `cxcl8-model-dependent-colocalization_submission_v2.6.md` and `.docx` (superseded by v2.10)
 - `cxcl8-model-dependent-colocalization_submission_v2.7.md` and `.docx` (superseded by v2.8; v2.7 is the manuscript archived inside the 0.8.1 deposit)
-- `cxcl8-model-dependent-colocalization_submission_v2.8.md` and `.docx` (superseded by v2.9)
+- `cxcl8-model-dependent-colocalization_submission_v2.8.md` and `.docx` (superseded by v2.10)
+- `cxcl8-model-dependent-colocalization_submission_v2.9.md` and `.docx` (superseded by v2.10)
 - `submission_checklist.md`
 - `title_page.md`
 - `word_counts.tsv`, `journal_target_metrics.json`

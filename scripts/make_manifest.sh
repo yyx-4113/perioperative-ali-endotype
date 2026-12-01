@@ -193,6 +193,9 @@ CORE=(
   config/build_submission_docx_v29.py
   config/build_upload_package.py
   config/build_upload_package_v29.py
+  config/build_submission_v210.py
+  config/build_submission_docx_v210.py
+  config/build_upload_package_v210.py
   config/count_words.py
   config/mvp_loo_panel.py
   config/fetch_mvp_summary_stats.py
@@ -248,6 +251,8 @@ CORE=(
   draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.8.docx
   draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.9.md
   draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.9.docx
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.10.md
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.10.docx
   draft/manuscript/submission/supplementary/S1_Table.tsv
   draft/manuscript/submission/supplementary/S2_Table.tsv
   draft/manuscript/submission/supplementary/S3_Table.tsv
