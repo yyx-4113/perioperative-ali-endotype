@@ -2163,10 +2163,18 @@ if V28.exists():
 
     _chk = (SUB2 / "submission_checklist.md").read_text(encoding="utf-8")
     _upm = (SUB2 / "UPLOAD_MANIFEST.md").read_text(encoding="utf-8")
+    # the "current" copy is the highest-numbered one on disk, not a constant:
+    # hard-coding it here is what let the manifest drift in the first place
+    _cand = [tuple(int(y) for y in re.findall(r"_v(\d+)\.(\d+)\.md$", x.name)[0])
+             for x in SUB2.glob(
+                 "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_"
+                 "submission_v2.*.md")]
+    _cur = "v%d.%d" % max(_cand) if _cand else ""
     F("r14_submission_paperwork_carries_the_new_doi",
-      "PASS" if _dep_doi in _chk and _dep_doi in _upm
-      and "v2.8" in _upm and "superseded by v2.8" in _upm else "FAIL",
-      "checklist B2 and upload manifest both point at %s" % _dep_doi)
+      "PASS" if _dep_doi in _chk and _dep_doi in _upm and _cur
+      and _cur in _upm and ("superseded by %s" % _cur) in _upm else "FAIL",
+      "checklist B2 and upload manifest both point at %s (current copy %s)"
+      % (_dep_doi, _cur))
 
     _a27 = (SUB2 / ("model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.7.md")
             ).read_text(encoding="utf-8").split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
@@ -2206,7 +2214,7 @@ else:
 import hashlib as _hl
 import zipfile as _zf
 
-PKG = ROOT / "submission_package_v2.8"
+PKG = ROOT / "submission_package_v2.8_superseded"
 PKG_BUILDER = ROOT / "config/build_upload_package.py"
 
 F("r15_package_builder_exists", "PASS" if PKG_BUILDER.is_file() else "FAIL",
@@ -2329,7 +2337,162 @@ else:
                   "r15_package_cites_only_lineage_dois",
                   "r15_cover_letter_cites_the_current_doi",
                   "r15_package_contains_no_internal_material"):
-        F(_name, "FAIL", "submission_package_v2.8 is missing")
+        F(_name, "FAIL", "submission_package_v2.8_superseded is missing")
+
+# ---------------------------------------------------------------------------
+# Round 16: expression-only pass. v2.9 must differ from v2.8 in wording only.
+# The point of these checks is that an editing pass cannot smuggle in a number,
+# a citation, a table row or an emphasis convention that the prior round did
+# not already carry; the three thresholds below (300 words, label-only bold) are
+# the journal and house conventions, not values read off this build.
+# ---------------------------------------------------------------------------
+V29 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.9.md"
+V29DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.9.docx"
+PKG29 = ROOT / "submission_package_v2.9"
+
+F("r16_builders_exist",
+  "PASS" if all((ROOT / "config" / n).is_file() for n in
+                ("build_submission_v29.py", "build_submission_docx_v29.py",
+                 "build_upload_package_v29.py")) else "FAIL",
+  "deterministic Markdown/DOCX/package builders for v2.9")
+
+if V29.exists() and V28.exists():
+    _t29 = V29.read_text(encoding="utf-8")
+    _t28 = V28.read_text(encoding="utf-8")
+    _f29 = " ".join(_t29.split())
+    _NUM = re.compile(r"\d[\d,]*(?:\.\d+)?(?:[eE][-+]?\d+)?")
+    # no numeric value may enter that v2.8 did not already contain
+    _invented = sorted(set(_NUM.findall(_t29)) - set(_NUM.findall(_t28)))
+    F("r16_no_number_appears_that_v28_lacks",
+      "PASS" if not _invented else "FAIL", "new values=%s" % (_invented or "none"))
+
+    F("r16_citation_sequence_is_unchanged",
+      "PASS" if re.findall(r"\[(\d+)\]", _t28) == re.findall(r"\[(\d+)\]", _t29)
+      else "FAIL",
+      "%d in-text citations in the same order"
+      % len(re.findall(r"\[(\d+)\]", _t29)))
+
+    _rows28 = re.findall(r"^\|.*$", _t28, flags=re.M)
+    _rows29 = re.findall(r"^\|.*$", _t29, flags=re.M)
+    _heads28 = re.findall(r"^#+ .*$", _t28, flags=re.M)
+    F("r16_tables_headings_and_references_are_untouched",
+      "PASS" if _rows28 == _rows29 and _heads28 == re.findall(r"^#+ .*$", _t29, flags=re.M)
+      and _t28.split("## 7. References", 1)[1] == _t29.split("## 7. References", 1)[1]
+      else "FAIL",
+      "table rows=%d headings=%d" % (len(_rows29), len(_heads28)))
+
+    # bold is a run-in label convention: emphasis bold must be gone
+    _labels = re.compile(
+        r"^(Author|Affiliation|Correspondence|Data availability|Author contributions|"
+        r"Acknowledgments|Funding|Competing interests|Registration|Ethics|"
+        r"Post-hoc status|Power|CXCL8 interpretation|Multiplicity and replication|"
+        r"Layer 2|Layer 3)\.$|^(Fig \d\.|Table \d\.|S\d Table\.|S1 Methods\.)|"
+        r"^(Methods disclosure|Limitations disclosure|Correction applied|"
+        r"Document errata|Upstream `p_BH64` defect)|^within that pair$")
+    _bad_bold = [s for s in re.findall(r"\*\*(.+?)\*\*", _t29, re.S)
+                 if not _labels.search(s.strip())]
+    F("r16_bold_is_used_only_for_run_in_labels",
+      "PASS" if not _bad_bold else "FAIL",
+      "%d emphasis spans left: %s"
+      % (len(_bad_bold), [s[:40] for s in _bad_bold[:5]] or "none"))
+
+    # the three rewrites that carry the round, and the six they replace
+    _gone = ["we do not treat them as validation",
+             "Crucially, the CXCL8 pair",
+             "Numeric self-consistency is not correctness",
+             "Instrument coverage, not sample size",
+             "this is reported, not hidden",
+             "is the main substantive reason for the paper"]
+    _kept = [g for g in _gone if g in _f29]
+    _new = ["The study did not address that question",
+            "it is disclosed because it conditions the SuSiE fit",
+            "Prior robustness therefore did not survive the change of model",
+            "No institutional review was sought for secondary analysis"]
+    _absent = [n for n in _new if n not in _f29]
+    F("r16_the_round16_rewrites_landed",
+      "PASS" if not _kept and not _absent else "FAIL",
+      "surviving old=%s missing new=%s" % (_kept or "none", _absent or "none"))
+
+    # the ethics statement is no longer printed three times almost verbatim
+    _eth = len(re.findall(r"not submitted for institutional review", _f29))
+    F("r16_ethics_statement_is_not_triplicated",
+      "PASS" if _eth == 2 else "FAIL",
+      "%d occurrences (Methods and Data availability expected)" % _eth)
+
+    _ab29 = _t29.split("## Abstract\n", 1)[1].split("\n## Abbreviations", 1)[0]
+    F("r16_abstract_within_limit_and_unbolded",
+      "PASS" if len(_ab29.split()) <= 300 and "**" not in _ab29
+      and not re.search(r"\[\d+\]", _ab29) else "FAIL",
+      "%d words, bold=%s" % (len(_ab29.split()), "**" in _ab29))
+else:
+    for _name in ("r16_no_number_appears_that_v28_lacks",
+                  "r16_citation_sequence_is_unchanged",
+                  "r16_tables_headings_and_references_are_untouched",
+                  "r16_bold_is_used_only_for_run_in_labels",
+                  "r16_the_round16_rewrites_landed",
+                  "r16_ethics_statement_is_not_triplicated",
+                  "r16_abstract_within_limit_and_unbolded"):
+        F(_name, "FAIL", "v2.8 or v2.9 manuscript missing")
+
+if V29DOCX.exists():
+    try:
+        from docx import Document as _D29
+        _d29 = _D29(V29DOCX)
+        _dt29 = "\n".join(p.text for p in _d29.paragraphs)
+        _dr = [r for p in _d29.paragraphs for r in p.runs if r.bold]
+        F("r16_v29_docx_content",
+          "PASS" if len(_d29.tables) == 5 and "**" not in _dt29 and "`" not in _dt29
+          and "0.968144991843966" in _dt29 and deposit.get("doi", "") in _dt29
+          else "FAIL",
+          "tables=%d bold_runs=%d" % (len(_d29.tables), len(_dr)))
+        # expectation derived from the Markdown, never typed in: one Word bold
+        # run per surviving label span, and nothing else
+        _nlab = len(re.findall(r"\*\*(.+?)\*\*", V29.read_text(encoding="utf-8"), re.S))
+        F("r16_v29_docx_bold_is_restricted_to_labels",
+          "PASS" if len(_dr) == _nlab else "FAIL",
+          "%d bold runs for %d label spans in the Markdown" % (len(_dr), _nlab))
+    except Exception as _e:
+        F("r16_v29_docx_content", "FAIL", "cannot read DOCX: %s" % _e)
+        F("r16_v29_docx_bold_is_restricted_to_labels", "FAIL", str(_e))
+else:
+    F("r16_v29_docx_content", "FAIL", "v2.9 DOCX missing")
+    F("r16_v29_docx_bold_is_restricted_to_labels", "FAIL", "v2.9 DOCX missing")
+
+if PKG29.is_dir():
+    _f29p = sorted(x.name for x in PKG29.iterdir() if x.is_file())
+    _pkg28 = ROOT / "submission_package_v2.8_superseded"
+    _expect29 = {n.replace("_v2.8.", "_v2.9.") for n in
+                 (x.name for x in _pkg28.iterdir() if x.is_file())} \
+        if _pkg28.is_dir() else set()
+    F("r16_package29_carries_the_same_file_set_as_package28",
+      "PASS" if _expect29 and set(_f29p) == _expect29 else "FAIL",
+      "missing=%s extra=%s" % (sorted(_expect29 - set(_f29p)) or "none",
+                               sorted(set(_f29p) - _expect29) or "none"))
+
+    _s29 = (PKG29 / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
+    _bad29 = []
+    for _l in _s29:
+        if not _l.strip():
+            continue
+        _h, _n = _l.split("  ", 1)
+        _p = PKG29 / _n.strip()
+        if not _p.is_file() or _hl.sha256(_p.read_bytes()).hexdigest() != _h:
+            _bad29.append(_n.strip())
+    F("r16_package29_checksums_match",
+      "PASS" if not _bad29 and len(_s29) >= len(_f29p) - 1 else "FAIL",
+      "entries=%d bad=%s" % (len(_s29), _bad29 or "none"))
+
+    _pm29 = PKG29 / ("%s.docx" % V29.stem)
+    F("r16_package29_manuscript_is_the_repository_v29",
+      "PASS" if _pm29.is_file() and V29DOCX.is_file()
+      and _hl.sha256(_pm29.read_bytes()).hexdigest()
+      == _hl.sha256(V29DOCX.read_bytes()).hexdigest() else "FAIL",
+      "byte-identical DOCX expected")
+else:
+    for _name in ("r16_package29_carries_the_same_file_set_as_package28",
+                  "r16_package29_checksums_match",
+                  "r16_package29_manuscript_is_the_repository_v29"):
+        F(_name, "FAIL", "submission_package_v2.9 is missing")
 
 with open(DRAFT / "gate_d_automated_scan.tsv", "w", encoding="utf-8",
           newline="") as fh:

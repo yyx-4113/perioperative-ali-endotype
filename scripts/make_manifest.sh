@@ -189,7 +189,10 @@ CORE=(
   config/build_submission_docx_v27.py
   config/build_submission_v28.py
   config/build_submission_docx_v28.py
+  config/build_submission_v29.py
+  config/build_submission_docx_v29.py
   config/build_upload_package.py
+  config/build_upload_package_v29.py
   config/count_words.py
   config/mvp_loo_panel.py
   config/fetch_mvp_summary_stats.py
@@ -202,6 +205,7 @@ CORE=(
   EDITORIAL_REVIEW_ROUND12_2026-12-01.md
   EDITORIAL_REVIEW_ROUND13_2026-12-01.md
   EDITORIAL_REVIEW_ROUND14_2026-12-01.md
+  EDITORIAL_REVIEW_ROUND16_2026-12-01.md
   REFERENCE_VERIFICATION_2026-11-30.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_v1.0.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.1.md
@@ -242,6 +246,8 @@ CORE=(
   draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.7.docx
   draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.8.md
   draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.8.docx
+  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.9.md
+  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.9.docx
   draft/manuscript/submission/supplementary/S1_Table.tsv
   draft/manuscript/submission/supplementary/S2_Table.tsv
   draft/manuscript/submission/supplementary/S3_Table.tsv

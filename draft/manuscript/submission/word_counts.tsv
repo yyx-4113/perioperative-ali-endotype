@@ -1,5 +1,5 @@
 scope	english_word_count	note
-abstract	297	whitespace-token count from submission v2.8 with fixed anchors (config/count_words.py); PLOS ONE sets no length limit for Research Articles and caps the abstract at 300 words
-main_text_introduction_to_limitations	7357	whitespace-token count from submission v2.8 with fixed anchors (config/count_words.py); PLOS ONE sets no length limit for Research Articles and caps the abstract at 300 words
-references_section	714	whitespace-token count from submission v2.8 with fixed anchors (config/count_words.py); PLOS ONE sets no length limit for Research Articles and caps the abstract at 300 words
-whole_file	8704	whitespace-token count from submission v2.8 with fixed anchors (config/count_words.py); PLOS ONE sets no length limit for Research Articles and caps the abstract at 300 words
+abstract	298	whitespace-token count from submission v2.9 with fixed anchors (config/count_words.py); PLOS ONE sets no length limit for Research Articles and caps the abstract at 300 words
+main_text_introduction_to_limitations	7358	whitespace-token count from submission v2.9 with fixed anchors (config/count_words.py); PLOS ONE sets no length limit for Research Articles and caps the abstract at 300 words
+references_section	714	whitespace-token count from submission v2.9 with fixed anchors (config/count_words.py); PLOS ONE sets no length limit for Research Articles and caps the abstract at 300 words
+whole_file	8706	whitespace-token count from submission v2.9 with fixed anchors (config/count_words.py); PLOS ONE sets no length limit for Research Articles and caps the abstract at 300 words

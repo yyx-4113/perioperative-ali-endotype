@@ -1010,3 +1010,46 @@ v2.8 换了 DOI 之后，`cover_letter.md` 仍写 `10.5281/zenodo.24673454`。�
 **两处被构建器抓到的自己的错**：README 的伦理声明最初按 `"**Ethics.** "` 切分，结果抓到的是 Limitations 第 9 条，把后面两节整段拖进 README 并重复了 DA 段——改为按唯一前缀取整段；`SHA256SUMS.txt` 用 `write_text` 在 Windows 上写出 CRLF，`sha256sum -c` 全部报「文件不存在」——改 `newline="\n"`。
 
 **门禁**：新增 7 项 `r15_*`（文件集由来源派生、包内校验和自洽、图件符合 PLOS 规格、上传稿与仓库 v2.8 逐字节相同、只引 lineage DOI、投稿信引当前 DOI、无内部材料泄漏）。Gate D **233 PASS / 0 FAIL**；A/B/C/E PASS；MANIFEST 320 行。
+
+## 7.41 Round 16 — 降 AI 与润色：只动表达，一个数字不动
+
+**触发**：作者指令「降ai和润色」。这不是加内容的轮次，问题只有一个：**这份稿子读起来像机器磨过的，能不能在不动任何数字的前提下把它去掉。**
+
+先说结论：这篇稿子从来没有「值得注意的是/综上所述」那类套话，通用建议对它无效。它的机器痕迹是结构性的、可数的：
+
+| 指标 | v2.8 | v2.9 |
+|---|---|---|
+| 全文粗体跨度 | 129 | 42 |
+| 其中属于「强调」而非标签 | 87 | 0 |
+| `", not "` 对偶句式 | 30 | 26 |
+| 打头就是格言的段落 | 3 | 0 |
+| 伦理声明近乎逐字重复 | 3 处 | 2 处 |
+| 「reformulated」出现次数 | 6 | 5 |
+
+**R16-1（实质）：粗体在替读者划重点。**
+PLOS 正文的粗体只用于 run-in 标签（`Ethics.`、`Table 1.`、`S3 Table.`）。v2.8 把 87 处论证句加粗，其中包括 `**716 cases / 4,399 controls**`、`**18**`、`**24**`、`**0**`、`**both**`、`**not**`。后果有两个：散文在告诉读者该敬佩哪句；真正撑起稿子的数字与只是出现的数字再也分不开。改法是白名单而非审美判断——只留 run-in 标签、五个带日期的披露/更正横幅、以及术语框里的 `within that pair`。129 → 42，且这 42 处与 DOCX 里的粗体 run 数**由 Markdown 派生后一一对应**（`r16_v29_docx_bold_is_restricted_to_labels`），强调无法悄悄爬回来。
+
+**R16-2（实质）：三处格言站在本该是论证的位置。**
+「Instrument coverage, not sample size, decides what these cells can mean.」「Prior robustness is not model robustness.」「Numeric self-consistency is not correctness:」——每一处都很漂亮，每一处都在替前面的证据做宣布而不是陈述。改后分别变成普通句序，论点一个不少；`Crucially,` 这个 discourse marker 一并删掉。全文只保留两句真正的格言（「Two OpenGWAS identifiers are not two cohorts.」「Agreement between documents is not evidence that either is correct.」），五句里留两句是这一轮的判断。
+
+**R16-3（实质）：伦理声明写了三遍。**
+Methods §Ethics、Limitations 第 9 条、Data availability §Ethics 三处都在说「未送机构审查」并给出同一条理由，措辞各异。这种密度的重复读起来像合规表演，而不是披露，还会引出「哪一版才算数」的疑问。改法：Methods 与 Data availability 保留完整表述（期刊真正会看的两处），Limitations 第 9 条改成指针。披露记录一处没少——横幅、两个 Methods 块、Registration 全在，且 `"not submitted for institutional review"` 的出现次数现在被断言恰为 2。Limitations 第 1 条同理停止复述 2026-11-08 横幅与 2026-11-07 Methods 块。
+
+**R16-4（实质）：Data availability 里有一句话悄悄变成了假的。**
+v2.8 说存档内那版稿子「differs from this version only in this paragraph」。对 v2.8 成立；对 v2.9 不成立——而这正是 Round 14 花整轮去修的那类错误：**关于一个会解析的 DOI 的假陈述**。改为「This copy carries the same numbers and differs from it in this paragraph and in wording only.」强主张（数字相同）保留，因为现在是被检查的：v2.9 里不存在 v2.8 没有的数字值。
+
+**R16-5（体例）：摘要里的反问句与结尾的对偶。**
+「how model-dependent are colocalisation verdicts …?」在 PLOS 摘要里是问句占位，编辑期待的是陈述。结尾「Colocalisation verdicts robust to prior choice were not robust to the causal-variant model」又是一次首尾重复。改为陈述 + 「Verdicts robust across a 27-point prior grid did not survive a model change.」词数 297 → 298，仍在 300 以内，摘要现在无粗体、无引用，二者均被断言。
+
+**构建器的不变量（`config/build_submission_v29.py`，任一不成立即 abort）**
+- 数字：v2.9 里任何数值 token 必须已在 v2.8 出现（唯一新增是摘要里的 `27`，来自 Methods 的 27 点先验网格）；
+- 引用：有序 `[n]` 列表完全不变，27 条；
+- 表格行、标题行、References→Supporting Information 整段逐字节不变；
+- 摘要 ≤300 词、无粗体、无引用；
+- Gate D 用正则匹配的五条契约串必须存活（`no discriminative power between the CPB and OLV arms`、`no three-layer mutual validation`、`hypothesis-generating, not validated`、`No cell in this panel met both criteria`、两个披露横幅）。
+
+**门禁**：新增 14 项 `r16_*`（含「不得出现 v2.8 没有的数字」「引用序列不变」「表格/标题/参考文献不变」「粗体只剩标签」「六处旧句消失、四处新句到位」「伦理不再三重复」「摘要 298 词无粗体」「DOCX 粗体 run 数与 Markdown 标签数逐一相等」「v2.9 包文件集与 v2.8 包同名同构」「包内校验和」「包内稿件与仓库 DOCX 逐字节相同」）。Gate D **248 PASS / 0 FAIL**；A/B/C/E PASS（E：MANIFEST 325 行，325 全部重算匹配且 git 追踪）；字数 abstract 298 / main 7,358 / refs 714 / whole 8,706。
+
+**投稿包**：`submission_package_v2.9/`（18 文件），旧包 `git mv` 为 `submission_package_v2.8_superseded/` —— 两个几乎一样的文件夹摆在磁盘上，迟早会有人传错那个。`UPLOAD_MANIFEST.md` 同步到 v2.9；Gate D 里「清单是否指向当前版本」的断言改为**从磁盘上编号最大的稿件文件派生**，不再写死 v2.8（写死正是上一轮清单能漂移的原因）。
+
+**留给作者的三件事**：① 正文里的全精度数字（`0.968144991843966`）故意没截断，这是审计线索；若接受 copy editor 改成 0.968，需按「显示层改动、全精度移进 SI 表」做，不能在这里改。② 单作者稿里的 `we` 全文保留，改 `I` 是声音决定不是 copy-edit，牵动约 30 句。③ 只留两句格言是判断不是规则，作者可再加回。
