@@ -913,3 +913,29 @@ Layer 3  临床层（待授权，Go/No-Go G2）
 **独立复算（非循环验证）**：R 用 `layer1/mvp_nonukb_associations.tsv` 重算 ENPP2–HbA1c → b = 0.03503009、se = 0.01572891、p = 0.0259395、Q = 16.776583（4 df，p = 0.00213598）、I² = 76.2%、最弱 LOO p = 0.390692，与产物逐项一致；另从原始 gz 直接抽 5 个 rsid 的 beta/se，与审计表逐字节相符。
 
 **未改**：ARDS MR 估计、112 检验 panel、coloc 后验、BH(64) 复制 panel、任何阈值与结论方向。
+
+## 7.38 Round 13 — 用产物核对正文，抓到两个「门禁全绿但措辞失真」的实质错误
+
+**这一轮的起点不是读者意见，是把正文的每一句数字拿回产物里对一遍。** 上一轮的三道门（A/B/C/E）与 Gate D 196 项全绿，但它们验证的是「正文与我自己写的期望串一致」，不验证「期望串本身对不对」。本轮用 `layer1/decode_mr_nonukb_plus_mvp.tsv` 和 `layer1/mvp_nonukb_replication.tsv` 逐格复核，得到 7 个缺陷，其中 2 个会改变读者对证据强度的判断。
+
+**R13-1（实质）：把跨分析物替代算成了一次复制检验。**
+`trait_key = GLY` 在发现侧是 `ebi-a-GCST90092821`，即 **Glycoprotein acetyls（GlycA）**（S1 Table 与 GWAS Catalog 目录均如此标注）；Veteran 面板没有 GlycA，只有 **HbA1c**（GCST90475091）。v2.6 把两者配对，写成「ENPP2–HbA1c 名义显著但方向相反」，并计入「12 of 13 pre-specified targets」。GlycA 与 HbA1c 是不同分子、不同遗传结构，这一格的反向**不能**作为「ENPP2–GlycA 未被复制」的证据。本轮把普查改为 **11 同分析物 + 1 替代分析物 + 1 无工具**，替代格明确标为 substitute design 的阴性对照，不计入一致/不一致统计。
+
+**R13-2（实质）：44 细胞 BH 家族实际有 4 个幸存者，正文写「only one」。**
+v2.6 的守门断言先过滤到 `INDEPENDENT_NON_UKB` 再数幸存者，得到 1，然后正文写「only ENPP2–platelet survived … across the 44 estimable cells」。在 44 细胞层面这句话是**假的**：实际 4 个过 q < 0.05 —— ENPP2–PLT（Astle 2016，q = 0.00014353）、ENPP2–WBC（q = 0.0114119）、MMP9–NEU（q = 0.0396144）三个含 UKB，加上唯一独立的 ENPP2–PLT（MVP，q = 1.96986e-05）。这正是「gate 只验证自洽」的典型：断言对象是子集，正文措辞是全集。本轮改为报告 4 个幸存者并逐个标身份，同时新增 **BH(13)**（只用真正独立的 13 个细胞重算，min q = 5.82004e-06，仍只有 ESC 那一个幸存），证明结论不依赖家族定义。
+
+**其余 5 项（事实性）**
+
+| ID | 缺陷 | 修复 |
+|---|---|---|
+| R13-3 | Fig 2 图注称坐标是「0-based credible-set indices **as stored**」，但归档的 `cs_index` 是 **1-based**（1–10，缺 5） | 图注改为「由归档 1-based 索引减 1 得到」，并说明 rs72652916 存为 `cs_j = 6`、显示为 5 |
+| R13-4 | Methods 写「fixed-effect IVW for proteins with ≥3 instruments」，但 PSME2 只有 2 个工具也用了 IVW | 改为「two or more」，并说明 2 工具 IVW 无法做异质性检验 |
+| R13-5 | 「19 independent cis leads across 8 MR-eligible proteins」——CD163 是第 9 个候选、零 lead | 改为「across eight proteins；a ninth candidate, CD163, contributed no clumped lead」 |
+| R13-6 | Data availability 只列了 Veteran 8 个 accession 中的 1 个，且暗示冻结的 Zenodo 0.5.1 覆盖最终面板 | 列全 8 个 accession（由 `data_manifest.tsv` 现取）；明写 0.5.1 **早于** Veteran 面板、不含它；面板与脚本落在 tag `v0.8.0-editorial-v2.7` |
+| R13-7 | 三处伦理表述（Methods / Limitations item 9 / Data availability 后 Ethics 段）不一致，且未说明豁免由谁判定 | 统一为「未提交机构审查：作者所在机构对公开去标识汇总数据的二次分析不要求审查」，全文 `exempt` 出现次数归零 |
+
+**门禁**：新增 17 项 `r13_*`。其中 `r13_analyte_substitution_is_real` 直接断言发现侧是 GlycA、复制侧是 HbA1c；`r13_full_family_has_four_survivors_not_one` 断言 4 个幸存者且层级为 1 独立 + 3 含 UKB；`r13_bh_over_independent_cells_alone` 在门禁里**重算** BH(13) 并要求 min q = 5.82004e-06。Gate D **209 PASS / 0 FAIL**；A/B/C/E PASS；MANIFEST 306 行；refs 1–23；摘要 297 词；DOCX 140 段、5 表、0 反引号。
+
+**字数口径修正**：旧 `word_counts.tsv` 由 v1.0 期脚本生成，其锚点（`## 6 / Tables`、`## 9. Drafting-round`）在现稿中已不存在，数字不可复现。新增 `config/count_words.py` 固定口径并写进 note 列，v2.7 为 abstract 297 / main 7341 / refs 714 / whole 8688。
+
+**未改**：ARDS MR 估计（8 蛋白全零）、112 检验 panel、coloc 后验与 H3/H4 判定、BH(64) 复制 panel、power 边界、任何阈值与结论方向。

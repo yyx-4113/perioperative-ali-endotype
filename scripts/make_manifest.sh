@@ -49,6 +49,7 @@ CORE=(
   gates/gate_d_novelty_check.md
   gates/gate_e_repro.R
   scripts/make_manifest.sh
+  scripts/make_manifest.py
   scripts/zenodo_deposit.py
   .github/workflows/release.yml
   .github/workflows/zenodo-doi.yml
@@ -181,6 +182,9 @@ CORE=(
   config/build_submission_docx_v25.py
   config/build_submission_v26.py
   config/build_submission_docx_v26.py
+  config/build_submission_v27.py
+  config/build_submission_docx_v27.py
+  config/count_words.py
   config/mvp_loo_panel.py
   config/fetch_mvp_summary_stats.py
   config/mvp_nonukb_replication.py
@@ -190,6 +194,7 @@ CORE=(
   EDITORIAL_REVIEW_ROUND4_2026-11-30.md
   EDITORIAL_REVIEW_ROUND8_2026-11-30.md
   EDITORIAL_REVIEW_ROUND12_2026-12-01.md
+  EDITORIAL_REVIEW_ROUND13_2026-12-01.md
   REFERENCE_VERIFICATION_2026-11-30.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_v1.0.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.1.md
@@ -226,6 +231,8 @@ CORE=(
   draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.5.docx
   draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.6.md
   draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.6.docx
+  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.7.md
+  draft/manuscript/submission/model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.7.docx
   draft/manuscript/submission/supplementary/S1_Table.tsv
   draft/manuscript/submission/supplementary/S2_Table.tsv
   draft/manuscript/submission/supplementary/S3_Table.tsv

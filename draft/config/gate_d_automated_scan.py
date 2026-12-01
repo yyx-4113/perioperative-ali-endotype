@@ -1843,6 +1843,190 @@ if V26DOCX.exists():
 else:
     F("r12_v26_docx_content", "FAIL", "v2.6 DOCX missing")
 
+# ---------------------------------------------------------------------------
+# Round 13: separate same-analyte replication from analyte substitution, and
+# report the full 44-cell BH family instead of its independent subset alone.
+# Every expectation below is derived from an artefact; none is typed.
+# ---------------------------------------------------------------------------
+V27 = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.7.md"
+V27DOCX = SUB2 / "model-dependent-colocalization-cxcl8-cis-pqtl-neutrophil-count_submission_v2.7.docx"
+PANELP = ROOT / "layer1/decode_mr_nonukb_plus_mvp.tsv"
+MANIFESTP = ROOT / "data_manifest.tsv"
+
+F("r13_v27_builders_exist",
+  "PASS" if (ROOT / "config/build_submission_v27.py").exists()
+  and (ROOT / "config/build_submission_docx_v27.py").exists() else "FAIL",
+  "deterministic Markdown/DOCX builders for v2.7")
+
+if MVPR.exists() and PANELP.exists() and V27.exists():
+    with open(MVPR, encoding="utf-8") as _f13:
+        _rep13 = list(csv.DictReader(_f13, delimiter="\t"))
+    with open(PANELP, encoding="utf-8") as _f13:
+        _pan13 = [r for r in csv.DictReader(_f13, delimiter="\t")
+                  if (r["p"] or "").strip()]
+
+    _est13 = [r for r in _rep13 if (r["p"] or "").strip()]
+    _noc13 = [r for r in _rep13 if not (r["p"] or "").strip()]
+    _subst13 = [r for r in _est13 if r["trait_key"] == "GLY"]
+    _same13 = [r for r in _est13 if r is not _subst13[0]] if _subst13 else []
+
+    # the substitution is real: GlycA on the discovery side, HbA1c on the other
+    F("r13_analyte_substitution_is_real",
+      "PASS" if len(_subst13) == 1
+      and _subst13[0]["discovery_outcome_id"] == "ebi-a-GCST90092821"
+      and _subst13[0]["outcome_id"] == "GCST90475091" else "FAIL",
+      "discovery=%s replication=%s"
+      % (_subst13[0]["discovery_outcome_id"] if _subst13 else "none",
+         _subst13[0]["outcome_id"] if _subst13 else "none"))
+
+    F("r13_census_partitions_into_same_substituted_none",
+      "PASS" if len(_rep13) == 13 and len(_same13) == 11
+      and len(_subst13) == 1 and len(_noc13) == 1 else "FAIL",
+      "targets=%d same-analyte=%d substituted=%d no-instrument=%d"
+      % (len(_rep13), len(_same13), len(_subst13), len(_noc13)))
+
+    _nom13 = [r for r in _same13 if r["verdict"] == "NOMINAL_REPLICATION"]
+    _opp13 = [r for r in _same13 if r["verdict"].startswith("OPPOSITE_DIRECTION")]
+    _null13 = [r for r in _same13 if r["verdict"] == "NOT_replicated"]
+    F("r13_no_same_analyte_cell_is_direction_discordant",
+      "PASS" if not _opp13 and len(_nom13) + len(_null13) == len(_same13) else "FAIL",
+      "nominal=%d discordant=%d null=%d" % (len(_nom13), len(_opp13), len(_null13)))
+
+    # the full family has FOUR survivors; three of them are UKB-containing
+    _surv13 = [r for r in _pan13 if (r["p_BH_global"] or "").strip()
+               and float(r["p_BH_global"]) < 0.05]
+    _surv_ind13 = [r for r in _surv13 if r["source_tier"] == "INDEPENDENT_NON_UKB"]
+    _surv_ukb13 = [r for r in _surv13 if r["source_tier"] == "UKB_CONTAINING_DISTINCT"]
+    F("r13_full_family_has_four_survivors_not_one",
+      "PASS" if len(_surv13) == 4 and len(_surv_ind13) == 1
+      and len(_surv_ukb13) == 3
+      and _surv_ind13[0]["gene"] == "ENPP2"
+      and _surv_ind13[0]["trait_key"] == "PLT" else "FAIL",
+      "survivors=%d independent=%d ukb=%d detail=%s"
+      % (len(_surv13), len(_surv_ind13), len(_surv_ukb13),
+         [(r["gene"], r["trait_key"], r["p_BH_global"]) for r in _surv13]))
+
+    # BH restricted to the genuinely independent cells, recomputed here
+    _q13 = []
+    _ind13 = [r for r in _pan13 if r["source_tier"] == "INDEPENDENT_NON_UKB"]
+    _ps13 = [float(r["p"]) for r in _ind13]
+    _order13 = sorted(range(len(_ps13)), key=lambda i: _ps13[i])
+    _adj13 = [0.0] * len(_ps13)
+    _prev13 = 1.0
+    for _rank in range(len(_ps13), 0, -1):
+        _i13 = _order13[_rank - 1]
+        _prev13 = min(_prev13, _ps13[_i13] * len(_ps13) / _rank)
+        _adj13[_i13] = _prev13
+    _minq13 = min(_adj13) if _adj13 else float("nan")
+    _nq13 = sum(1 for _q in _adj13 if _q < 0.05)
+    F("r13_bh_over_independent_cells_alone",
+      "PASS" if len(_ind13) == 13 and _nq13 == 1
+      and "%.6g" % _minq13 == "5.82004e-06" else "FAIL",
+      "independent cells=%d min q=%.6g survivors=%d" % (len(_ind13), _minq13, _nq13))
+
+    _v27 = V27.read_text(encoding="utf-8")
+    _flat27 = " ".join(_v27.split())
+    _abs27 = _v27.split("## Abstract\n", 1)[1].split("## Abbreviations", 1)[0]
+    _lim27 = " ".join(_v27.split("## 5. Limitations", 1)[1].split(
+        "## 6. Data availability", 1)[0].split())
+
+    _need27 = [
+        "%d of the %d" % (len(_same13), len(_rep13)),
+        "%d same-analyte cells" % len(_same13),
+        "substituted analyte",
+        "of the %d cells passed" % len(_pan13),
+        "%.6g" % _minq13,
+        "same analyte in a genuinely",
+        "two or more instruments",
+        "0-based indices obtained by subtracting 1",
+        "Sepsis-3",
+    ]
+    _miss27 = [x for x in _need27 if x not in _flat27]
+    F("r13_prose_reports_the_round13_census",
+      "PASS" if not _miss27 else "FAIL",
+      "expected values derived from artefacts; missing=%s" % (_miss27 or "none"))
+
+    F("r13_analyte_substitution_called_a_negative_control",
+      "PASS" if "negative control for the substitution design" in _flat27
+      and "not counted as a failed replication" in _flat27 else "FAIL",
+      "the substituted cell must not be reported as a failed replication")
+
+    F("r13_stale_only_one_survivor_claim_absent",
+      "PASS" if "only ENPP2–platelet survived Benjamini–Hochberg correction across"
+      not in _flat27 and "Only ENPP2–platelet survived" not in _flat27 else "FAIL",
+      "the v2.6 sentence was false at the 44-cell family level")
+
+    F("r13_stale_hba1c_as_replication_claim_absent",
+      "PASS" if "ENPP2–HbA1c, p = 0.025940), and 8 were null" not in _flat27
+      and "1 was nominally significant in the opposite direction" not in _flat27
+      else "FAIL",
+      "HbA1c must be described as a substituted analyte, never as a replication")
+
+    F("r13_limitations_repeats_the_same_analyte_census",
+      "PASS" if "%d of the %d pre-specified targets were testable on the"
+      % (len(_same13), len(_rep13)) in _lim27
+      and "is not evidence about GlycA" in _lim27 else "FAIL",
+      "limitations must carry the same partition as Results")
+
+    F("r13_abstract_uses_same_analyte_count",
+      "PASS" if "three of eleven same-analyte targets" in _abs27
+      and "twelve" not in _abs27 and len(_abs27.split()) <= 300 else "FAIL",
+      "abstract words=%d" % len(_abs27.split()))
+
+    F("r13_fig2_caption_does_not_claim_zero_based_storage",
+      "PASS" if "credible-set indices as stored" not in _flat27
+      and "stored as `cs_j = 6`" in _flat27 else "FAIL",
+      "the archived cs_index is 1-based; the caption must say so")
+
+    F("r13_ethics_has_one_wording",
+      "PASS" if _v27.count("exempt from institutional review") == 0
+      and _v27.count("not submitted for institutional review") == 3 else "FAIL",
+      "occurrences of 'not submitted'=%d"
+      % _v27.count("not submitted for institutional review"))
+
+    # all eight Veteran accessions must be listed, none typed by hand
+    _acc13 = []
+    if MANIFESTP.exists():
+        with open(MANIFESTP, encoding="utf-8-sig") as _f13:
+            for _r in csv.DictReader(_f13, delimiter="\t"):
+                _a = (_r.get("accession") or "").strip()
+                if _a.startswith("GCST9047"):
+                    _acc13.append(_a)
+    _missacc = [a for a in _acc13 if a not in _flat27]
+    F("r13_data_availability_lists_all_eight_veteran_accessions",
+      "PASS" if len(_acc13) == 8 and not _missacc else "FAIL",
+      "accessions in manifest=%d missing from prose=%s"
+      % (len(_acc13), _missacc or "none"))
+
+    F("r13_archive_boundary_disclosed",
+      "PASS" if "predates the Veteran-cohort panel" in _flat27
+      and "v0.8.0-editorial-v2.7" in _flat27 else "FAIL",
+      "the frozen Zenodo version must not be implied to cover the final panel")
+
+if V27DOCX.exists():
+    try:
+        from docx import Document as _D27
+        _d27 = _D27(V27DOCX)
+        _dt27 = "\n".join(p.text for p in _d27.paragraphs)
+        _refD27 = _dt27.split("7. References", 1)[1].split(
+            "Supporting Information", 1)[0]
+        _rnD27 = [int(m) for m in re.findall(r"(?m)^(\d+)\. ", _refD27)]
+        _needD27 = ["same-analyte", "substituted analyte",
+                    "GCST90476296", "GCST90479342"]
+        _missD27 = [x for x in _needD27 if x not in _dt27]
+        _paras27 = [x.text for x in _d27.paragraphs if x.text.strip()]
+        F("r13_v27_docx_content",
+          "PASS" if len(_d27.tables) == 5 and _rnD27 == list(range(1, 24))
+          and not _missD27 and "`" not in _dt27
+          and 110 <= len(_paras27) <= 210 else "FAIL",
+          "tables=%d refs=%d paragraphs=%d missing=%s backticks=%d"
+          % (len(_d27.tables), len(_rnD27), len(_paras27),
+             _missD27 or "none", _dt27.count("`")))
+    except Exception as _e:  # pragma: no cover
+        F("r13_v27_docx_content", "FAIL", "cannot read DOCX: %s" % _e)
+else:
+    F("r13_v27_docx_content", "FAIL", "v2.7 DOCX missing")
+
 with open(DRAFT / "gate_d_automated_scan.tsv", "w", encoding="utf-8",
           newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=["check", "status", "detail", "file",
