@@ -1101,3 +1101,17 @@ v2.8 说存档内那版稿子「differs from this version only in this paragraph
 **门禁**：新增 6 项 `r18_*`——v2.10 是 v2.9 加一行、short title ≤100、位于标题页（Correspondence 之后 Abstract 之前）、无数值漂移、DOCX 里 `Short title.` 恰出现一次、包内稿件与仓库 DOCX 逐字节相同且校验和无悬空。Gate D **257 PASS / 0 FAIL**；A/B/C/E PASS；MANIFEST 331 行。DOCX 段落数 140 → 141，正是多出的那一行。
 
 **遗留**：Zenodo 最新存档仍是 0.8.1（内含 v2.7），与 v2.10 差三个版本。若投稿前要让存档跟上，需再铸一版（约 33 MB、约 9 分钟），并由作者确认；本轮未动。
+
+## 7.44 Round 19 — 铸造 Zenodo 0.9.0，存档追上 v2.10
+
+**触发**：作者「铸造一版，存档跟 v2.10 对齐」。
+
+**结果**：DOI `10.5281/zenodo.24720145`（version 0.9.0），concept DOI `24671639` 不变；归档内稿件 v2.10，含 PLOS short title。投稿件升 v2.11，只改 Data availability 一段以引用真正持有它的 0.9.0。逐条记录见 `EDITORIAL_REVIEW_ROUND19_2026-12-01.md`。
+
+**过程要点**：第一次上传 33 MB 归档在 runner 上报 `BrokenPipeError`，draft 24720145 已建立未发布。从日志取出 draft ID，用 `REUSE_ID` 复用重传（脚本会清残留文件），避免产生孤儿版本；run `46662740028` 失败 → `46663166129` 成功。独立无认证 GET 核验了 published/state/version/字节数/MD5/concept DOI。
+
+**诚实缺口**：36 MB zip 经本机代理下载超时，未做逐字节比对；从 tag 本地重建的归档字节数一致（36,804,102）但 MD5 不同（`89033f9a…` vs `0913f047…`），只能归因于 zip 工具链差异，不能证明字节流相同。已写入评审记录。
+
+**结构性修正**：铸造使 11 条旧断言失败——它们把"当时最新 DOI"当作所有冻结稿的期望值。按 Round 14 的 lineage 规则全部改为派生：冻结稿引自己那代，活文档引当前代；v2.8 的"上一代"从版本号比较中取，不读会前移的 `previous_version`。新增 5 条 `r19_*`。Gate D **262 PASS / 0 FAIL**，A/B/C/E PASS，四个包各 17/17。
+
+**仍存在的代差**：存档永远无法包含引用自身 DOI 的那一版（先有 DOI 后有稿件）。现在这个差是一行明确的披露，而不是指向错误版本。

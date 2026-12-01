@@ -15,7 +15,7 @@ repository-code: "https://github.com/yyx-4113/perioperative-ali-endotype"
 # (tag v0.9.0-zenodo-archive-v2.10), which bundles submission copy v2.10. The concept DOI
 # 10.5281/zenodo.24671639 is stable across versions; 10.5281/zenodo.24673454
 # (0.5.1) predates that panel and is superseded.
-doi: "10.5281/zenodo.24715689"
+doi: "10.5281/zenodo.24720145"
 license: MIT
 version: 0.9.0
 date-released: 2026-12-01

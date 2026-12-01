@@ -2063,11 +2063,23 @@ if V28.exists():
     _dep_bytes = format(int(deposit["file"]["bytes"]), ",") if "file" in deposit else ""
     _dep_md5 = deposit.get("file", {}).get("zenodo_checksum", "").split(":")[-1]
     _dep_tag = deposit.get("tag", "")
+    _lin_all = deposit.get("lineage", [])
+    _doi28 = doi_for_manuscript.get("v2.8", "")
+    _doi29 = doi_for_manuscript.get("v2.9", "")
+    _era28 = next((x for x in _lin_all if x.get("doi") == _doi28), {})
+    _era29 = next((x for x in _lin_all if x.get("doi") == _doi29), {})
+    _era28_ver = str(_era28.get("version", ""))
+    _era28_file = _era28.get("file", {})
+    _era28_doi = _era28.get("doi", "")
+    _era28_tag = _era28.get("tag", "")
+    _era28_bytes = format(int(_era28_file.get("bytes", 0)), ",") \
+        if _era28_file.get("bytes") else ""
+    _era28_md5 = _era28_file.get("zenodo_checksum", "").split(":")[-1]
 
     F("r14_deposit_is_published_and_versioned",
       "PASS" if deposit.get("status") == "published"
       and deposit.get("submitted") is True
-      and _dep_ver == "0.8.1"
+      and _dep_ver == str((_lin_all or [{}])[0].get("version", ""))
       and deposit.get("publication_date") == "2026-12-01" else "FAIL",
       "version=%s status=%s date=%s"
       % (_dep_ver, deposit.get("status"), deposit.get("publication_date")))
@@ -2089,25 +2101,35 @@ if V28.exists():
         doi_for_manuscript.get(m) == x.get("doi")
         for x in _lin for m in x.get("cited_by_manuscript", []))
     F("r14_lineage_is_complete_and_unique",
-      "PASS" if _vers == ["0.8.1", "0.5.1", "0.5.0"]
-      and len(set(_dois)) == 3 and _cited_map_ok
-      and "v2.8" in _lin[0].get("cited_by_manuscript", []) else "FAIL",
+      "PASS" if len(_vers) >= 3 and _vers[0] == _dep_ver
+      and len(set(_vers)) == len(_vers) and len(set(_dois)) == len(_dois)
+      and _cited_map_ok
+      and any("v2.8" in x.get("cited_by_manuscript", []) for x in _lin)
+      else "FAIL",
       "versions=%s unique_dois=%d map_ok=%s"
       % (_vers, len(set(_dois)), _cited_map_ok))
 
     F("r14_v28_cites_the_published_doi_exactly_once",
-      "PASS" if _v28.count(_dep_doi) == 1 else "FAIL",
-      "doi=%s occurrences=%d" % (_dep_doi, _v28.count(_dep_doi)))
+      "PASS" if _era28_doi and _v28.count(_era28_doi) == 1 else "FAIL",
+      "own-era doi=%s occurrences=%d" % (_era28_doi, _v28.count(_era28_doi)))
 
-    _facts = [(_dep_doi, "version DOI"), (deposit.get("conceptdoi", ""), "concept DOI"),
-              (_dep_bytes, "byte count"), (_dep_md5, "MD5"), (_dep_tag, "tag"),
-              ("version %s" % _dep_ver, "version string")]
+    _facts = [(_era28_doi, "version DOI"), (deposit.get("conceptdoi", ""), "concept DOI"),
+              (_era28_bytes, "byte count"), (_era28_md5, "MD5"), (_era28_tag, "tag"),
+              ("version %s" % _era28_ver, "version string")]
     _missf = [lab for val, lab in _facts if val and val not in _flat28]
     F("r14_v28_archive_facts_match_the_record",
       "PASS" if not _missf else "FAIL", "missing=%s" % (_missf or "none"))
 
-    _prev_doi = (deposit.get("previous_version") or {}).get("doi", "")
-    _prev_ver = str((deposit.get("previous_version") or {}).get("version", ""))
+    # the prior generation of v2.8, not the prior generation of the deposit:
+    # "previous_version" moves forward on every mint, a frozen copy does not
+    def _vkey(v: str) -> tuple:
+        return tuple(int(z) for z in str(v).split(".") if z.isdigit())
+    _older = [x for x in _lin_all
+              if str(x.get("version", "")) and _era28_ver
+              and _vkey(x["version"]) < _vkey(_era28_ver)]
+    _older.sort(key=lambda x: _vkey(x["version"]), reverse=True)
+    _prev_doi = (_older[0].get("doi", "") if _older else "")
+    _prev_ver = str(_older[0].get("version", "") if _older else "")
     F("r14_v28_labels_the_prior_version_superseded",
       "PASS" if ("Version %s (DOI `%s`)" % (_prev_ver, _prev_doi)) in _v28
       and "is superseded" in _flat28 and "not withdrawn" not in _flat28.lower()
@@ -2191,8 +2213,8 @@ if V28DOCX.exists():
         _ref28 = _t28.split("7. References", 1)[1].split("Supporting Information", 1)[0]
         _rn28 = [int(m) for m in re.findall(r"(?m)^(\d+)\. ", _ref28)]
         _par28 = [x.text for x in _d28.paragraphs if x.text.strip()]
-        _need28 = [deposit.get("doi", ""), deposit.get("conceptdoi", ""),
-                   deposit.get("tag", ""), "superseded"]
+        _need28 = [_era28_doi, deposit.get("conceptdoi", ""),
+                   _era28_tag, "superseded"]
         _miss28 = [x for x in _need28 if x and x not in _t28]
         F("r14_v28_docx_content",
           "PASS" if len(_d28.tables) == 5 and _rn28 == list(range(1, 24))
@@ -2304,14 +2326,15 @@ if PKG.is_dir():
         | {deposit.get("doi", ""), deposit.get("conceptdoi", "")}
     _stray = sorted(d for d in _seen if d not in _allowed)
     F("r15_package_cites_only_lineage_dois",
-      "PASS" if not _stray and deposit.get("doi") in _seen else "FAIL",
-      "stray=%s current_present=%s"
-      % (_stray or "none", deposit.get("doi") in _seen))
+      "PASS" if not _stray else "FAIL",
+      "stray=%s (all DOIs in %s must belong to the lineage)"
+      % (_stray or "none", PKG.name))
 
+    # the live cover letter, not the one frozen inside the v2.8 archive
+    _cl_live = (SUB2 / "cover_letter.md").read_text(encoding="utf-8")
     F("r15_cover_letter_cites_the_current_doi",
-      "PASS" if "Cover_Letter.docx" in _seen.get(deposit.get("doi"), set()) else "FAIL",
-      "cover_letter DOIs=%s"
-      % sorted(d for d, fs in _seen.items() if "Cover_Letter.docx" in fs))
+      "PASS" if deposit.get("doi", "") in _cl_live else "FAIL",
+      "live cover letter cites %s" % deposit.get("doi", "none"))
 
     # nothing internal may leak into the upload set
     _leak = [n for n in _files
@@ -2442,7 +2465,7 @@ if V29DOCX.exists():
         _dr = [r for p in _d29.paragraphs for r in p.runs if r.bold]
         F("r16_v29_docx_content",
           "PASS" if len(_d29.tables) == 5 and "**" not in _dt29 and "`" not in _dt29
-          and "0.968144991843966" in _dt29 and deposit.get("doi", "") in _dt29
+          and "0.968144991843966" in _dt29 and _doi29 in _dt29
           else "FAIL",
           "tables=%d bold_runs=%d" % (len(_d29.tables), len(_dr)))
         # expectation derived from the Markdown, never typed in: one Word bold
@@ -2493,6 +2516,81 @@ else:
                   "r16_package29_checksums_match",
                   "r16_package29_manuscript_is_the_repository_v29"):
         F(_name, "FAIL", "submission_package_v2.9 is missing")
+
+# ---- Round 19: the live copy cites the deposit that actually holds it -----
+# v2.11 is identical to the archived v2.10 except for the Data-availability
+# paragraph. The archived copy cites 0.8.1, which was current when it was
+# frozen; the submitted copy must cite 0.9.0, which holds it. Lineage, not
+# "the newest DOI", decides what each frozen version is expected to say.
+V211 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.11.md"
+V211DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.11.docx"
+PKG211 = ROOT / "submission_package_v2.11"
+# this block runs before the r18 definitions, so carry its own path
+_V210_local = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.10.md"
+_r19 = ["r19_v211_is_v210_except_data_availability",
+        "r19_v211_cites_the_deposit_that_holds_it",
+        "r19_v211_docx_has_the_new_archive_facts",
+        "r19_package211_is_the_live_upload_set",
+        "r19_lineage_marks_v211_as_the_citing_copy"]
+if V211.exists() and _V210_local.exists():
+    _t211 = V211.read_text(encoding="utf-8")
+    _t210b = _V210_local.read_text(encoding="utf-8")
+    _da = "## 6. Data availability"
+    _tail = "Public inputs are deCODE"
+    F(_r19[0],
+      "PASS" if _t211.split(_da, 1)[0] == _t210b.split(_da, 1)[0]
+      and _t211.split(_tail, 1)[1] == _t210b.split(_tail, 1)[1]
+      else "FAIL",
+      "everything outside Data availability is byte-identical to v2.10")
+    F(_r19[1],
+      "PASS" if dep_doi in _t211 and _t211.count(dep_doi) == 1
+      and "version %s" % deposit.get("version", "") in _t211
+      and deposit.get("tag", "") in _t211 else "FAIL",
+      "cites %s once, with version and tag" % dep_doi)
+    if V211DOCX.exists():
+        from docx import Document as _D211
+        _d211 = "\n".join(x.text for x in _D211(V211DOCX).paragraphs)
+        _facts211 = [dep_doi, deposit.get("conceptdoi", ""),
+                     format(int(deposit["file"]["bytes"]), ","),
+                     deposit["file"]["zenodo_checksum"].split(":")[-1],
+                     deposit.get("tag", "")]
+        F(_r19[2],
+          "PASS" if all(x and x in _d211 for x in _facts211) else "FAIL",
+          "all five archive facts present in the DOCX")
+    else:
+        F(_r19[2], "FAIL", "v2.11 DOCX is missing")
+else:
+    for _n in _r19[:3]:
+        F(_n, "FAIL", "submission copy v2.11 is missing")
+
+if PKG211.exists():
+    _p211 = sorted(x.name for x in PKG211.iterdir() if x.is_file())
+    _m211 = PKG211 / ("%s.docx" % V211.stem)
+    _ok211 = (_m211.is_file() and V211DOCX.is_file()
+              and _hl.sha256(_m211.read_bytes()).hexdigest()
+              == _hl.sha256(V211DOCX.read_bytes()).hexdigest())
+    _sums211 = (PKG211 / "SHA256SUMS.txt").read_text(encoding="utf-8")
+    _listed211 = [l.split("  ", 1)[1] for l in _sums211.splitlines() if "  " in l]
+    _readme211 = (PKG211 / "README_UPLOAD_ORDER.md").read_text(encoding="utf-8")
+    import zipfile as _zf211, io as _io211
+    with _zf211.ZipFile(_io211.BytesIO((PKG211 / "Cover_Letter.docx").read_bytes())) as _z211:
+        _cltext211 = "".join(_z211.read(x).decode("utf-8", "replace")
+                             for x in _z211.namelist() if x.endswith(".xml"))
+    F(_r19[3],
+      "PASS" if len(_p211) == 18 and _ok211 and _listed211
+      and not [n for n in _listed211 if not (PKG211 / n).is_file()]
+      and V211.stem + ".docx" in _listed211
+      and dep_doi in _readme211 and dep_doi in _cltext211 else "FAIL",
+      "%d files; manuscript identical; README and cover letter cite %s"
+      % (len(_p211), dep_doi))
+else:
+    F(_r19[3], "FAIL", "submission_package_v2.11 is missing")
+
+_cite211 = [x for x in deposit.get("lineage", [])
+            if "v2.11" in x.get("cited_by_manuscript", [])]
+F(_r19[4],
+  "PASS" if len(_cite211) == 1 and _cite211[0].get("doi") == dep_doi else "FAIL",
+  "v2.11 cited deposit: %s" % ([x.get("doi") for x in _cite211] or "none"))
 
 # ---- Round 17: the filename is itself a checked artefact ------------------
 # The author's complaint was "the filename is too long"; the reason it was long
@@ -2555,7 +2653,7 @@ F("r17_no_live_reference_to_the_old_long_prefix",
 # moved nothing else.
 V210 = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.10.md"
 V210DOCX = SUB2 / "cxcl8-model-dependent-colocalization_submission_v2.10.docx"
-PKG210 = ROOT / "submission_package_v2.10"
+PKG210 = ROOT / "submission_package_v2.10_superseded"
 _SHORT18 = ("Model dependence of CXCL8 cis-pQTL colocalization "
             "with neutrophil count")
 _INS18 = "**Short title.** %s\n" % _SHORT18

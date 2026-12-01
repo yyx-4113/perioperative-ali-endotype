@@ -196,6 +196,9 @@ CORE=(
   config/build_submission_v210.py
   config/build_submission_docx_v210.py
   config/build_upload_package_v210.py
+  config/build_submission_v211.py
+  config/build_submission_docx_v211.py
+  config/build_upload_package_v211.py
   config/count_words.py
   config/mvp_loo_panel.py
   config/fetch_mvp_summary_stats.py
@@ -209,6 +212,7 @@ CORE=(
   EDITORIAL_REVIEW_ROUND13_2026-12-01.md
   EDITORIAL_REVIEW_ROUND14_2026-12-01.md
   EDITORIAL_REVIEW_ROUND16_2026-12-01.md
+  EDITORIAL_REVIEW_ROUND19_2026-12-01.md
   REFERENCE_VERIFICATION_2026-11-30.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_v1.0.md
   draft/manuscript/shared-cxcl8-genetic-signals-model-dependent_plosone_v1.1.md
@@ -253,6 +257,8 @@ CORE=(
   draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.9.docx
   draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.10.md
   draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.10.docx
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.11.md
+  draft/manuscript/submission/cxcl8-model-dependent-colocalization_submission_v2.11.docx
   draft/manuscript/submission/supplementary/S1_Table.tsv
   draft/manuscript/submission/supplementary/S2_Table.tsv
   draft/manuscript/submission/supplementary/S3_Table.tsv
